@@ -5518,7 +5518,7 @@ function tnDay(){if(!tnOn())return;const T=CFG.tno,t=date.getTime();
    WS_CFG 에 Firebase 웹 앱 설정을 넣으면 이 파일을 받은 모두가 같은 창작 마당을 쓴다 (공개해도 되는 값이다).
    WS_SITE 는 게임을 올린 웹 주소: 구글 로그인은 파일로 연 게임에서는 되지 않아서, 그때 이 주소로 안내한다.
    맵을 고칠 권한은 서버 규칙이 로그인한 계정(uid)으로 확인한다. 이메일과 구글 이름은 창작 마당에 저장하지 않는다. */
-const WS_CFG={apiKey:'',authDomain:'',databaseURL:''},WS_SITE='';
+const WS_CFG={apiKey:'AIzaSyAjOFF6mnRwPnoMKHrwYFcFIGXhrd5aDpI',authDomain:'altas-project-bc867.firebaseapp.com',databaseURL:'https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app'},WS_SITE='https://aksmwidn.github.io/Atlas---Province-Game/';
 const wsEsc=s=>String(s==null?'':s).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 (function(){
 const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>A[x%32]).join(''),TAG=['대체 역사','실제 역사','현대','미래','판타지','소수 국가','연습용','기타'],MAXD=2900000;let AU=null,US=null,sdk=null;/* AU: 로그인 기능 · US: 로그인한 사람 */
