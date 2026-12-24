@@ -42,7 +42,7 @@ h3{margin:-4px -4px 8px;font-size:12px;color:var(--ac);letter-spacing:1.5px;padd
 #dw{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94%);max-height:82%;overflow:auto;z-index:7;border-color:var(--ac)}
 .dflag{width:150px;height:96px;border:3px solid var(--ac);outline:1px solid #000;margin:4px 0 8px;box-shadow:0 2px 8px #000;background-size:cover}
 #wq{left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;border-color:var(--ac)}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#17202e;color:#fff;font-size:18px;z-index:9}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#17202e;color:#fff;font-size:18px;z-index:99999;text-align:center;line-height:1.6}
 #dw{padding:0;width:min(600px,94%);max-height:92%}
 .dt{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:26px;font-weight:700;background:linear-gradient(#3a424a,#1a1f24);border-bottom:2px solid var(--gd)}
 .fdl{color:#8fd67f;margin-right:10px;white-space:nowrap}.fdb.on{background:linear-gradient(#3f7a3a,#1f4420);border-color:#8fd67f;color:#fff}
@@ -324,7 +324,7 @@ function analyze(im,sm){W=im.width;H=im.height;const d=pix(im),d2=pix(sm),n=W*H;
  mc=document.createElement('canvas');mc.width=mc.height=1;mx=mc.getContext('2d');idata=mx.createImageData(W,H);out32=new Uint32Array(idata.data.buffer);
  hc=document.createElement('canvas');hc.width=hc.height=1;hx=hc.getContext('2d');hd=hx.createImageData(W,H);hl32=new Uint32Array(hd.data.buffer);
  for(let i=0;i<n;i++){const l=lab[i],b=bord[i];out32[i]=b===2?DB:b?(l>=0&&sea[l]?SB:LB):(l>=0&&sea[l]?SEA:LAND)}
- wrapAdj();for(const[a,b]of CVA){adj[a].add(b);adj[b].add(a)}adjA=adj.map(a=>[...a]);bfP=new Int32Array(N);bfM=new Int32Array(N);nver=new Int32Array(40000);try{const L=stBase();if(L.length)stEnd(L)}catch(e){console.error(e)}$('load').remove();resize();cam.z=innerWidth/W;cam.x=0;cam.y=(innerHeight-H*cam.z)/2;initVP();initPop();initCreator();layout();if(B$.contains('mob')){vrT=-1e9;const q=VR();camFocus(W*.53,H/2,Math.max(innerWidth/W,(q[3]-q[1])/H),0)}draw();undoClear()}
+ wrapAdj();for(const[a,b]of CVA){adj[a].add(b);adj[b].add(a)}adjA=adj.map(a=>[...a]);bfP=new Int32Array(N);bfM=new Int32Array(N);nver=new Int32Array(40000);try{const L=stBase();if(L.length)stEnd(L)}catch(e){console.error(e)}ldEnd();resize();cam.z=innerWidth/W;cam.x=0;cam.y=(innerHeight-H*cam.z)/2;initVP();initPop();initCreator();layout();if(B$.contains('mob')){vrT=-1e9;const q=VR();camFocus(W*.53,H/2,Math.max(innerWidth/W,(q[3]-q[1])/H),0)}draw();undoClear()}
 const cx=p=>sx[p]/area[p],cy=p=>sy[p]/area[p],dist=(a,b)=>{let x=sx[b]/area[b]-sx[a]/area[a];const h=W/2,y=sy[a]/area[a]-sy[b]/area[b];if(x>h)x-=W;else if(x<-h)x+=W;return Math.sqrt(x*x+y*y)};
 /* 동서로 이어진 세계: wdx=가까운 쪽 가로 차이, wmod=0~W, wsx=기준 화면 좌표에 가장 가까운 복사본 */
 const wdx=d=>d-W*Math.round(d/W),wmod=x=>((x%W)+W)%W,wsx=(X,ref)=>{const P=W*cam.z;return X-P*Math.round((X-ref)/P)};
@@ -360,6 +360,9 @@ function brushSet(p){if(sea[p])return[];if((tool==='state'||tool==='estate'||too
  return[...seen].filter(q=>!sea[q]).length?[...seen]:[]}
 function hl(list){if(FPK)list=[...FPK.s];const put=(ps,val)=>{for(const p of ps){for(let y=y0[p];y<=y1[p];y++)for(let x=x0[p],i=y*W+x;x<=x1[p];x++,i++)if(lab[i]===p)hl32[i]=val;}for(const p of ps)tlPut(HT,hd,p)};put(hset,0);hset=list;put(hset,HLC);draw()}
 /* ---------- 국가 만들기 ---------- */
+/* 지도 분석이 끝나도 파일을 끝까지 받기 전에는 메뉴를 보여 주지 않는다 (버튼이 작고 안 눌리는 일을 막는다) */
+function ldEnd(){const e=$('load');if(!e)return;if(document.readyState!=='loading'){if(window.wsOpen)e.remove();else ldBad(e);return}e.textContent='게임을 마저 불러오는 중…';const t=setTimeout(()=>{ldBad(e,'인터넷이 느리거나 끊긴 것 같아요')},15000);document.addEventListener('DOMContentLoaded',()=>{clearTimeout(t);if(window.wsOpen)e.remove();else ldBad(e)},{once:true})}
+function ldBad(e,t){e.innerHTML='<div>'+(t||'게임을 끝까지 받지 못했어요')+'<br><br><button onclick="location.reload()" style="font-size:16px;padding:10px 22px">↻ 다시 불러오기</button></div>'}
 function initCreator(){$('cr').hidden=false;$('pal').innerHTML=PAL.map(c=>`<span class="sw" style="background:${c}" data-c="${c}"></span>`).join('');act=0;ui()}
 /* 고른 국가가 없을 때의 빈 칸 */
 const NOC={name:'',army:{inf:0,arm:0,mec:0},color:'#444444',ide:'non',count:0,cap:null};
