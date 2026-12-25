@@ -6219,7 +6219,7 @@ const CEF={
  news:{g:'이벤트 · 진행',n:'📰 소식 띄우기',f:[['t','txt','내용','']],r:(x,X)=>{if(x.t)say('📰 '+ceT(x.t,X))}},
  cam:{g:'이벤트 · 진행',n:'🎥 화면 옮기기',f:[['p','p1','볼 곳'],['z','num','확대 (1~8)',3]],r:x=>{if(x.p>=0)camFocus(cx(x.p),cy(x.p),Math.max(.5,Math.min(8,x.z)),900)}},
  pause:{g:'이벤트 · 진행',n:'⏸ 게임 멈추기',f:[],r:()=>{CEP=1;spd=0}},
- play:{g:'이벤트 · 진행',n:'🎮 플레이어를 이 나라로 바꾸기',f:[['a','nat1','나라','']],r:(x,X)=>{const c=ceN(x.a,X)[0],o=cn[player];if(spec||!c||c.id===player)return;ivClean(o);o.ai=true;player=c.id;ivClean(c);c.ai=false;c.auto=true;c.just=null;undoClear();focusNation(player,900);say('🎮 이제 '+c.name+'을(를) 이끕니다')}},
+ play:{g:'이벤트 · 진행',n:'🎮 플레이어가 다른 나라를 맡기',f:[['a','nat','맡게 될 나라',''],['b','nat','지금 이 나라를 하는 사람만 (비우면 누구나)','']],r:(x,X)=>cePlay(x,X)},
  end:{g:'이벤트 · 진행',n:'🏁 게임 끝내기 (승리 · 패배)',f:[['m','sel','','win',[['win','승리'],['lose','패배'],['end','끝']]],['t','txt','마지막 문구','']],r:(x,X)=>{spd=0;CEP=1;const t=fmEsc(ceT(x.t,X));setTimeout(()=>pwModal(x.m==='win'?'🏆 승리':x.m==='lose'?'💀 패배':'🏁 끝','<p style="white-space:pre-line">'+t+'</p>',[{t:'계속 보기',pri:1},{t:'처음 화면으로',f:()=>location.reload()}]),30)}}};
 let CEP=0;
 /* ---------- 불러온 자료 정리 (다른 사람이 만든 맵도 안전하게) ---------- */
@@ -6252,7 +6252,18 @@ let CEDP=0;
 function ceRun1(x,X){if(CEDP>12)return;CEDP++;try{fcFo(()=>CEF[x.y].r(x,X))}catch(e){console.error('이벤트 효과',x.y,e)}CEDP--}
 function ceRun(L,X){for(const x of L){if(x.pc<100&&Math.random()*100>=x.pc)continue;if(x.dl>0){ceS().q.push({d:dayN()+x.dl,me:X.me,x});continue}ceRun1(x,X)}cePw();if(L.length){ver++;NL.v=-1}}
 /* 땅을 기다리는 전쟁: 두 나라가 다 섰으면 시작하고, 날이 바뀌면 없던 일로 한다 */
-function cePw(){const S=ceS();if(!S.pw||!S.pw.length)return;const L=S.pw,now=dayN();S.pw=[];for(const q of L){if(q.d!==now)continue;const X={me:q.me,pw:1},ok=v=>ceN(v,X).length>0;if(ok(q.x.a)&&ok(q.x.b))ceRun1(q.x,X);else S.pw.push(q)}}
+function cePw(){const S=ceS();if(!S.pw||!S.pw.length)return;const L=S.pw,now=dayN();S.pw=[];for(const q of L){if(q.d!==now)continue;const X={me:q.me,pw:1},ok=v=>ceN(v,X).length>0;if(ok(q.x.a)&&(q.x.y==='play'||ok(q.x.b)))ceRun1(q.x,X);else S.pw.push(q)}}
+/* ---------- 플레이어가 맡는 나라 바꾸기 ----------
+   맡을 나라에 아직 땅이 없으면 그날 안에 설 때까지 기다린다. 멀티에서는 방장이 자리를 옮겨 주고, 다른 사람이 이미 하는 나라로는 옮기지 않는다 */
+function cePlay(x,X){const c=ceN(x.a,X).sort((a,b)=>b.count-a.count)[0];if(!c){if(x.a!==''&&!X.pw){const S=ceS();(S.pw=S.pw||[]).push({d:dayN(),me:X.me,x})}return}
+ const H=ntH?[...ntH]:spec?[]:[player],b=x.b,L=b===''||b==='me'||b==='pl'||typeof b==='number'?[]:typeof b==='string'&&b.startsWith('n:')?H.filter(h=>cn[h].name===ceT(b.slice(2),X).slice(0,40)):ceN(b,X).map(k=>k.id);
+ const h=b===''?(H.includes(X.me)?X.me:H.includes(player)?player:0):H.find(h=>b==='me'?h===X.me:b==='pl'?h===player:typeof b==='number'?h===b:L.includes(h));if(!h||h===c.id||ntH&&ntH.has(c.id))return;
+ const on=NX&&NX.st==='g',P=on&&NX.r==='h'?ntWho(h):null,go=()=>{if(!c.alive||c.count<1)return;if(!on)cePlayGo(c);else if(P)ntPick(P,c.id);else{ntPush();ntAct('pick',c.id)}},me=!P||P.u===NX.me.u,t0=Date.now();
+ if(!on){go();return}
+ /* 멀티: 참가자가 이벤트 버튼을 고른 뒤에 옮긴다 */
+ const w=()=>{if(mode!=='g'||cn[c.id]!==c||!NX||Date.now()-t0>6e5)return;if(!me&&[...NX.ask.values()].some(a=>a.h===h)){setTimeout(w,250);return}
+  if(ntSim||ntA){setTimeout(w,60);return}if(P&&NX.P.get(P.u)!==P)return;go()};setTimeout(w,0)}
+function cePlayGo(c){const o=cn[player];if(spec||mode!=='g'||c.id===player)return;const au=!!o.auto;ivClean(o);o.ai=true;o.auto=false;player=c.id;ivClean(c);c.ai=false;c.auto=au;c.just=null;offers=[];dipOpen=false;$('dw').hidden=true;undoClear();tbUI();hud();draw();focusNation(player,900);say('🎮 이제 '+c.name+'을(를) 이끕니다');msg('🎮 이제 '+fmEsc(c.name)+'을(를) 이끕니다')}
 /* ---------- 이벤트 뒤의 단계 ---------- */
 const ceFu=()=>{const S=ceS();return S.fu||(S.fu=[])};
 function ceFuQ(e,i,me){const s=e.st[i];if(!s||ceFu().length>=500)return;const q={e:e.id,i,me,t:s.b==='war'?null:dayN(),P:[]};if(s.b==='war')ceFuW(q,s,e);ceFu().push(q)}
@@ -6270,8 +6281,8 @@ function ceFuDay(){const F=ceFu();if(!F.length)return;const S=ceS(),now=dayN();f
 /* 사라졌거나 아직 없던 나라가 땅을 받으면 다시 세운다 */
 function ceBack(c){if(!c||c.alive&&c.count>0)return c;c.alive=true;c.wars=new Set();c.al=new Set();for(const k of cn)if(k&&k!==c){k.wars.delete(c.id);k.al.delete(c.id)}if(!isMe(c.id))c.ai=true;c.ov=0;c.pp=30;c.stab=55;c.vps=null;c.init=undefined;delete c.sur;delete c.surT;c._bk=1;return c}
 function ceBack2(c,ps){delete c._bk;const P=ps.filter(p=>owner[p]===c.id);if(!P.length)return;let b=P[0];for(const p of P)if((VP[p]||0)>(VP[b]||0))b=p;c.cap=c.capId=b;initEco(c);c.init=c.count;tnDiv(c,Math.max(4,Math.min(40,Math.round(P.length/6))));say('🏴 '+c.name+'이(가) 다시 섰습니다')}
-function ceFire(e,me,fo){if(!e||mode!=='g')return;const W=fo?0:e.w,S=ceS(),X={me:W||me||player};S.ev[e.id]=dayN();S.n[e.id]=(S.n[e.id]||0)+1;say(e.ic+' '+ceT(e.tt||e.nm,X));ceRun(e.fx,X);ceFuGo(e,X);
- const own=W||me||0,mine=own?isMe(own):!spec,pick=i=>{const b=e.bt[i];if(!b)return;ceS().ch[e.id]=i;ceRun(b.fx,X);hud();draw()};
+function ceFire(e,me,fo){if(!e||mode!=='g')return;const W=fo?0:e.w,S=ceS(),X={me:W||me||player};S.ev[e.id]=dayN();S.n[e.id]=(S.n[e.id]||0)+1;const own=W||me||0,mine=own?isMe(own):!spec;say(e.ic+' '+ceT(e.tt||e.nm,X));ceRun(e.fx,X);ceFuGo(e,X);if(mine&&own&&ntH&&(ntSim||ntA))ntT=own;/* 효과로 나라가 바뀌어도 버튼은 처음 그 사람이 고른다 */
+ const pick=i=>{const b=e.bt[i];if(!b)return;ceS().ch[e.id]=i;ceRun(b.fx,X);hud();draw()};
  const auto=()=>{let r=Math.random()*e.bt.reduce((s,b)=>s+b.w,0),i=0;for(;i<e.bt.length-1;i++){r-=e.bt[i].w;if(r<0)break}return i};
  const has=e.bt.length>1||e.bt[0].fx.length>0;if(!mine){pick(auto());if(e.k==='news'||e.to==='me')return}else if(e.k==='news'){pick(auto());return}
  if(sevMute&&!(mine&&has))return;ceShow(e,X,mine?pick:null)}
@@ -6344,15 +6355,16 @@ function ceIn(p,kd,lb,v,op){const D=' data-p="'+p+'" data-kd="'+kd+'"',w=(h,c)=>
  case'ev':return w('<select'+D+'><option value="0">— 고르세요 —</option>'+CFG.ce.ev.map(e=>'<option value="'+e.id+'"'+(e.id===v?' selected':'')+'>'+fmEsc(e.nm)+'</option>').join('')+'</select>'+ceNE('ev',p,v));case'dc':return w('<select'+D+'><option value="0">— 고르세요 —</option>'+CFG.ce.dc.map(e=>'<option value="'+e.id+'"'+(e.id===v?' selected':'')+'>'+fmEsc(e.nm)+'</option>').join('')+'</select>'+ceNE('dc',p,v));case'foc':return w('<select'+D+'>'+foSel(v)+'</select>');
  case'flag':case'img':return w((v?'<i class="cfi'+(kd==='img'?' b':'')+'" style="background-image:url('+v+')"></i>':'')+'<input type="file" accept="image/*" data-f="'+p+'" data-kd="'+kd+'"><button type="button" data-clp="'+p+'" data-k="'+kd+'">📋 붙여넣기</button>'+(v?'<button data-c="i0:'+p+'">제거</button>':''),' w')}return''}
 const ceGrp=()=>{const G=new Map();for(const k in CEF){const g=CEF[k].g;if(!G.has(g))G.set(g,[]);G.get(g).push(k)}return G};
-function ceRowsH(T,p,L){const cond=T===CEC;return L.map((x,i)=>{const q=p+'.'+i;return'<div class="cr2"><div class="crh"><select data-p="'+q+'.y" data-kd="type">'+(cond?ceOp1(Object.entries(CEC).map(([k,v])=>[k,v.n]),x.y):[...ceGrp()].map(([g,K])=>'<optgroup label="'+g+'">'+ceOp1(K.map(k=>[k,CEF[k].n]),x.y)+'</optgroup>').join(''))+'</select><button data-c="up:'+q+'" title="위로"'+(i?'':' disabled')+'>▲</button><button data-c="del:'+q+'" title="삭제">✕</button></div><div class="crf">'+T[x.y].f.map(([k,kd,lb,,op])=>ceIn(q+'.'+k,kd,lb,x[k],op)).join('')+(cond?ceIn(q+'.no','chk','반대로 (아닐 때)',x.no):ceIn(q+'.pc','num','확률 %',x.pc)+ceIn(q+'.dl','num','며칠 뒤에 (0=바로)',x.dl))+'</div></div>'}).join('')+'<div class="row"><button data-c="add:'+p+'" class="cad">＋ '+(cond?'조건':'효과')+' 추가</button></div>'}
+function ceRowsH(T,p,L){const cond=T===CEC;return L.map((x,i)=>{const q=p+'.'+i;return'<div class="cr2"><div class="crh"><select data-p="'+q+'.y" data-kd="type">'+(cond?ceOp1(Object.entries(CEC).map(([k,v])=>[k,v.n]),x.y):[...ceGrp()].map(([g,K])=>'<optgroup label="'+g+'">'+ceOp1(K.map(k=>[k,CEF[k].n]),x.y)+'</optgroup>').join(''))+'</select><button data-c="up:'+q+'" title="위로"'+(i?'':' disabled')+'>▲</button><button data-c="del:'+q+'" title="삭제">✕</button></div><div class="crf">'+T[x.y].f.map(([k,kd,lb,,op])=>ceIn(q+'.'+k,kd,lb,x[k],op)).join('')+(cond?ceIn(q+'.no','chk','반대로 (아닐 때)',x.no):ceIn(q+'.pc','num','확률 %',x.pc)+ceIn(q+'.dl','num','며칠 뒤에 (0=바로)',x.dl))+'</div></div>'}).join('')+'<div class="row"><button data-c="add:'+p+'" class="cad">＋ '+(cond?'조건':'효과')+' 추가</button>'+(cond?'':cePlB(p))+'</div>'}
+const cePlB=p=>'<button data-c="addpl:'+p+'" class="cad">＋ 🎮 다른 나라 맡기</button>';
 const ceSec=(t,h,o,id)=>'<details class="csc"'+(o?' open':'')+' data-s="'+id+'"><summary>'+t+'</summary><div>'+h+'</div></details>';
 /* 이벤트 뒤의 단계 */
-const ceStW=x=>{const i=x.st?x.st.findIndex(s=>!s.fx.length||s.fx.some(f=>f.y==='land'&&(f.a===''||!f.ps.length))):-1;return i<0?'':' — ⚠ '+(i+1)+'단계에 받는 나라나 땅이 비어 있어요'};
+const ceStW=x=>{if([x.fx,...x.bt.map(b=>b.fx),...x.st.map(s=>s.fx)].some(L=>L.some(f=>f.y==='play'&&f.a==='')))return' — ⚠ 플레이어가 맡을 나라를 아직 안 골랐어요';const i=x.st?x.st.findIndex(s=>!s.fx.length||s.fx.some(f=>f.y==='land'&&(f.a===''||!f.ps.length))):-1;return i<0?'':' — ⚠ '+(i+1)+'단계에 받는 나라나 땅이 비어 있어요'};
 function ceStH(D,O){if(D.st[0]&&D.st[0].b==='prev')D.st[0].b='ev';const wr=D.cs.filter(x=>x.y==='war'&&!x.no);let ch=0;return ceSec('🗺 이후 땅 변화 <small>'+(D.st.length?D.st.length+'단계':'없음')+'</small>','<small>이벤트가 나온 뒤 시간이 지나면서 땅이 차례로 바뀌게 해요. 단계마다 며칠 뒤에 어느 나라가 어떤 땅을 가질지 정해요.</small>'+D.st.map((s,i)=>{const q='st.'+i,b1=s.b==='war'?'전쟁이 끝나고':s.b==='prev'?'앞 단계에서':'이벤트가 나오고';return'<div class="cbx cstp"><div class="crh"><b>'+(i+1)+'단계 <small>'+b1+' '+(s.d?s.d+'일 뒤':'바로')+'</small></b><button data-c="up:'+q+'" title="위로"'+(i?'':' disabled')+'>▲</button><button data-c="del:'+q+'" title="삭제">✕</button></div>'
   +ceIn(q+'.b','sel','언제부터 셀까요?',s.b,CESB.filter(x=>i||x[0]!=='prev'))+ceIn(q+'.d','num','며칠 뒤 (0=바로)',s.d)
   +(s.b==='war'?'<small>'+(s.wa===''&&s.wb===''?(wr.length?'⚔ 이 이벤트를 부른 전쟁이 끝나는 날부터 세요 ('+fmEsc(wr.map(x=>ceLab(CEC,x).split(' — ')[1]||'').join(', '))+').':'⚔ 이 이벤트의 나라가 하고 있는 전쟁이 끝나는 날부터 세요.'):'⚔ 아래에 고른 전쟁이 끝나는 날부터 세요.')+' 아직 전쟁이 없으면 터지고 끝날 때까지 기다려요.</small>'+ceIn(q+'.wa','nat','다른 전쟁으로 정하기: 나라 (비우면 이벤트의 전쟁)',s.wa)+ceIn(q+'.wb','nat','상대 (비우면 그 나라의 모든 적)',s.wb)+ceIn(q+'.m','sel','끝난 것으로 볼 때',s.m,CESM):'')
   +(D.bt.length>1?'<label class="cf"><span>어느 버튼을 골랐을 때</span><select data-p="'+q+'.bn" data-kd="num"><option value="0">아무 버튼이나</option>'+D.bt.map((b,j)=>'<option value="'+(j+1)+'"'+(s.bn===j+1?' selected':'')+'>'+(j+1)+'. '+fmEsc(b.t)+'</option>').join('')+'</select></label>':'')
-  +ceIn(q+'.nt','txt','이때 나올 소식 (비워도 됨)',s.nt)+'<div class="cst2">이때 바뀌는 땅</div>'+ceRowsH(CEF,q+'.fx',s.fx).replace(/<div class="row"><button data-c="add:[^>]*>[^<]*<\/button><\/div>$/,'')+'<div class="row"><button data-c="addl:'+q+'.fx" class="cad pri">＋ 🗺 땅 변화</button><button data-c="add:'+q+'.fx" class="cad">＋ 다른 효과</button></div></div>'}).join('')+(D.st.length<20?'<div class="row"><button data-c="addst" class="cad">＋ '+(D.st.length?'다음 단계':'첫 단계')+' 추가</button></div>':''),O.st===undefined?D.st.length:O.st,'st')}
+  +ceIn(q+'.nt','txt','이때 나올 소식 (비워도 됨)',s.nt)+'<div class="cst2">이때 바뀌는 땅</div>'+ceRowsH(CEF,q+'.fx',s.fx).replace(/<div class="row"><button data-c="add:.*$/,'')+'<div class="row"><button data-c="addl:'+q+'.fx" class="cad pri">＋ 🗺 땅 변화</button><button data-c="add:'+q+'.fx" class="cad">＋ 다른 효과</button>'+cePlB(q+'.fx')+'</div></div>'}).join('')+(D.st.length<20?'<div class="row"><button data-c="addst" class="cad">＋ '+(D.st.length?'다음 단계':'첫 단계')+' 추가</button></div>':''),O.st===undefined?D.st.length:O.st,'st')}
 function ceEvH(D){const O=CEU.o||(CEU.o={a:1,b:1});const c=D.cs.length;return ceSec('📝 글과 이미지',ceIn('nm','txt','목록에 보일 이름',D.nm)+ceIn('tt','txt','창 제목',D.tt)+ceIn('ic','txt','아이콘 (이모지)',D.ic)+ceIn('tx','area','이미지 위에 나올 글',D.tx)+ceIn('au','txt','글쓴이·출처 (비워도 됨)',D.au)+ceIn('sn','area','이미지 아래 설명',D.sn)+ceIn('im','img','이미지 (복사한 이미지를 붙여넣어도 돼요)',D.im)+'<small>글에 {나라} {플레이어} {날짜} {변수:이름} 을 쓰면 게임 중 내용으로 바뀌어요.</small>',O.a,'a')
  +ceSec('🕐 언제 나올까요? <small>'+(c?c+'가지 조건':'조건 없음 — 디시전이나 다른 이벤트가 불러야 나와요')+'</small>',(c>1?ceIn('md','sel','조건이 여러 개일 때',D.md,[['all','모두 맞아야'],['any','하나만 맞아도']]):'')+ceRowsH(CEC,'cs',D.cs)+'<hr>'+ceIn('pb','num','조건이 맞았을 때 나올 확률 %',D.pb)+ceIn('rp','chk','여러 번 나올 수 있음',D.rp)+(D.rp?ceIn('cd','num','다시 나오기까지 며칠',D.cd):''),O.b,'b')
  +ceSec('🔘 버튼과 고르기 <small>'+D.bt.length+'개</small>','<small>버튼마다 다른 효과를 줄 수 있어요. 버튼이 여러 개면 하나를 골라야 창이 닫혀요.</small>'+D.bt.map((b,i)=>'<div class="cbx"><div class="crh"><b>'+(i+1)+'번째 버튼</b>'+(D.bt.length>1?'<button data-c="del:bt.'+i+'">✕</button>':'')+'</div>'+ceIn('bt.'+i+'.t','txt','버튼 글',b.t)+ceIn('bt.'+i+'.h','txt','작은 설명 (비워도 됨)',b.h)+(D.bt.length>1?ceIn('bt.'+i+'.w','num','AI가 고를 비중',b.w):'')+'<div class="cst2">이 버튼을 누르면</div>'+ceRowsH(CEF,'bt.'+i+'.fx',b.fx)+'</div>').join('')+(D.bt.length<6?'<div class="row"><button data-c="addb" class="cad">＋ 버튼 추가</button></div>':''),O.c,'c')
@@ -6395,10 +6407,11 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a==='rm'){const x=L.find(x=>x.id===+b);pwModal('🗑 삭제','<p>「'+fmEsc(x.nm)+'」을(를) 지울까요?</p>',[{t:'지우기',pri:1,f:()=>{L.splice(L.indexOf(x),1);ceR()}},{t:'취소'}])}
  else if(a==='pv'||a==='pvd'){const x=a==='pv'?L.find(x=>x.id===+b):ceFixE(D,0);ceShow({...x,k:x.k==='news'?'sev':x.k},{me:x.w||act||player},null,1)}
  else if(a==='back'){if(CEU.up){ceUp(0);return}CEU.D=null;CEU.sc=0;ceR()}
- else if(a==='save'){delete D._n;const x=CEU.t==='ev'?ceFixE(D,0):CEU.t==='fo'?ceFixO(D,0):ceFixD(D,0);if(CEU.t==='fo')CEU.n=x.w||CEU.n;if(!x.nm.trim()){msg('이름을 적어 주세요');return}const j=L.findIndex(y=>y.id===x.id),o=j>=0?L[j]:null;if(j>=0)L[j]=x;else L.push(x);if(ceTot()>2000000){if(o)L[j]=o;else L.pop();msg('이미지와 소리가 너무 많아 저장할 수 없어요 — 몇 개를 줄여 주세요');return}if(CEU.t==='fo')foSaved(x);ceSync();if(CEU.up){ceUp(x.id);msg('💾 「'+x.nm+'」을(를) 만들어 넣었어요');return}CEU.D=null;CEU.sc=0;ceR();msg('💾 「'+x.nm+'」 저장'+(CEU.t==='ev'&&!x.cs.length&&!ceUse(x.id)?' — 아직 나올 조건이 없어요':CEU.t==='ev'||x.st?ceStW(x):''))}
+ else if(a==='save'){delete D._n;const x=CEU.t==='ev'?ceFixE(D,0):CEU.t==='fo'?ceFixO(D,0):ceFixD(D,0);if(CEU.t==='fo')CEU.n=x.w||CEU.n;if(!x.nm.trim()){msg('이름을 적어 주세요');return}const j=L.findIndex(y=>y.id===x.id),o=j>=0?L[j]:null;if(j>=0)L[j]=x;else L.push(x);if(ceTot()>2000000){if(o)L[j]=o;else L.pop();msg('이미지와 소리가 너무 많아 저장할 수 없어요 — 몇 개를 줄여 주세요');return}if(CEU.t==='fo')foSaved(x);ceSync();if(CEU.up){ceUp(x.id);msg('💾 「'+x.nm+'」을(를) 만들어 넣었어요');return}CEU.D=null;CEU.sc=0;ceR();msg('💾 「'+x.nm+'」 저장'+(CEU.t==='ev'&&ceStW(x)||(CEU.t==='ev'&&!x.cs.length&&!ceUse(x.id)?' — 아직 나올 조건이 없어요':'')))}
  else if(a==='add'){const T=/(^|\.)(cs|vs|os)$/.test(b)?CEC:CEF;ceGet(b).push(ceRow(T,{y:T===CEC?'date':'stat'}));ceR()}
  else if(a==='del'){const[o,k]=cePar(b);o.splice(+k,1);ceR()}else if(a==='up'){const[o,k]=cePar(b);if(+k>0)[o[k-1],o[k]]=[o[k],o[k-1]];ceR()}
  else if(a==='addl'){ceGet(b).push(ceRow(CEF,{y:'land',a:'',c:0}));ceR()}
+ else if(a==='addpl'){ceGet(b).push(ceRow(CEF,{y:'play'}));ceR()}
  else if(a==='addst'){const n=D.st.length;D.st.push(ceFixS({b:n?'prev':D.cs.some(x=>x.y==='war'&&!x.no)?'war':'ev',d:30,fx:[{y:'land',a:'',c:0}]},n));(CEU.o=CEU.o||{}).st=1;ceR()}
  else if(a==='addb'){D.bt.push({t:'새 버튼',h:'',w:1,fx:[]});ceR()}else if(a==='addf'){D.fl.push('me');ceR()}else if(a==='nx'){D.ns=D.ns.filter(x=>x!==+b);ceR()}
  else if(a==='i0'){const[o,k]=cePar(b);o[k]='';ceR()}else if(a==='p0'){const[o,k]=cePar(b);o[k]=-1;ceR()}else if(a==='ps')cePick(b,0);else if(a==='p1')cePick(b,1)});
@@ -6920,7 +6933,7 @@ window.wsOpen=open;$('wsb').onclick=open;window.WSX={web:webOk,site:WS_SITE,url,
    방장의 기기가 게임을 진행하고(하루하루 계산), 참가자는 바뀐 부분만 받아 같은 상태를 유지한다.
    참가자가 내린 명령도 "바뀐 부분"으로 방장에게 가서 합쳐진다. 연결은 기기끼리 직접(WebRTC), 안 되면 서버를 거친다.
    NX 지금 있는 방 · ntH 방장만: 사람이 잡은 나라들 · ntA 다른 사람 자리에서 실행 중 · ntT 마지막으로 확인한 사람 나라 */
-const NTV='34.5';
+const NTV='34.6';
 const ntOn=()=>!!NX&&NX.st==='g',ntG=()=>ntOn()&&NX.r==='g',ntHo=()=>ntOn()&&NX.r==='h',ntRun=()=>!ntOn()||NX.r==='h'&&(!!dayG||!NX.hold),
  ntHum=id=>ntH?ntH.has(id):mode==='g'&&!spec&&id===player,ntMy=()=>{const p=NX&&NX.P.get(NX.me.u);return p?p.nat:0},
  ntOther=n=>ntOn()&&n!==player&&(ntH?ntH.has(n):[...NX.P.values()].some(p=>p.on&&p.nat===n)),
