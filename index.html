@@ -2366,7 +2366,7 @@ v.addEventListener('pointerdown',e=>{_pd={x:e.clientX,y:e.clientY,b:e.button};if
 v.addEventListener('pointerup',e=>{const d=_pd;_pd=null;if(!d)return;const mv=Math.hypot(e.clientX-d.x,e.clientY-d.y)>6;
  if(pcOn){e.stopImmediatePropagation();drag=null;mq=null;rd=null;if(!mv)pcClick(provAt(e.clientX,e.clientY));return}
  if(mode==='c'&&d.b===2&&!mv){const p=provAt(e.clientX,e.clientY),o=p>=0&&!sea[p]?owner[p]:0;
-  if(o&&cn[o]){act=o;ui();draw();$('cr').scrollTop=0;msg('🛠 '+cn[o].name+' — 국가 설정 모드')}else msg('국가 영토를 우클릭하면 그 국가 설정 모드로 전환돼요')}},true);
+  if(o&&cn[o]){act=o;ui();draw();crGo('nat');msg('🛠 '+cn[o].name+' — 국가 설정 모드')}else msg('국가 영토를 우클릭하면 그 국가 설정 모드로 전환돼요')}},true);
 /* ================= 승점(VP) · 전쟁 지지도 · 항복도 ================= */
 /* ================= 도시: 직접 만들거나(🏙 도구), 1936년 템플릿을 적용했을 때만 채워진다 ================= */
 let CITY=new Map(),PKF0=null;const CAPVP=10;let VP=new Uint8Array(0);
@@ -7192,7 +7192,7 @@ window.wsOpen=open;$('wsb').onclick=open;window.WSX={web:webOk,site:WS_SITE,url,
    방장의 기기가 게임을 진행하고(하루하루 계산), 참가자는 바뀐 부분만 받아 같은 상태를 유지한다.
    참가자가 내린 명령도 "바뀐 부분"으로 방장에게 가서 합쳐진다. 연결은 기기끼리 직접(WebRTC), 안 되면 서버를 거친다.
    NX 지금 있는 방 · ntH 방장만: 사람이 잡은 나라들 · ntA 다른 사람 자리에서 실행 중 · ntT 마지막으로 확인한 사람 나라 */
-const NTV='36.2';
+const NTV='36.3';
 const ntOn=()=>!!NX&&NX.st==='g',ntG=()=>ntOn()&&NX.r==='g',ntHo=()=>ntOn()&&NX.r==='h',ntRun=()=>!ntOn()||NX.r==='h'&&(!!dayG||!NX.hold),
  ntHum=id=>ntH?ntH.has(id):mode==='g'&&!spec&&id===player,ntMy=()=>{const p=NX&&NX.P.get(NX.me.u);return p?p.nat:0},
  ntOther=n=>ntOn()&&n!==player&&(ntH?ntH.has(n):[...NX.P.values()].some(p=>p.on&&p.nat===n)),
@@ -7691,6 +7691,36 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 {const q=document.createElement('button');q.id='rqb';q.textContent='💡 요청 보내기';q.title='개발 요청 · 아이디어 · 버그 신고';$('ntb').after(q);q.onclick=()=>rqOpen();const r=document.createElement('button');r.id='pmrq';r.textContent='💡 요청 보내기';$('pmnt').after(r);r.onclick=()=>{hideMenu();rqOpen()};
  const b=document.createElement('button');b.id='d3e';b.textContent='🏔 3D로 보기';b.title='3D 프리캠 (V)';$('ntb').after(b);b.onclick=()=>open();const t=document.createElement('button');t.id='d3g';t.textContent='🏔';t.title='3D 프리캠으로 보기 (V)';$('mnb').before(t);t.onclick=()=>{t.blur();open()}}
 })();
+
+/* =====================================================================================
+   수정창 정리: 있던 버튼을 그대로 두고 비슷한 것끼리 자리만 모은 뒤, 묶음마다 위에 이름을 단다
+   (새 버튼을 수정창에 넣을 때는 여기 목록의 알맞은 묶음에도 적는다. 빠뜨린 것은 맨 아래 「그 밖에」로 간다)
+   ===================================================================================== */
+{const cr=$('cr'),Q=s=>cr.querySelector(s),row=e=>{while(e&&e.parentElement&&e.parentElement!==cr)e=e.parentElement;return e},R=s=>row(Q(s)),nx=e=>e&&e.nextElementSibling;
+ /* 섞여 있던 것부터 떼어 낸다: 괴뢰국 상자 안의 세력·이벤트, 모양 고치기 옆의 남극 */
+ const pup=R('#ceov'),evH=Q('#ceb1').closest('.row').previousElementSibling,ev=[];for(let e=evH;e;e=nx(e))ev.push(e);const evI=ev.filter(e=>e.tagName!=='H3');evI.forEach(e=>cr.append(e));evH.remove();
+ const ant=document.createElement('div');ant.className='row';ant.append(Q('#antb'));cr.append(ant);
+ const h0=[...cr.children].find(e=>e.tagName==='H3');if(h0)h0.remove();
+ const core=R('[data-t=core]'),core1=R('[data-t=core1]'),clm=R('[data-t=clm]'),n1=nx(clm),n2=nx(n1),fort=R('[data-t=fortp]'),img=R('[onclick="rfOpen()"]'),shp=R('[data-t=shape]');
+ const G=[
+  ['on','🌐 모드 · 온라인',['#tpb','#mdb','#wsb','#ntb','#rqb']],
+  ['map','🗺 맵 불러오기 · 저장',['#tpl','#tplk','#rnd',ant,'#csv']],
+  ['see','👁 화면 보기',['#smA','#bd0A','#bd1A','#bdrA','#d3e']],
+  ['nat','🏳️ 국가 만들기',['#csr','#cl','#nc','#nm','#capn','#ide','#nd','#a1']],
+  ['col','🎨 색상 · 국기',['#pal','#pal2','#cp','#ff','#ffv','#fp','#fq','#fr','#fi']],
+  ['dip','🤝 괴뢰국 · 세력',[pup]],
+  ['pnt','🖌 땅 칠하기 · 도시',['#und','#bs','[data-t=paint]',n2]],
+  ['cor','🏛 핵심주 · 영유권',[core,core1,clm,n1]],
+  ['frt','🏰 요새',[fort,nx(fort)]],
+  ['shp','🧩 프로빈스 · 주 만들기',['[data-st=list]',img,nx(img),'[data-t=split]',shp,nx(shp)]],
+  ['evt','📣 이벤트 · 디시전 · 중점',[...evI,'[data-fm=list]']],
+  ['go','⚙ 게임 설정 · 시작',['#sdb','#dif','#dift','#hst','#spec','#go']]];
+ const L=G.map(([k,t,I])=>[k,t,I.map(x=>typeof x==='string'?R(x):x).filter(Boolean)]),S=[];
+ for(const[k,t,I]of L){const s=document.createElement('section');s.className='csec';s.dataset.k=k;const h=document.createElement('h3');h.className='csh';h.textContent=t;s.append(h,...I);S.push(s)}
+ const end=[$('crh'),$('gver')].filter(Boolean),rest=[...cr.children].filter(e=>e.id!=='crt'&&!end.includes(e));
+ if(rest.length){const s=document.createElement('section');s.className='csec';const h=document.createElement('h3');h.className='csh';h.textContent='➕ 그 밖에';s.append(h,...rest);S.push(s)}
+ cr.append(...S,...end);
+ window.crGo=k=>{const s=Q('.csec[data-k='+k+']'),b=$('crt');if(s)cr.scrollTop+=s.getBoundingClientRect().top-cr.getBoundingClientRect().top-(b&&b.offsetHeight||0)-4}}
 </script>
 <style>#d3w{position:fixed;inset:0;z-index:30;background:#9fb6cc;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#d3w[hidden]{display:none}#d3w canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#d3o{cursor:grab}#d3o:active{cursor:grabbing}
 #d3x{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff9;font-size:16px;pointer-events:none;text-shadow:0 0 3px #000}
@@ -7703,6 +7733,11 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 #d3w.no #d3b,#d3w.no #d3h,#d3w.no #d3i,#d3w.no #d3x,#d3w.no #d3j,#d3w.no #d3u{display:none}body.d3on #msg{z-index:41}#d3g{padding:3px 7px}
 @media(max-width:600px){#d3w.tc #d3t{left:10px;right:76px;transform:none;white-space:normal}}
 @media(max-height:560px){#d3b{flex-direction:row}#d3b button{width:52px;min-height:42px}#d3w.tc #d3j{bottom:calc(18px + env(safe-area-inset-bottom))}#d3w.tc #d3u{bottom:calc(18px + env(safe-area-inset-bottom))}#d3i{max-width:calc(100% - 330px)}}
+#cr .csec{margin:0 0 12px;padding:0 8px 9px;border:1px solid #6b6556;background:#0003}
+#cr .csec>.csh{display:block;margin:0 -8px 8px;padding:7px 10px;font-size:14px;text-align:left;border:0;border-bottom:1px solid #b9a35a;background:linear-gradient(#4a4226,#2b2616);color:#ffe6a0;box-shadow:none}
+#cr .csec h3:not(.csh){margin:8px 0 6px;padding:3px 0;font-size:13px;text-align:left;border:0;border-bottom:1px solid #6b655688;background:none;box-shadow:none}
+#cr .csec h3:not(.csh)::before,#cr .csec h3:not(.csh)::after,#cr .csh::before,#cr .csh::after{display:none}
+#cr .csec>#d3e,#cr .csec>#rqb{width:100%;margin-top:6px}
 </style>
 
 </body></html>
