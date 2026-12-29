@@ -967,8 +967,8 @@ $('spec').onclick=()=>{ let b=null;for(const k of cn)if(k&&k.count>0&&(!b||k.cou
 const SPD=7,SPEEDS=[0,900,450,200,80,25],war=(a,b)=>cn[a].wars.has(b);
 const pupOf=(a,w)=>!!(a&&a!==w&&cn[a]&&cn[a].ov===w),mineP=(q,n)=>owner[q]===n||pupOf(owner[q],n);
 const canEnter=(n,p,nv)=>sea[p]?!!nv:!desP(p)&&(owner[p]===n||(owner[p]>0&&(war(n,owner[p])||allied(n,owner[p])||pupOf(owner[p],n)||pupOf(n,owner[p])||maHas(n,owner[p]))));
-function bfs(from,nat,goal,nv,perm,own){const ok=[],s=++bfS,Q=[from];bfM[from]=s;bfP[from]=-1;for(let h=0;h<Q.length;h++){const p=Q[h];if(p!==from&&!sea[p]&&goal(p)){const path=[];for(let q=p;q!==from;q=bfP[q])path.push(q);return path.reverse()}
-  const A=adjA[p];for(let i=0;i<A.length;i++){const q=A[i];if(bfM[q]===s)continue;if(sea[q]){if(!nv)continue}else{if(desP(q))continue;if(nv&&(!sea[p]||!goal(q)))continue;if(own&&owner[q]!==nat&&!(owner[q]>0&&(allied(nat,owner[q])||maHas(nat,owner[q]))))continue;if(!perm){const o=owner[q];if(ok[o]===undefined)ok[o]=canEnter(nat,q,0);if(!ok[o])continue}}bfM[q]=s;bfP[q]=p;Q.push(q)}}return null}
+function bfs(from,nat,goal,nv,perm,own){const X=cn[nat]&&cn[nat].ai&&!(ZBI&&nat===ZBI)?cutSet(nat):null,XI=X&&X.has(from),ok=[],s=++bfS,Q=[from];bfM[from]=s;bfP[from]=-1;for(let h=0;h<Q.length;h++){const p=Q[h];if(p!==from&&!sea[p]&&goal(p)){const path=[];for(let q=p;q!==from;q=bfP[q])path.push(q);return path.reverse()}
+  const A=adjA[p];for(let i=0;i<A.length;i++){const q=A[i];if(bfM[q]===s)continue;if(sea[q]){if(!nv)continue}else{if(desP(q)||X&&!XI&&X.has(q))continue;if(nv&&(!sea[p]||!goal(q)))continue;if(own&&owner[q]!==nat&&!(owner[q]>0&&(allied(nat,owner[q])||maHas(nat,owner[q]))))continue;if(!perm){const o=owner[q];if(ok[o]===undefined)ok[o]=canEnter(nat,q,0);if(!ok[o])continue}}bfM[q]=s;bfP[q]=p;Q.push(q)}}return null}
 function order(u,p,own){if(desP(p)){if(u.nat===player&&!cn[player].ai&&!spec)msg('🚫 사하라 사막 — 이 주에는 군사가 이동 불가합니다');return false}if(sea[p]||engaged(u))return false;const at=!!sea[u.at];let nv=false,path=at?null:bfs(u.at,u.nat,q=>q===p,0,0,own);
  if(!path){path=bfs(u.at,u.nat,q=>q===p,1,0,own);if(path){nv=true;if(!at&&u.nat===player&&!own)say('🚢 '+cn[u.nat].name+' 상륙 작전 개시')}}
  if(path){u.naval=nv;u.path=path;u.prog=0;return true}return false} // 실패하면 기존 상태(해상 이동 등)를 건드리지 않음
@@ -1110,7 +1110,7 @@ function fraFall(){if(!CFG.hist||date.getFullYear()!==1940||date<new Date(1940,5
  /* 무방비 도시 선언: 정부와 수비대가 파리를 떠난다 */
  if(date<new Date(1940,5,20))return;const P=parisP(f);if(P==null||P<0||owner[P]!==f.id)return;if(!CFG.opc){CFG.opc=1;say('🏳 프랑스 — 파리를 무방비 도시로 선언하고 군대가 철수')}let to=-1,bs=-1;for(const[p,c]of CITY)if(owner[p]===f.id&&coreOf[p]===f.id&&!sea[p]&&p!==P&&dist(p,P)>30&&!adjA[p].some(q=>war(f.id,owner[q]))){const v=c.v+dist(p,P)*.02;if(v>bs){bs=v;to=p}}
  const near=new Set([P,...adjA[P]]);for(const u of units){if(u.nat!==f.id&&!allied(f.id,u.nat)||u.naval||isMe(u.nat))continue;if(near.has(u.at)&&to>=0&&!sea[u.at]&&u.nat===f.id){u.at=to;u.path=[];u.prog=0;u.vx=undefined}else if(u.path.length&&u.path.some(q=>near.has(q))&&!near.has(u.at)){u.path=[];u.prog=0}}}
-function encircle(){for(const u of units){if(!encd(u)){u.enc=0;u.ed=0;continue}
+function encircle(){for(const u of units){if(!encd(u)){u.enc=0;u.ed=0;if(u.path.length&&cn[u.nat].ai&&!(ZBI&&u.nat===ZBI)){const X=cutSet(u.nat);if(!X.has(u.at)&&u.path.some(q=>X.has(q))){u.path=[];u.prog=0}}continue}
   if(!u.enc){u.enc=1;ntVs(u.nat,'⭕ 부대 #'+u.id+' 포위당함! 보급 두절·탈출 불가','⭕ '+cn[u.nat].name+' 부대 포위 성공 — 섬멸 진행')}
   const n=u.ds.length;for(const d of u.ds){d.org=Math.max(0,d.org-5);d.hp-=3;d.eq=Math.max(.2,(d.eq??1)-.015);d.pb=0}
   u.ed=(u.ed||0)+1;u.ds=u.ds.filter(d=>d.hp>0&&!(d.org<=0&&u.ed>3));const k=n-u.ds.length;if(k)ntVs(u.nat,'💀 포위된 아군 '+k+'개 사단 섬멸','💥 포위한 적 '+k+'개 사단 섬멸')}
@@ -4506,7 +4506,7 @@ function*aiUnits(){strMap();const now=dayN(),ST=new Map();for(const u of units)i
  for(const c of cn)if(c&&c.alive&&(c.wars.size?aiOn(c):c.ai)&&(now+c.id)%4===0){try{c.wars.size?aiFront(c):aiGuard(c)}catch(e){console.error(e)}yield}}
 /* AI 국경 배치: 평시에는 이념에 따라 나눠 지키고, 명분을 가졌거나 정당화 중인 나라의 국경에 우선 배치 */
 const thrOn=(o,c)=>!!(o&&o.alive&&o!==c&&!war(o.id,c.id)&&!allied(o.id,c.id)&&(cbHas(o.id,c.id)||o.just&&o.just.t===c.id||o.cbj&&o.cbj.t===c.id));
-function borderOf(c,R){const M=new Map();for(let p=0;p<N;p++){if(!R[p]||owner[p]!==c.id)continue;const A=adjA[p];for(let i=0;i<A.length;i++){const q=A[i],o=owner[q];if(sea[q]||desP(q)||!o||o===c.id||!cn[o]||!cn[o].alive)continue;let L=M.get(o);if(!L)M.set(o,L=[]);if(L[L.length-1]!==p)L.push(p)}}return M}
+function borderOf(c,R){const M=new Map(),X=cutSet(c.id);for(let p=0;p<N;p++){if(!R[p]||owner[p]!==c.id||X.has(p))continue;const A=adjA[p];for(let i=0;i<A.length;i++){const q=A[i],o=owner[q];if(sea[q]||desP(q)||!o||o===c.id||!cn[o]||!cn[o].alive)continue;let L=M.get(o);if(!L)M.set(o,L=[]);if(L[L.length-1]!==p)L.push(p)}}return M}
 /* 이념 가중치: 같은 이념 0.5, 비동맹이 낀 경우 1, 서로 대립하는 이념 2, 동맹·종속 관계 0 */
 const ideW=(c,o)=>allied(c.id,o.id)||c.ov===o.id||o.ov===c.id?0:c.ide===o.ide?.5:c.ide==='non'||o.ide==='non'?1:2;
 function spotsOf(L,k){const m=Math.max(1,Math.min(L.length,Math.ceil(k/4),8)),S=[];for(let i=0;i<m;i++)S.push([L[Math.floor(i*L.length/m)],Math.floor(k/m)+(i<k%m?1:0)]);return S}
@@ -4521,7 +4521,7 @@ function aiGuard(c){let U=units.filter(u=>u.nat===c.id&&u.ds.length&&!u.man&&!u.
 /* 명분 확보·정당화가 시작되면 바로 대응 */
 function aiReact(id){const c=cn[id];if(!c||!c.alive||!c.ai||mode!=='g')return;try{c.wars.size?aiFront(c):aiGuard(c)}catch(e){console.error(e)}}
 function aiFront(c){let U=units.filter(u=>u.nat===c.id&&u.ds.length&&(c.ai||!uLock(u))&&!u.naval&&!u.inv&&!u.rest&&!sea[u.at]&&!engaged(u)&&!(u.path.length&&foeOf(c.id,owner[u.path[u.path.length-1]])));
- for(let z=0;z<40&&U.length;z++){const R=reachOf(c.id,U[0].at),G=U.filter(u=>R[u.at]);U=U.filter(u=>!R[u.at]);const n=G.reduce((s,u)=>s+u.ds.length,0);const F=[],fo=[];for(let p=0;p<N;p++){if(!R[p]||(fo[owner[p]]??=foeOf(c.id,owner[p])?1:0))continue;const A=adjA[p];for(let i=0;i<A.length;i++){const q=A[i];if(!sea[q]&&!desP(q)&&(fo[owner[q]]??=foeOf(c.id,owner[q])?1:0)){F.push(p);break}}}
+ for(let z=0;z<40&&U.length;z++){const R=reachOf(c.id,U[0].at),G=U.filter(u=>R[u.at]);U=U.filter(u=>!R[u.at]);const n=G.reduce((s,u)=>s+u.ds.length,0);const F=[],fo=[];for(let p=0;p<N;p++){if(!R[p]||cutSet(c.id).has(p)||(fo[owner[p]]??=foeOf(c.id,owner[p])?1:0))continue;const A=adjA[p];for(let i=0;i<A.length;i++){const q=A[i];if(!sea[q]&&!desP(q)&&(fo[owner[q]]??=foeOf(c.id,owner[q])?1:0)){F.push(p);break}}}
   /* 해안 승점 도시 수비대 */
   const S=[];let left=n;if(n>=10&&owner[c.cap]===c.id&&R[c.cap]){const V=[];for(const p of CITY.keys())if(owner[p]===c.id&&R[p]&&VP[p]>=10&&!F.includes(p)&&(p===c.cap||[...adj[p]].some(q=>sea[q])))V.push(p);V.sort((a,b)=>VP[b]-VP[a]);const g=Math.max(1,Math.min(4,Math.floor(n*.2/Math.max(1,Math.min(6,V.length)))));for(const p of V.slice(0,6))if(left>n*.75){S.push([p,g]);left-=g}}
   if(c.ai&&n>=4){const T=[...borderOf(c,R)].filter(([o])=>thrOn(cn[o],c));if(T.length){const h=Math.floor(n*.3/T.length);for(const[,L]of T)if(h){S.push(...spotsOf(L,h));left-=h}}}
