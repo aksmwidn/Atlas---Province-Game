@@ -7297,7 +7297,7 @@ function setH(){return`<div class="wu wst0"><div class="wf"><h4>👋 이름을 �
 let AK=null;const WHY=['욕설·비방','도배·광고','음란하거나 불쾌한 내용','남의 맵을 베낌','개인 정보','그 밖의 이유'];
 /* w: 이유를 고르게 하기 · r: 되돌릴 수 없는 일(빨간 단추) */
 const ask=(t,b,y,f,w,r)=>{AK={t,b,y,f,w,r,s:'',x:''};draw1()};
-const akH=()=>AK?`<div class="wak"><div class="wakb"><h4>${AK.t}</h4><p>${AK.b}</p>${AK.w?`<select id="wsAs"><option value="">이유를 골라 주세요</option>${WHY.map(x=>`<option${x===AK.s?' selected':''}>${x}</option>`).join('')}</select><input id="wsAx" maxlength="150" autocomplete="off" placeholder="자세한 설명 (안 적어도 돼요)" value="${wsEsc(AK.x)}">`:''}<div class="wr"><button data-ak="n">취소</button><button data-ak="y" class="${AK.r?'wdr':'mg'}">${AK.y}</button></div></div></div>`:vrO?`<div class="wak"><div class="wakb"><h4>🔖 버전 변경</h4><p>지금 버전: <b>${wsEsc($('gver').textContent)}</b></p>${err?`<div class="we">⚠ ${wsEsc(err)}</div>`:''}<label>새 버전<input id="wsVr" maxlength="30" autocomplete="off" placeholder="예: 33.1" value="${wsEsc(vrT??(window.pwVersionHistory&&window.pwVersionHistory.current())??'')}"></label><button type="button" onclick="window.pwVersionHistory.open()">버전 기록 보기</button><label>버전 설명<textarea id="wsVrB" maxlength="1000" rows="3" placeholder="변경 사항을 적어 주세요">${wsEsc(vrB)}</textarea></label><small>변경한 버전과 설명은 메인 메뉴와 국가 만들기 화면의 기록에 함께 표시돼요.</small><div class="wr"><button data-a="verX">취소</button><button class="mg" data-a="verS">적용</button></div></div></div>`:'';
+const akH=()=>AK?`<div class="wak"><div class="wakb"><h4>${AK.t}</h4><p>${AK.b}</p>${AK.w?`<select id="wsAs"><option value="">이유를 골라 주세요</option>${WHY.map(x=>`<option${x===AK.s?' selected':''}>${x}</option>`).join('')}</select><input id="wsAx" maxlength="150" autocomplete="off" placeholder="자세한 설명 (안 적어도 돼요)" value="${wsEsc(AK.x)}">`:''}<div class="wr"><button data-ak="n">취소</button><button data-ak="y" class="${AK.r?'wdr':'mg'}">${AK.y}</button></div></div></div>`:vrO?`<div class="wak"><div class="wakb"><h4>🔖 버전 변경</h4><p>지금 버전: <b id="wsCurrentVersion">${wsEsc(window.pwVersionHistory.current()||'확인되지 않음')}</b></p>${err?`<div class="we">⚠ ${wsEsc(err)}</div>`:''}<label>새 버전<input id="wsVr" maxlength="30" autocomplete="off" placeholder="예: 33.1" value="${wsEsc(vrT??(window.pwVersionHistory&&window.pwVersionHistory.current())??'')}"></label><button type="button" onclick="window.pwVersionHistory.open()">버전 기록 보기</button><label>버전 설명<textarea id="wsVrB" maxlength="1000" rows="3" placeholder="변경 사항을 적어 주세요">${wsEsc(vrB)}</textarea></label><small>변경한 버전과 설명은 메인 메뉴와 국가 만들기 화면의 기록에 함께 표시돼요.</small><div class="wr"><button data-a="verX">취소</button><button class="mg" data-a="verS">적용</button></div></div></div>`:'';
 /* ⋮ 버튼: 관리자이거나 내 것이면 삭제할 수 있다. mnu 열려 있는 메뉴 */
 /* ---------- 프로필 아이콘: 계정마다 하나 (ico/계정). 화면에 나온 사람 것만 그때그때 받는다 ---------- */
 const IC=new Map(),okIc=v=>typeof v==='string'&&v.length<16000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
@@ -7447,12 +7447,7 @@ async function verSet(){
  gvPut(v);if(window.pwVersionHistory)window.pwVersionHistory.add({n:v,b,t:Date.now(),id:key});
  vrT=null;vrB='';vrO=0;msg('🔖 버전을 「'+v+'」(으)로 바꿨어요')
 }
-function gvPut(v){
- v=String(v||'').trim().slice(0,30);if(!v)return;
- if(window.pwVersionHistory)window.pwVersionHistory.setCurrent(v);
- else {const g=$('gver');if(g)g.textContent=/^[\d.]+$/.test(v)?'버전 '+v:v}
- try{localStorage.setItem('pw_ver',v)}catch(x){}
-}
+function gvPut(v){if(window.pwVersionHistory)window.pwVersionHistory.setCurrent(v)}
 
 function adH(){ucOn();const T=sup?[['m','🗺 지운 맵 '+AD.m.length],['c','💬 지운 댓글 '+AD.c.length],['r','🚩 신고 '+AD.r.length],['a','👑 관리자 '+AD.a.length],['b','🗺 기본·모드 맵'],['q','💡 요청 '+AD.q.length]]:[['r','🚩 신고 '+AD.r.length],['q','💡 요청 '+AD.q.length]],by=(u,a)=>`${icH(u,nmOf(u,a),'s')}<b>${who(u,a||'이름 없음')}</b>${bdg(u,1)}`,ft=x=>`<small class="wdi">${fd(x.t)} · ${who(x.by,'관리자')}님이 지움${x.w?' · 이유: '+wsEsc(x.w):''}</small>`;let h='';
  if(as==='m'&&sup)h='<p class="wdi">되살리면 지도·평점·댓글·플레이 수와 목록에서의 자리까지 그대로 돌아와요. 완전 삭제하면 되살릴 수 없어요.</p>'+(AD.m.map(x=>`<div class="wri wtr">${x.m.th?`<img src="${thV(x.m.th)}" alt="">`:'<i></i>'}<div class="wtb"><b class="wtt">${wsEsc(x.m.t)}</b><div class="wrt">${by(x.m.o,x.m.a)}<small>${rTx(x.i)}</small></div>${ft(x)}<div class="wr"><button data-ad="mv:${wsEsc(x.i)}">👁 맵 확인</button><button class="mg" data-ad="mb:${wsEsc(x.i)}">↩ 되살리기</button><button class="wdr" data-ad="mg:${wsEsc(x.i)}">🗑 완전 삭제</button></div></div></div>`).join('')||'<p class="wn">휴지통에 맵이 없어요</p>');
@@ -8175,37 +8170,33 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 
 <script type="application/json" id="ghlog">[{"n": "V 0.3.6 Alpha", "b": "숨겨진 도시 기능과 전에 플레이 했던 맵에 있던 국가가 이후 플레이 하는 맵에서 재 등장하는 오류 수정. 기타 등등.", "d": "2026. 12. 30.", "t": 1798623642000}, {"n": "V 0.3.5 Alpha", "b": "V 0.3.4 Alpha 수정. 기타 등등.", "d": "2026. 12. 30.", "t": 1798557158000}, {"n": "V 0.3.4 Alpha", "b": "V 0.3.3 Alpha 수정 및, AI 기능 개편. 기타 등등.", "d": "2026. 12. 29.", "t": 1798556322000}, {"n": "V 0.3.3 Alpha", "b": "괴뢰국의 국가 영토 색이 종주국 국가 영토 색으로 표시되게 할 수 있는 기능 추가. 전쟁 기능 개편. 기타 등등.", "d": "2026. 12. 29.", "t": 1798555973000}, {"n": "V 0.3.2 Alpha", "b": "1936년 맵 기본 디시전 수정 기능 추가. 기타 등등.", "d": "2026. 12. 27.", "t": 1798376215000}, {"n": "V 0.3.1 Alpha", "b": "협정 기능 수정. 기타 등등.", "d": "2026. 12. 27.", "t": 1798367610000}, {"n": "V 0.3.0 Alpha", "b": "V 0.2.9 Alpha 수정. 기타 등등.", "d": "2026. 12. 26.", "t": 1798297068000}, {"n": "V 0.2.9", "b": "수정 창 개선. 기타 등등.", "d": "2026. 12. 26.", "t": 1798281728000}, {"n": "V 0.2.7 Alpha", "b": "V 0.2.6 Alpha 수정. 기타 등등.", "d": "2026. 12. 26.", "t": 1798279204000}, {"n": "V 0.2.6 Alpha", "b": "아이디어 제공 기능 추가. 기타 등등.", "d": "2026. 12. 26.", "t": 1798273528000}, {"n": "V 0.2.5 Alpha", "b": "프리캠 기능과, 지형 기능 추가. 기타 등등.", "d": "2026. 12. 26.", "t": 1798235401000}, {"n": "V 0.2.4 Alpha", "b": "창작 마당 맵 강탈 오류 수정 및, 모드 맵 수정 기능 추가.", "d": "2026. 12. 26.", "t": 1798233722000}, {"n": "V 0.2.3 Alpha", "b": "구글 계정에 로그인 된 사람은 사용하는 기기에 저장된 것들이 서로 공유되는 기능 추가. 기타 등등.", "d": "2026. 12. 26.", "t": 1798224382000}, {"n": "V 0.2.2 Alpha", "b": "슈퍼 이벤트 등장 사운드 수정과 이미지 첨부 후, 프로빈스를 더 쉽게 추가할 수 있는 기능 추가. 기타 등등.", "d": "2026. 12. 26.", "t": 1798215020000}, {"n": "V 0.2.1 Alpha", "b": "플레이어가 플레이 중인 국가 이전할 수 있는 기능 추가", "d": "2026. 12. 25.", "t": 1798208711000}, {"n": "V 0.2.0 Alpha", "b": "중점 기능 일부 수정. 기타 등등.", "d": "2026. 12. 25.", "t": 1798207495000}, {"n": "V 0.1.9 Alpha", "b": "중점 기능 개선 및, 추가. 기타 등등.", "d": "2026. 12. 25.", "t": 1798187017000}, {"n": "V 0.1.8 Alpha", "b": "끄는 버튼이 딴 UI와 겹치는 현상을 수정.", "d": "2026. 12. 25.", "t": 1798177030000}, {"n": "V 0.1.7 Alpha", "b": "남극 추가 개선 및 기타 등등.", "d": "2026. 12. 25.", "t": 1798176430000}, {"n": "V 0.1.6 Alpha", "b": "구글 로그인할 때, 닉네임 변경과 핸들 변경 창이 반복적으로 뜨는 오류 수정.", "d": "2026. 12. 25.", "t": 1798143953000}, {"n": "V 0.1.5 Alpha", "b": "남극 추가", "d": "2026. 12. 25.", "t": 1798142803000}, {"n": "V 0.1.4 Alpha", "b": "멀티 플레이 중간에 플레이어가 참가 가능하게 수정 및, 협정 일부 수정. 그리고 기타 등등.", "d": "2026. 12. 25.", "t": 1798140461000}, {"n": "V 0.1.3", "b": "내전 관련 오류 수정 및, 핸들 변경 기간 수정. 그 외 기타 수정 및 추가.", "d": "2026. 12. 25.", "t": 1798134020000}, {"n": "V 0.1.2 Alpha", "b": "프로빈스 통합 기능 및, 프로빈스 생김새 수정 기능 추가.", "d": "2026. 12. 25.", "t": 1798130430000}, {"n": "V 0.1.1 Alpha", "b": "지도 그림 설정 기능과 주 경계선, 프로빈스 경계선 두께 설정 기능과 기타 기능 추가 및, 기타 기능 수정.", "d": "2026. 12. 25.", "t": 1798127490000}, {"n": "V 0.1.0 Alpha", "b": "관리자 권한 수정 및, 일부 최적화 적용.", "d": "2026. 12. 25.", "t": 1798125186000}, {"n": "V 0.0.9 Alpha", "b": "커스텀 이벤트 기능과 커스텀 디시전 기능. 그리고 기타 기능 추가.", "d": "2026. 12. 24.", "t": 1798122639000}, {"n": "V 0.0.8 Alpha", "b": "답글 기능과  임시 관리자 인증 표시 기능 추가.", "d": "2026. 12. 24.", "t": 1798100548000}, {"n": "V 0.0.7 Alpha", "b": "V 0.0.6 Alpha 버그 수정.", "d": "2026. 12. 24.", "t": 1798099504000}, {"n": "V 0.0.6 Alpha", "b": "V 0.0.5 Alpha 수정", "d": "2026. 12. 24.", "t": 1798096124000}, {"n": "V 0.0.5 Alpha", "b": "창작마당 기능 수정 및, 임시 관리자 기능 추가.", "d": "2026. 12. 24.", "t": 1798094654000}, {"n": "V 0.0.4 Alpha", "b": "창작 마당 로그인 화면 수정", "d": "2026. 12. 24.", "t": 1798082061000}, {"n": "V 0.0.3 Alpha", "b": "창적 마당에 먑울 올릴 때, 닉네임을 각각의 올린 맵마다 다르게 할 수 없게 수정.", "d": "2026. 12. 24.", "t": 1798081779000}, {"n": "V 0.0.2 Alpha", "b": "Google Login", "d": "2026. 12. 24.", "t": 1798078732000}, {"n": "Delete index (1).html", "b": "", "d": "2026. 12. 24.", "t": 1798078621000}, {"n": "V 0.0.2 Alpha", "b": "Google Login", "d": "2026. 12. 24.", "t": 1798078341000}, {"n": "V 0.0.1 Alpha", "b": "Can play this Now.", "d": "2026. 12. 24.", "t": 1798076616000}, {"n": "Initial commit", "b": "", "d": "2026. 12. 24.", "t": 1798076506000}]</script>
 <script>
-/* 메인 메뉴와 국가 만들기 화면이 공유하는 버전 기록 */
+/* 수정 화면에서 저장한 /ver만 현재 버전으로 표시한다. */
 (()=>{
- const KEY='pw_version_history_v1', API='https://api.github.com/repos/aksmwidn/Atlas---Province-Game/commits?author=aksmwidn&per_page=100';
  const el=(tag,txt)=>{const x=document.createElement(tag);x.textContent=txt;return x};
- let current='',logs=[],seed=[],request=null,last=0,revision=0,dialogUpdate=null;
+ let current='',status='loading',logs=[],legacy=[],pending=null,revision=0,dialogUpdate=null;
  const valid=x=>x&&typeof x.n==='string'&&x.n.trim().length>0;
- const clean=x=>({n:String(x.n).trim().slice(0,100),b:String(x.b||'').slice(0,4000),t:Number(x.t)||0,id:String(x.id||''),d:String(x.d||'')});
- try{const x=JSON.parse(localStorage.getItem(KEY));if(x){current=String(x.current||'');logs=(x.logs||[]).filter(valid).map(clean)}}catch(e){}
- try{seed=JSON.parse(document.getElementById('ghlog').textContent).filter(valid).map(clean)}catch(e){}
- try{if(!current)current=localStorage.getItem('pw_ver')||''}catch(e){}
- const fmt=n=>/^\d+(?:\.\d+)*$/.test(n)?'버전 '+n:n;
- const history=()=>{
-  const seen=new Set(),out=[];
-  for(const x of [...logs].sort((a,b)=>b.t-a.t).concat(seed)){
-   const n=x.n.replace(/^버전\s+/,'').toLowerCase();
-   if(!seen.has(n)){seen.add(n);out.push(x)}
-  }
-  if(current){const n=current.replace(/^버전\s+/,'').toLowerCase(),i=out.findIndex(x=>x.n.replace(/^버전\s+/,'').toLowerCase()===n);
-   if(i>=0)out.unshift(...out.splice(i,1));else out.unshift({n:current,b:'',t:0,d:''})}
-  return out
- };
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({current,logs}))}catch(e){}};
+ const clean=x=>({n:x.n.trim().slice(0,100),b:String(x.b||''),t:Number(x.t)||0,d:String(x.d||'')});
+ try{legacy=JSON.parse(document.getElementById('ghlog').textContent).filter(valid).map(clean)}catch(e){}
+ const format=n=>/^\d+(?:\.\d+)*$/.test(n)?'버전 '+n:n;
  function paint(){
-  const list=history(),n=current||(list[0]&&list[0].n)||'';
-  const label=n?fmt(n)+' · 설명 보기':'버전 기록';
-  if(dialogUpdate)dialogUpdate();
+  const label=current?format(current)+' · 설명 보기':status==='loading'?'버전 확인 중…':status==='empty'?'버전 미설정':'버전 확인 실패';
   for(const id of ['gver','mnV']){const g=document.getElementById(id);if(g){g.textContent=label;g.style.cursor='pointer';g.tabIndex=0;g.setAttribute('role','button')}}
+  const edit=document.getElementById('wsCurrentVersion');if(edit)edit.textContent=current||'확인되지 않음';
+  if(dialogUpdate)dialogUpdate()
  }
- function setCurrent(v){if(typeof v!=='string'||!v.trim())return;current=v.trim().slice(0,30);try{localStorage.setItem('pw_ver',current)}catch(e){}save();paint()}
- function add(x){if(valid(x)){revision++;logs.unshift(clean(x));save();paint()}}
- window.pwVersionHistory={current:()=>current||(history()[0]||{}).n||'',setCurrent,add,open};
+ function setCurrent(v){
+  if(typeof v!=='string'||!v.trim())return;
+  revision++;current=v.trim().slice(0,30);status='ready';paint()
+ }
+ function add(x){if(valid(x)){logs.unshift(clean(x));paint()}}
+ function rows(){
+  const seen=new Set(),out=[];
+  for(const x of [...logs].sort((a,b)=>b.t-a.t).concat(legacy)){
+   const key=x.n.toLowerCase();if(!seen.has(key)){seen.add(key);out.push(x)}
+  }
+  if(current){const i=out.findIndex(x=>x.n.toLowerCase()===current.toLowerCase());if(i>0)out.unshift(...out.splice(i,1));else if(i<0)out.unshift({n:current,b:'',t:0,d:''})}
+  return out
+ }
  function open(){
   if(document.getElementById('pwHistoryDialog'))return;
   const prev=document.activeElement,bg=el('div','');bg.id='pwHistoryDialog';
@@ -8213,48 +8204,35 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
   const win=el('div','');win.className='mnW';win.style.cssText='width:min(520px,94vw);margin:24px 0 0';win.setAttribute('role','dialog');win.setAttribute('aria-modal','true');win.setAttribute('aria-label','버전 기록');
   const box=el('div',''),list=el('div',''),title=el('h1','버전 기록'),bar=el('div','');
   box.className='mnSb';list.className='mnVbox';title.className='mnTt';bar.className='mnTf';
-  let signature='';const renderRows=()=>{const rows=history(),sig=JSON.stringify(rows);if(sig===signature)return;signature=sig;list.replaceChildren();
-  if(!rows.length)list.append(el('p','저장된 버전 기록이 없어요.'));
-  rows.forEach((c,i)=>{const d=el('details','');d.open=!i;
-   let date=c.d; if(c.t){const t=new Date(c.t);if(!isNaN(t.getTime()))date=t.toLocaleDateString('ko-KR')}
-   d.append(el('summary',fmt(c.n)+(date?'  ('+date+')':'')),el('div',c.b||'설명이 없는 버전이에요.'));
-   d.lastChild.style.cssText='white-space:pre-wrap;margin-top:6px';list.append(d)
-  });};dialogUpdate=renderRows;renderRows();
+  let signature='';const render=()=>{const r=rows(),sig=JSON.stringify(r);if(sig===signature)return;signature=sig;list.replaceChildren();
+   if(!r.length)list.append(el('p','저장된 버전 기록이 없어요.'));
+   r.forEach((c,i)=>{const d=el('details','');d.open=!i;let date=c.d;if(c.t){const t=new Date(c.t);if(!isNaN(t.getTime()))date=t.toLocaleDateString('ko-KR')}
+    d.append(el('summary',format(c.n)+(date?' ('+date+')':'')),el('div',c.b||'설명이 없는 버전이에요.'));d.lastChild.style.cssText='white-space:pre-wrap;margin-top:6px';list.append(d)})
+  };dialogUpdate=render;render();
   const close=el('button','닫기');close.style.marginTop='10px';
   const shut=()=>{dialogUpdate=null;bg.remove();document.removeEventListener('keydown',key,true);if(prev&&prev.focus)prev.focus()};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();shut()}};
   close.onclick=shut;bg.onclick=e=>{if(e.target===bg)shut()};document.addEventListener('keydown',key,true);
   box.append(list,close);win.append(bar,title,box);bg.append(win);document.body.append(bg);close.focus()
  }
+ window.pwVersionHistory={current:()=>current,setCurrent,add,open};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gver,#mnV'))open()});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#gver,#mnV')){e.preventDefault();open()}});
  async function refresh(){
-  if(request)return request;
-  if(typeof url!=='function'||!url())return;
-  const rev=revision;request=(async()=>{
-   const results=await Promise.allSettled([api('GET','/ver'),api('GET','/verlog')]);
+  if(pending)return pending;
+  if(typeof url!=='function'||!url()){status='error';paint();return}
+  const rev=revision;
+  const version=api('GET','/ver').then(v=>{
    if(rev!==revision)return;
-   if(results[0].status==='fulfilled'&&typeof results[0].value==='string')setCurrent(results[0].value);
-   if(results[1].status==='fulfilled'){
-    const data=results[1].value||{};
-    logs=Object.entries(data).filter(([,x])=>valid(x)).map(([id,x])=>clean({...x,id}));save();paint()
-   }
-   last=Date.now()
-  })().catch(()=>{}).finally(()=>{request=null});return request
+   current=typeof v==='string'?v.trim().slice(0,30):'';status=current?'ready':'empty';paint()
+  },()=>{if(rev===revision){current='';status='error';paint()}});
+  const history=api('GET','/verlog').then(v=>{
+   if(rev!==revision)return;logs=Object.values(v||{}).filter(valid).map(clean);paint()
+  },()=>{});
+  pending=Promise.allSettled([version,history]).finally(()=>{pending=null});return pending
  }
- async function github(){
-  try{const r=await fetch(API,{signal:AbortSignal.timeout(12000)});if(!r.ok)return;
-   const data=await r.json();if(!Array.isArray(data))return;
-   const live=data.map(c=>{const m=String(c.commit.message).split('\n');return clean({n:m[0],b:m.slice(1).join('\n').trim(),t:Date.parse(c.commit.author.date)})})
-    .filter(x=>valid(x)&&!['Delete index (1).html','Initial commit'].includes(x.n));
-   seed=[...live,...seed].sort((a,b)=>b.t-a.t).filter((x,i,a)=>a.findIndex(y=>y.n===x.n&&y.t===x.t)===i);
-   paint()
-  }catch(e){}
- }
- paint();
- addEventListener('load',()=>{refresh();github()});
- addEventListener('focus',()=>{if(Date.now()-last>15000)refresh()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>15000)refresh()});
+ paint();addEventListener('load',refresh);addEventListener('focus',refresh);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  setInterval(()=>{if(!document.hidden)refresh()},60000)
 })();
 </script>
