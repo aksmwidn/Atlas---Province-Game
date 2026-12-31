@@ -8690,7 +8690,7 @@ function guard(END,DB){
   if(p.startsWith('/data/')){const m=await(await real(DB+'/list/'+p.slice(6))).json();return m&&m.u<END?real(u):out(null)}
   return p==='/cnt.json'?real(u):out(null)};
  addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)parent.postMessage('pw-f11','*')}},true);
- const hide=()=>{for(const b of document.querySelectorAll('button'))if(b.id==='ntb'||b.id==='rqb'||/구글|로그인|멀티|올리기|공동|요청 보내기|내 맵|비공개|계정|댓글/.test(b.textContent)||/^\W*(보관됨|요청|⋮)$/u.test(b.textContent.trim()))b.style.setProperty('display','none','important')};
+ const hide=()=>{for(const b of document.querySelectorAll('button'))if(b.id==='ntb'||b.id==='rqb'||/구글|로그인|멀티|창작 마당에 올리기|다시 올리기|새 맵으로 올리기|공동 (수정|제작)|요청 보내기|내 맵|비공개|계정|댓글/.test(b.textContent)||/^\W*(보관됨|요청|⋮)$/u.test(b.textContent.trim()))b.style.setProperty('display','none','important')};
  addEventListener('DOMContentLoaded',()=>{hide();let t=0;new MutationObserver(()=>{t=t||setTimeout(()=>{t=0;hide()},50)}).observe(document.body,{childList:true,subtree:true})})}
 let box=null,raf=null,q=[];
 function close(){if(!box)return;box.remove();box=null;window.requestAnimationFrame=raf;q.splice(0).forEach(f=>raf(f))}
@@ -8709,7 +8709,7 @@ async function play(c,end){close();
   /* 읽기에 로그인 검사를 하지 않음 (쓰기는 guard 가 모두 막음) */
   h=h.replace('async function api(m,path,q,body,au){',m=>m+'au=0;');
   const pre=`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;style-src 'unsafe-inline';img-src data: blob:;media-src data: blob:;font-src data: blob:;worker-src blob:;connect-src data: blob: ${DB}"><script>(${guard})(${end},'${DB}')<\/script>${h.includes(DB)?'':'<style>#wsb{display:none!important}</style>'}`;
-  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.allow='fullscreen';f.style.cssText='flex:1;border:0;width:100%';
+  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-forms');f.allow='fullscreen';f.style.cssText='flex:1;border:0;width:100%';
   f.srcdoc=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+pre):h.replace(/^\s*(<!doctype[^>]*>)?/i,m=>m+pre);
   info.replaceWith(f);f.onload=()=>f.focus()}
  catch(e){info.textContent='이 버전을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. ('+e.message+')'}}
