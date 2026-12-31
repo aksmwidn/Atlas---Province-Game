@@ -230,7 +230,7 @@ body:not(.mob) #ag{right:auto;max-width:calc(100% - 344px)}
 <script>
 /* 메인 메뉴가 떠 있는 동안(시연)은 저장·소리를 막고, 플레이를 누르면 #play 로 새로 불러온다 */
 window.mnDemo=location.hash!=='#play'&&!/[?&]room=/.test(location.search);
-if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search);
+if(location.hash==='#play')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};
 if(window.mnDemo){addEventListener('beforeunload',e=>e.stopImmediatePropagation(),true);
  try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})}catch(e){}
  Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=()=>{};HTMLMediaElement.prototype.play=()=>Promise.resolve();window.AudioContext=window.webkitAudioContext=undefined}
@@ -7240,6 +7240,8 @@ function lgDraw(m){const w=webOk(),a=inApp();lg.innerHTML=`<div class="lb"><div 
 function lgOk(){msg('👋 로그인했어요');go(tab==='req'?'req':'all')}
 lg.addEventListener('click',ev=>{if(ev.target.closest('.ll')){shut();return}if(ev.target.closest('#wsLg')&&AU){const b=$('wsLg'),p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});b.disabled=true;b.querySelector('span').textContent='구글 창에서 로그인해 주세요…';AU.signInWithPopup(p).then(r=>{US=r.user;if(!e.hidden)lgOk()},x=>{console.warn(x);if(lgOn())lgDraw(x.code in LE?LE[x.code]:'로그인하지 못했어요 — 잠시 뒤에 다시 해 주세요')})}});
 /* ---------- 통신 ---------- */
+/* 버전 표시(이 묶음 바깥의 script)가 서버에서 읽을 수 있게 읽기 통로만 내보낸다 */
+window.pwWsGet=path=>url()?api('GET',path):Promise.reject(new Error('no db'));
 async function api(m,path,q,body,au){if(au){if(!US)throw new Error('구글 계정에 로그인해 주세요');let t;try{t=await US.getIdToken()}catch(x){throw new Error('로그인 정보를 확인하지 못했어요 — 다시 로그인해 주세요')}q=(q?q+'&':'')+'auth='+encodeURIComponent(t)}const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let r,j;
  try{r=await fetch(url()+path+'.json'+(q?'?'+q:''),{method:m,body:body===undefined?undefined:JSON.stringify(body),signal:c.signal,cache:'no-store'});j=r.status===204?null:await r.json()}
  catch(e){throw new Error(c.signal.aborted?'시간이 너무 오래 걸려요 — 인터넷 연결을 확인해 주세요':'창작 마당에 연결하지 못했어요 — 인터넷 연결을 확인해 주세요')}finally{clearTimeout(t)}
@@ -7928,7 +7930,7 @@ function ntChD(){const e=$('ntcl');if(!e||!NX||ntw.hidden)return;const h=NX.chat
 function ntChip(){const t=$('ntc');if(!t)return;t.hidden=!NX;if(!NX)return;t.textContent='👥 '+[...NX.P.values()].filter(p=>p.on).length+(NX.un?' 💬'+NX.un:'');t.classList.toggle('un',NX.un>0)}
 function ntBar(){const e=$('ntbar');if(!e)return;const t=!NX?'':NX.r==='g'&&NX.re?'🔌 다시 연결하는 중… ('+Math.max(1,NX.rn||1)+'/8)':NX.st==='g'?NX.r==='h'?NX.hold?'⏸ '+ntPs():'':NX.ps&&!pcOn?'⏸ '+NX.ps:'':'';e.hidden=!t;if(e.textContent!==t)e.textContent=t;ntChip()}
 /* 초대 링크로 열었을 때 */
-addEventListener('load',()=>{const c=/[?&]room=([A-Za-z0-9]{6})\b/.exec(location.search);if(!c)return;ntJc=c[1].toUpperCase();const t=setInterval(()=>{if(!window.WSX||!mc||$('cr').hidden)return;clearInterval(t);history.replaceState(null,'',location.pathname);ntOpen().then(()=>{if(ntMeV&&ntMeV.h&&!NX)ntTry(()=>ntJoin(ntJc,''))})},400)});
+addEventListener('load',()=>{const c=/[?&]room=([A-Za-z0-9]{6})\b/.exec(location.search);if(!c)return;ntJc=c[1].toUpperCase();const t=setInterval(()=>{if(!window.WSX||!mc||$('cr').hidden)return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){};ntOpen().then(()=>{if(ntMeV&&ntMeV.h&&!NX)ntTry(()=>ntJoin(ntJc,''))})},400)});
 /* ---------- 협정 함께 보기 (33.2) ----------
    협정을 이끄는 사람(pc.w)의 화면을 모두에게 보낸다. 같은 전쟁에서 싸운 사람은 자기 자리(hu)에서 직접 요구하고, 나머지는 보기만 한다(vw). */
 {const c=document.createElement('style');c.textContent='.pvr1 #pcR2{display:none!important}body.mob.pcm #ntc{top:44%}.pvro #pcR2 button,.pvro #pcR2 .row,.pvro #pcR2 .pcb>small{display:none!important}.pvhu [data-pc=small],.pvhu #pcR2 .row:has([data-pc=small]),.pvhu .pcdm:not([data-v=rep]){display:none!important}.pvro .pcu{cursor:default}#pcF .pvt{font-size:14px;line-height:1.5;text-align:center;max-width:86vw}';document.head.appendChild(c)}
@@ -8220,13 +8222,13 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#gver,#mnV')){e.preventDefault();open()}});
  async function refresh(){
   if(pending)return pending;
-  if(typeof url!=='function'||!url()){status='error';paint();return}
+  if(typeof window.pwWsGet!=='function'){status='error';paint();return}
   const rev=revision;
-  const version=api('GET','/ver').then(v=>{
+  const version=window.pwWsGet('/ver').then(v=>{
    if(rev!==revision)return;
    current=typeof v==='string'?v.trim().slice(0,30):'';status=current?'ready':'empty';paint()
   },()=>{if(rev===revision){current='';status='error';paint()}});
-  const history=api('GET','/verlog').then(v=>{
+  const history=window.pwWsGet('/verlog').then(v=>{
    if(rev!==revision)return;logs=Object.values(v||{}).filter(valid).map(clean);paint()
   },()=>{});
   pending=Promise.allSettled([version,history]).finally(()=>{pending=null});return pending
