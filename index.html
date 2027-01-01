@@ -3,7 +3,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798814215894;
+window.PW_BUILD=1798818520771;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -8532,9 +8532,11 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 let C={t:0,L:[]};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.L))C=x}catch(e){}
 try{const E=JSON.parse(document.getElementById('ghlog').textContent);if(E.length&&!(C.L[0]&&C.L[0].t>=E[0].t))C={t:0,L:E}}catch(e){}
 const HIDE=['Delete index (1).html','Initial commit'],RENAME={'V 0.1.3':'V 0.1.3 Alpha','V 0.2.9':'V 0.2.9 Alpha'};
-const show=()=>{C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));if(!C.L.length&&!U.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+(all().find(x=>/^V\s*\d/i.test(x.n))||all()[0]).n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
+/* 0.6.7~0.6.9 는 0.5.7~0.5.9 로 표시한다. 진짜 0.6.0 이 올라온 뒤의 0.6.x 는 그대로 둔다 */
+const renum=()=>{const cut=Math.min(Infinity,...[...C.L,...U].filter(c=>/^V?\s*0\.6\.0(?!\d)/i.test(c.n.trim())).map(c=>c.t)),f=c=>c.t<cut?{...c,n:c.n.trim().replace(/^(V?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2')}:c;C.L=C.L.map(f);U=U.map(f)};
+const show=()=>{renum();C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));if(!C.L.length&&!U.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+(all().find(x=>/^V\s*\d/i.test(x.n))||all()[0]).n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
 let U=[],uErr='';try{const x=JSON.parse(localStorage.getItem('pw_vl'));if(Array.isArray(x))U=x}catch(e){}
-const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);const GH=/^v\s*0\.6\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
+const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>/^v\s*0\.5\.9(?!\d)/i.test(c.n.trim())?'친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.':GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);const GH=/^v\s*0\.5\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
 const all=()=>{const key=x=>x.trim().toLowerCase(),seen=C.L.map(c=>key(c.n)),gh=C.L.some(c=>GH.test(c.n.trim()));return[...C.L,...U.filter(u=>!(gh&&GH.test(u.n.trim()))&&!seen.some(n=>n===key(u.n)||n.startsWith(key(u.n)+' '))&&!U.some(w=>w!==u&&key(w.n)===key(u.n)&&w.t>u.t))].sort((a,b)=>b.t-a.t)};
 const getU=()=>fetch('https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/verlog.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{U=Object.values(j||{}).filter(x=>x&&x.n&&!/\breadme\b/i.test(x.n)).map(x=>({n:/^\d/.test(x.n)?'V '+x.n:String(x.n),b:String(x.b||''),t:+x.t||0,d:new Date(+x.t||0).toLocaleDateString('ko-KR')}));uErr='';try{localStorage.setItem('pw_vl',JSON.stringify(U))}catch(e){}show()}).catch(e=>console.info(uErr=String(e.message||e),'서버 버전 기록을 못 받았어요',e.message||e));
 window.pwLog=getU;
@@ -9038,17 +9040,24 @@ U.onclick=async()=>{busy(true);try{say('확인하는 중…');const m=await api(
  localStorage.setItem('pw_upd',m.t);location.reload()}catch(e){say('업데이트 실패: '+(e&&e.message||'저장 오류'))}finally{busy(false)}};
 const mk=(tag,p,o)=>{const e=Object.assign(document.createElement(tag),o);p&&p.appendChild(e);return e};
 const pack=async h=>{const z=await new Response(new Blob([h]).stream().pipeThrough(new CompressionStream('gzip'))).blob();return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(z)})};
+/* 다음 버전 = 지금까지 가장 높은 번호 + 1. 9 다음은 왼쪽 자리로 올림 (0.5.9 → 0.6.0) */
+const nextVer=(names,live)=>{const re=/^v?\s*(\d+)\.(\d+)\.(\d+)(.*)$/i,done=names.some(x=>/^v?\s*0\.6\.0(?!\d)/i.test(x.trim()));
+ let l=String(live||'').trim();if(!done)l=l.replace(/^(v?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2');
+ let top=null;for(const x of [...names,l]){const m=x.trim().match(re);if(!m)continue;const a=[+m[1],+m[2],+m[3]],k=a[0]*1e6+a[1]*1e3+a[2];if(!top||k>top.k)top={k,a,s:m[4]}}
+ if(!top)return'';let [a,b,c]=top.a;if(++c>9){c=0;if(++b>9){b=0;a++}}return'V '+a+'.'+b+'.'+c+top.s};
 F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;overflow:auto;padding:16px';
  const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
  const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t});const e=mk(tag,l,o);e.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return e};
  mk('b',box,{textContent:'새 버전 올리기'});
- const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전','input',{type:'text',maxLength:30,placeholder:'예: 0.4.0'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),go=mk('button',box,{textContent:'게임 올리기'});
+ const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전 (자동)','input',{type:'text',readOnly:true,placeholder:'확인하는 중…'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),go=mk('button',box,{textContent:'게임 올리기'});
  mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'여기서 올려도 바로 적용되지는 않아요. 창작 마당 관리자 탭에 알림이 뜨면 Firebase 콘솔에 직접 붙여넣어 주세요.'});
  const rf=field('규칙 파일','input',{type:'file',accept:'.txt,.json'}),rgo=mk('button',box,{textContent:'규칙 올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
  const tell=m=>out.textContent=m,lock=v=>{go.disabled=rgo.disabled=x.disabled=v;busy(v)};x.onclick=()=>bg.remove();
- go.onclick=async()=>{const f=file.files[0],v=ver.value.replace(/\s+/g,' ').trim(),d=desc.value.trim();
-  if(!f)return tell('index.html 파일을 골라 주세요');if(f.name.toLowerCase()!=='index.html')return tell('index.html 파일만 올릴 수 있어요');if(!v)return tell('버전을 적어 주세요');
-  lock(true);try{const h=await f.text();if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return tell('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
+   const refresh=async()=>{await pwLog();const m=await api('GET','/upd/meta');return ver.value=nextVer(pwVers(),m&&m.v)};
+  go.disabled=true;refresh().then(v=>{if(!v)return tell('이전 버전 번호를 찾지 못했어요');go.disabled=false},e=>tell('버전을 확인하지 못했어요. 창을 닫고 다시 열어 주세요 ('+e.message+')'));
+  go.onclick=async()=>{const f=file.files[0],v=ver.value,d=desc.value.trim();
+  if(!f)return tell('index.html 파일을 골라 주세요');if(f.name.toLowerCase()!=='index.html')return tell('index.html 파일만 올릴 수 있어요');if(!v)return tell('버전을 확인하는 중이에요');
+  lock(true);try{if(await refresh()!==v)return tell('그사이에 새 버전이 올라왔어요. 바뀐 번호를 확인하고 다시 눌러 주세요');const h=await f.text();if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return tell('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
    if(!confirm(v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?'))return;tell('압축하는 중…');
    const old=await api('GET','/upd/meta'),fb=+(h.match(/window\.PW_BUILD=(\d+)/)||[])[1]||0;await pwLog();
     const nm=s=>String(s||'').toLowerCase().replace(/^v\s*/,'').trim();
@@ -9058,7 +9067,7 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
     const b=await pack(h),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
    for(let i=0;i<n;i++){tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
    await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb});if(old)await api('DELETE','/upd/data/'+old.t);
-   try{await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+' 버전을 올렸어요')}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
+   try{await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+' 버전을 올렸어요');file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
   }catch(e){tell('올리기 실패: '+e.message)}finally{lock(false)}};
  rgo.onclick=async()=>{const f=rf.files[0];if(!f)return tell('규칙 파일을 골라 주세요');lock(true);try{const t=await f.text();let r;try{r=JSON.parse(t).rules}catch(e){}
    if(!r)return tell('Firebase 규칙 파일이 아니거나 문법이 틀렸어요');if(t.length>=200000)return tell('규칙 파일이 너무 커요');
