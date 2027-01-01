@@ -18,37 +18,44 @@
  });
  if(location.hash==='#play'||/[?&]room=/.test(location.search))return;
  if(window.pwGeoOff){window.pwLocationIntro=Promise.resolve({position:null,denied:true});return}
- // 이미 응답한 탭에서는 안내 화면과 권한 요청을 건너뛴다.
- try{
+ // '권한 요청 끄기'가 꺼져 있으면 페이지를 열거나 새로고침할 때마다 안내 화면부터 다시 묻는다.
+ // 단, 게임 안쪽 창에서 처음 화면으로 돌아올 때는 이번에 받은 응답을 그대로 쓴다.
+ let inShell=false;try{inShell=window.parent!==window&&!!window.parent.pwShell}catch(e){}
+ if(inShell)try{
   const saved=JSON.parse(sessionStorage.getItem('pw_geo_session')||'null');
   if(saved&&(saved.denied||Number.isFinite(saved.position?.coords?.latitude)&&Number.isFinite(saved.position?.coords?.longitude))){
    window.pwLocationIntro=Promise.resolve(saved);return;
   }
  }catch(e){}
+ else try{sessionStorage.removeItem('pw_geo_session')}catch(e){}
  const root=document.documentElement;
  root.classList.add('pw-location-pending');
  const style=document.createElement('style');
  style.textContent=`
  html.pw-location-pending{background:#000!important}
  html.pw-location-pending body{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
- #pwLocationIntro{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:grid;place-items:center;opacity:1;transition:opacity .38s ease; font-family:system-ui,"Noto Sans KR",sans-serif}
- #pwLocationIntro .pw-location-content{width:min(440px,calc(100% - 48px));text-align:center;opacity:1;transition:opacity .22s ease}
- #pwLocationIntro p{margin:0 0 24px;color:#fff;font-size:clamp(16px,2.5vw,19px);font-weight:400;line-height:1.65;word-break:keep-all}
+ #pwLocationIntro{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;opacity:1;transition:opacity .38s ease; font-family:system-ui,"Noto Sans KR",sans-serif}
+ #pwLocationIntro>.mnLogo{flex:none;box-sizing:border-box;width:min(460px,92vw);margin:auto 0 16px;padding-top:24px;text-align:center;opacity:1;transition:opacity .22s ease}
+ #pwLocationIntro.pw-location-leaving>.mnLogo{opacity:0}
+ #pwLocationIntro .pw-location-content{flex:none;margin:0 0 auto;padding-bottom:24px;width:calc(100% - 24px);text-align:center;opacity:1;transition:opacity .22s ease}
+ #pwLocationIntro .pw-location-content p{margin:0 0 14px;color:#fff;font-size:min(19px,3.6vw);white-space:nowrap;font-weight:400;line-height:1.65;word-break:keep-all}
+ #pwLocationIntro .pw-location-footer{flex:none;margin:0;padding:0 24px calc(16px + env(safe-area-inset-bottom,0px));color:#777;font-size:11px;line-height:1.5;text-align:center;word-break:keep-all;transition:opacity .22s ease}
+ #pwLocationIntro.pw-location-leaving .pw-location-footer{opacity:0}
  #pwLocationIntro button{border:0;border-radius:6px;background:#fff;color:#000;box-shadow:none;font:600 15px/1.4 system-ui,"Noto Sans KR",sans-serif;padding:11px 25px;cursor:pointer;transition:transform .16s ease}
- #pwLocationIntro .pw-location-purpose{margin:14px 0 0;color:#aaa;font-size:12px;line-height:1.5;word-break:keep-all}
+ #pwLocationIntro .pw-location-content .pw-location-purpose{margin:0 0 24px;color:#aaa;font-size:min(12px,2.5vw);white-space:nowrap;line-height:1.5;word-break:keep-all}
  #pwLocationIntro button:hover{transform:scale(.96);color:#000;background:#fff}
- #pwLocationIntro button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+ #pwLocationIntro button,#pwLocationIntro button:focus{outline:2px solid #fff;outline-offset:4px}
  #pwLocationIntro.pw-location-leaving .pw-location-content{opacity:0;pointer-events:none}
  #pwLocationIntro.pw-location-reveal{opacity:0;pointer-events:none}
- @media(prefers-reduced-motion:reduce){#pwLocationIntro,#pwLocationIntro .pw-location-content,#pwLocationIntro button{transition-duration:.01ms}}
- `;
+ @media(prefers-reduced-motion:reduce){#pwLocationIntro,#pwLocationIntro>.mnLogo,#pwLocationIntro .pw-location-footer,#pwLocationIntro .pw-location-content,#pwLocationIntro button{transition-duration:.01ms}}
+ `+".mnLogo{margin:0 0 26px;color:#fff;font-family:\"Cinzel\",\"Trajan Pro\",Georgia,\"Times New Roman\",serif;line-height:1}\n.mnLogo svg{display:block;width:74px;height:74px;margin:0 auto -8px;filter:drop-shadow(0 3px 5px #000c)}\n.mnLogo .rg{transform-origin:50px 50px;animation:mnRg 40s linear infinite}@keyframes mnRg{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mnLogo .rg{animation:none}}\n.mnLogo p{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}.mnLogo p span{margin:0;flex:none}\n.mnLogo p::before,.mnLogo p::after{content:'◆';flex:1;min-width:0;font-size:9px;color:#f0d77a;line-height:9px;background:linear-gradient(90deg,transparent,#c9ad5c) left center/calc(100% - 12px) 1px no-repeat;text-align:right;text-shadow:0 1px 2px #000}\n.mnLogo p::after{text-align:left;background:linear-gradient(90deg,#c9ad5c,transparent) right center/calc(100% - 12px) 1px no-repeat}\n.mnLogo b{display:block;font-size:clamp(62px,19vw,104px);font-weight:700;letter-spacing:.02em;text-shadow:0 1px 0 #000,0 4px 0 #000a,0 8px 26px #000}\n.mnLogo span{display:block;width:max-content;margin:6px auto 0;padding:7px 26px 8px;font-size:clamp(15px,4.6vw,21px);font-weight:700;letter-spacing:.3em;text-indent:.3em;text-shadow:0 1px 2px #000;background:linear-gradient(#171613,#050504);border:1px solid #6b6556;border-radius:2px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #2d2a23,0 5px 14px #000a}";
  document.head.appendChild(style);
  const panel=document.createElement('div');
  panel.id='pwLocationIntro';
  panel.setAttribute('role','dialog');
  panel.setAttribute('aria-modal','true');
  panel.setAttribute('aria-labelledby','pwLocationMessage');
- panel.innerHTML='<div class="pw-location-content"><p id="pwLocationMessage">위치 확인 요청은 현재 위치의 날씨를 확인하기 위함입니다.<br>거부하셔도 괜찮습니다.</p><button type="button">알겠습니다.</button><p class="pw-location-purpose">사용 용도: 현재 위치의 날씨에 맞춰 시작 화면에 비와 눈 등의 날씨 효과를 표시합니다.</p></div>';
+ panel.innerHTML="<h1 class=\"mnLogo\" aria-label=\"Atlas Province Game\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle class=\"rg\" cx=\"50\" cy=\"50\" r=\"40\" fill=\"none\" stroke=\"#c9ad5c\" stroke-width=\"3\" stroke-dasharray=\"1 4.236\"/><g fill=\"none\" stroke=\"#c9ad5c\" stroke-width=\"2\"><circle cx=\"50\" cy=\"50\" r=\"33\"/><ellipse cx=\"50\" cy=\"50\" rx=\"15\" ry=\"33\"/><path d=\"M17 50h66M22 33h56M22 67h56\"/></g><path fill=\"#f0d77a\" stroke=\"#000\" stroke-width=\"1\" d=\"M50 2l6 18-6-4-6 4zM50 98l-6-18 6 4 6-4zM2 50l18-6-4 6 4 6zM98 50l-18 6 4-6-4-6z\"/></svg><b>Atlas</b><p><span>Province Game</span></p></h1>"+'<div class="pw-location-content"><p id="pwLocationMessage">위치 확인 요청은 현재 위치의 날씨를 확인하기 위함입니다.<br>거부하셔도 괜찮습니다.</p><p class="pw-location-purpose">사용 용도: 현재 위치의 날씨에 맞춰 시작 화면에 비와 눈 등의 날씨 효과를 표시합니다.</p><button type="button">알겠습니다.</button></div><p class="pw-location-footer">메인 메뉴 설정에서 위치 확인 권한 요청 끄기 토글 스위치를 통해 위치 확인 권한 요청을 막을 수 있습니다.</p>';
  root.appendChild(panel);
  const button=panel.querySelector('button');
  let finish;
@@ -601,7 +608,7 @@ addEventListener('resize',()=>{if(M.isConnected){size();pileInit()}});size();pil
 const st=document.createElement('style');st.textContent=`#mnBot{position:fixed;left:12px;bottom:52px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
 #mnBot p{position:relative;margin:0;max-width:180px;padding:8px 11px;border-radius:10px;background:#f4efdc;color:#222;font-size:13px;line-height:1.5;word-break:keep-all}
 #mnBot p::after{content:'';position:absolute;left:20px;top:100%;border:7px solid transparent;border-top-color:#f4efdc;border-bottom:0}
-#mnBot p{display:block!important;visibility:visible!important;opacity:1!important}#mnBot.mute p{visibility:hidden!important}#mnBot p[hidden]{display:block!important}#mnBot p{margin-bottom:12px}#mnBot button,#mnBot button:hover{pointer-events:auto;box-shadow:none!important;outline:0;border:0!important;background:none!important;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer}
+#mnBot p{display:block!important;visibility:visible!important}#mnBot.mute p{visibility:hidden!important}#mnBot p[hidden]{display:block!important}#mnBot p{margin-bottom:12px}#mnBot button,#mnBot button:hover{pointer-events:auto;box-shadow:none!important;outline:0;border:0!important;background:none!important;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer}
 @media(max-width:940px){#mnBot{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:row-reverse;align-items:center;justify-content:flex-end;right:auto;width:max-content;max-width:calc(100vw - 24px)}#mnBot p{max-width:260px;font-size:12px}#mnBot p::after{left:auto;right:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#f4efdc;border-left:0}#mnM.talk .mnW{margin-top:92px}}`;
 const days={101:'해가 바뀌었어요! 올해는 원하는 땅을 모두 색칠하길 바랄게요.',214:'오늘은 초콜릿을 주고받는 날! 이웃 나라에도 마음을 전해 볼까요?',301:'삼일절이에요. 그날의 만세 소리를 함께 기억해요.',314:'화이트데이예요. 받은 마음에 달콤하게 답하는 날이죠.',401:'만우절이에요! 저 사실 B예요. …들켰나요?',405:'식목일이에요. 나무 한 그루 심기 좋은 날이네요.',505:'어린이날! 오늘만큼은 신나게 놀아요.',508:'어버이날이에요. 고맙다는 한마디, 잊지 마세요.',606:'현충일이에요. 나라를 지킨 분들을 조용히 기려요.',815:'광복절이에요! 빛을 되찾은 날을 함께 기뻐해요.',1003:'개천절이에요. 하늘이 처음 열린 날을 기념해요.',1009:'한글날! ㄱ부터 ㅎ까지, 오늘의 주인공이에요.',1031:'핼러윈이에요. 사탕을 안 주면 국경에 낙서할 거예요!',1111:'빼빼로데이예요. 길쭉한 건 저도 자신 있어요.',1224:'크리스마스이브예요. 두근두근한 밤 보내요.',1225:'메리 크리스마스! 오늘은 전쟁도 잠깐 쉬어요.',1231:'올해의 마지막 날이에요. 한 해 동안 수고 많았어요!'};
 let words=seol?'설날이에요! 떡국 든든히 먹고 복 가득 받아요.':chu?'한가위예요. 보름달처럼 넉넉한 하루 보내요.':days[md]||'';
@@ -648,7 +655,18 @@ let words=seol?'설날이에요! 떡국 든든히 먹고 복 가득 받아요.':
  const pool=isSpecial?[words,...(extra[md]||[]),...(seol?['새해 복 많이 받으세요!','세배는 하셨어요?','윷놀이 한 판 어때요?']:chu?['송편은 드셨어요?','보름달에게 소원을 빌어 봐요.','넉넉한 한가위 되세요.']:[])]:[...chat,...moreChat,...h2];
  let bag=[],skyNow='',sayAt=performance.now()+9000,waiting=!isSpecial;
  const talk=()=>{if(document.querySelector('#mnBot.mute'))return;/* 자는 동안에는 말하지 않는다 */if(!bag.length)bag=pool.slice().sort(()=>Math.random()-.5);const w=!isSpecial&&bySky[skyNow]&&Math.random()<.15?bySky[skyNow]:null;let v=w?w[Math.random()*w.length|0]:bag.pop();if(v===words)v=bag.pop()||v;words=v;sayAt=performance.now()+9000;renderSpeech()};
- function renderSpeech(){const p=document.querySelector('#mnBot p');if(!p)return;p.hidden=false;p.textContent=words||pool[0]||'안녕하세요!';M.classList.add('talk')}
+ function renderSpeech(){const p=document.querySelector('#mnBot p');if(!p)return;p.hidden=false;M.classList.add('talk');swapSpeech(p,words||pool[0]||'안녕하세요!')}
+  /* 말풍선: 투명해진 사이에 글자를 바꾸고, 살짝 튀어오르며 다시 나타난다 */
+  function swapSpeech(p,text){
+   if(!p.textContent||!p.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){p.textContent=text;return}
+   if(!p.pwOut&&p.textContent===text)return;
+   p.pwNext=text;if(p.pwOut)return;
+   p.style.transformOrigin=innerWidth<=940?'left center':'20px 100%';
+   const gone={opacity:0,scale:'.85',translate:'0 6px'},shown={opacity:1,scale:'1',translate:'0 0'};
+   p.pwOut=p.animate([shown,gone],{duration:220,easing:'ease-in',fill:'forwards'});
+   p.pwOut.onfinish=()=>{p.textContent=p.pwNext;p.pwOut.cancel();p.pwOut=null;
+    p.animate([gone,{opacity:1,scale:'1.05',translate:'0 -3px',offset:.65},shown],{duration:380,easing:'ease-out'})};
+  }
  if(!isSpecial)talk();
  window.mnSky=k=>{if(k===skyNow)return;const stale=(bySky[skyNow]||[]).includes(words);skyNow=k;if(document.querySelector('#mnBot.mute')||isSpecial)return;if(bySky[k]){words=bySky[k][0];sayAt=performance.now()+9000;renderSpeech()}else if(stale)talk()};
  const bot=document.createElement('div');bot.id='mnBot';
@@ -706,12 +724,46 @@ bot.lastChild.onclick=()=>{
    prop.style.display='block';
    const back=bot.animate([{transform:`translate3d(${-distance}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration,easing:'cubic-bezier(.15,0,.35,1)',fill:'forwards'});
    off.cancel();await back.finished;back.cancel();start('peek');
-   await wait(14000);
-   prop.style.display='none';prop.innerHTML='';
-  }catch(e){bot.getAnimations().forEach(animation=>animation.cancel());prop.style.display='none'}
+    await wait(14000);
+    if(!M.isConnected||M.classList.contains('out'))return;
+    /* 들고 있던 물건 치우기: 화면 밖에 두고 오거나, 주머니에 넣는다 */
+    if(Math.random()<.5){
+     start('turn');
+     const leave=bot.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-distance}px,0,0)`}],{duration,easing:'cubic-bezier(.45,0,.8,1)',fill:'forwards'});
+     await leave.finished;
+     prop.style.display='none';
+     await wait(reduced?300:900);
+     const home=bot.animate([{transform:`translate3d(${-distance}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration,easing:'cubic-bezier(.15,0,.35,1)',fill:'forwards'});
+     leave.cancel();await home.finished;home.cancel();start('nod');
+    }else await pocketObject(reduced);
+    prop.innerHTML='';prop.style.display='none';
+   }catch(e){bot.getAnimations().forEach(animation=>animation.cancel());prop.style.display='none';pocket.style.display='none'}
   finally{tripBusy=false}
  }
- function scheduleTrip(delay){setTimeout(async()=>{
+  async function pocketObject(reduced){
+   const t=ms=>reduced?1:ms,run=(el,frames,ms,easing)=>el.animate(frames,{duration:t(ms),easing,fill:'forwards'});
+   pocket.style.display='block';
+   const show=run(pocket,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.12)',offset:.7},{opacity:1,transform:'scale(1)'}],320,'ease-out');
+   await show.finished;
+   start('down');
+   /* 물건을 주머니 입구 위로 들어 올린 뒤 아래로 밀어 넣는다 (입구 아래는 잘려서 안 보인다) */
+   const above='translate(-23.5px,-18px)';
+   const lift=run(prop,[{transform:'translate(0,0)',clipPath:'inset(-8px -8px -8px -8px)'},{transform:'translate(-10px,-26px) rotate(-12deg)',offset:.55},{transform:above,clipPath:'inset(-8px -8px 0px -8px)'}],650,'ease-in-out');
+   await lift.finished;
+   const slip=run(prop,[{transform:above,clipPath:'inset(-8px -8px 0px -8px)'},{transform:'translate(-23.5px,9px)',clipPath:'inset(-8px -8px 27px -8px)'}],520,'cubic-bezier(.5,0,.8,.6)');
+   await slip.finished;
+   prop.style.display='none';lift.cancel();slip.cancel();
+   await run(pocket,[{transform:'scale(1)'},{transform:'scale(1.18,.82)'},{transform:'scale(.94,1.08)'},{transform:'scale(1)'}],360,'ease-out').finished;
+   start('joy');
+   await wait(t(600));
+   await run(pocket,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],260,'ease-in').finished;
+   pocket.getAnimations().forEach(a=>a.cancel());pocket.style.display='none';
+  }
+  const pocket=document.createElement('span');pocket.setAttribute('aria-hidden','true');
+  pocket.style.cssText='position:absolute;left:17px;top:45px;width:30px;height:17px;pointer-events:none;display:none';
+  pocket.innerHTML='<svg viewBox="0 0 30 17" width="30" height="17" style="display:block;overflow:visible"><path d="M1 0H29V9Q29 16 15 16T1 9Z" fill="#c9ad5c" stroke="#6b5a2a" stroke-width="1"/><path d="M3.5 3H26.5V8.5Q26 13.5 15 13.5T3.5 8.5Z" fill="none" stroke="#fff4cf" stroke-width="1" stroke-dasharray="2 2"/></svg>';
+  btn.append(pocket);
+  function scheduleTrip(delay){setTimeout(async()=>{
   if(!M.isConnected||M.classList.contains('out'))return;
   await fetchObject();scheduleTrip(35000+Math.random()*45000);
  },delay)}
