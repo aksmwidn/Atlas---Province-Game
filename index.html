@@ -3,7 +3,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798818520771;
+window.PW_BUILD=1798821283028;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -331,6 +331,7 @@ else if(m===8){add('seed',20,['#fff7c2']);deco.push('✿','◒','✿','☀');fly
 else if(m===9){add('maple',45,['#d9a520','#e2771e','#9aa531']);add('ginkgo',20,['#c9cf3a','#e8c62a']);deco.push('❦','●','❦');title='❦ 가을의 시작'}
 else if(m===10){add('maple',120,leaf);add('ginkgo',40,['#f2c318','#ffd93d']);deco.push('♠','●','♣');title='♦ 단풍'}
 else{add('maple',60,['#8a4a1c','#b06a24','#a82015']);add('ginkgo',100,['#f2c318','#e8b10c','#ffd93d']);deco.push('●','❦');title='❦ 늦가을'}
+const season0=title; /* 아래에서 제목이 안 바뀌면 평범한 날 */
 if(md>=1231||md<=103){fire=1;title=md===1231?`✺ ${Y}년의 마지막 날`:`✺ ${Y}년 새해 복 많이 받으세요`;add('confetti',50,party);deco.push('✺')}
 if(seol){title='▮ 설날, 새해 복 많이 받으세요';add('emoji',14,['▮','◎']);deco.push('♦','◇','♦')}
 if(md===214){title='♥ 밸런타인데이';add('emoji',30,['♥','♥','▬'])}
@@ -348,6 +349,8 @@ if(md===1009){title='ㄱㄴㄷ 한글날';add('emoji',45,[...'ㄱㄴㄷㄹㅁㅂ
 if(md>=1025&&md<=1031){title='◉ 핼러윈';add('emoji',14,['♠','☁','●']);deco.push('◉','✳','◉','◉')}
 if(md===1111){title='∥ 빼빼로데이';add('emoji',30,['∥','▬'])}
 if(md>=1220&&md<=1226){title='♠ 메리 크리스마스';santa=1;add('emoji',10,['▩','♪','★']);deco.push('♠','▩','♞','♠')}
+/* 새해·특별한 날이 아니면 메뉴 효과를 내지 않는다 */
+if(title===season0){F.length=0;deco.length=0;star=false;moon=false;fly=0;bolt=0}
 const zn='원숭이 닭 개 돼지 쥐 소 호랑이 토끼 용 뱀 말 양'.split(' ');
 /* 띠는 설날 전이면 지난해 기준 */
 const sv=[217,207,127,213,203,123,211,131,219,208][Y-2026],zy=md<(sv||204)?Y-1:Y;
@@ -8536,7 +8539,7 @@ const HIDE=['Delete index (1).html','Initial commit'],RENAME={'V 0.1.3':'V 0.1.3
 const renum=()=>{const cut=Math.min(Infinity,...[...C.L,...U].filter(c=>/^V?\s*0\.6\.0(?!\d)/i.test(c.n.trim())).map(c=>c.t)),f=c=>c.t<cut?{...c,n:c.n.trim().replace(/^(V?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2')}:c;C.L=C.L.map(f);U=U.map(f)};
 const show=()=>{renum();C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));if(!C.L.length&&!U.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+(all().find(x=>/^V\s*\d/i.test(x.n))||all()[0]).n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
 let U=[],uErr='';try{const x=JSON.parse(localStorage.getItem('pw_vl'));if(Array.isArray(x))U=x}catch(e){}
-const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>/^v\s*0\.5\.9(?!\d)/i.test(c.n.trim())?'친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.':GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);const GH=/^v\s*0\.5\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
+const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>/^v\s*0\.5\.9(?!\d)/i.test(c.n.trim())?'친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.':GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);window.pwView=()=>all().map(c=>({n:c.n,d:c.d||'',b:noteOf(c)||''}));const GH=/^v\s*0\.5\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
 const all=()=>{const key=x=>x.trim().toLowerCase(),seen=C.L.map(c=>key(c.n)),gh=C.L.some(c=>GH.test(c.n.trim()));return[...C.L,...U.filter(u=>!(gh&&GH.test(u.n.trim()))&&!seen.some(n=>n===key(u.n)||n.startsWith(key(u.n)+' '))&&!U.some(w=>w!==u&&key(w.n)===key(u.n)&&w.t>u.t))].sort((a,b)=>b.t-a.t)};
 const getU=()=>fetch('https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/verlog.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{U=Object.values(j||{}).filter(x=>x&&x.n&&!/\breadme\b/i.test(x.n)).map(x=>({n:/^\d/.test(x.n)?'V '+x.n:String(x.n),b:String(x.b||''),t:+x.t||0,d:new Date(+x.t||0).toLocaleDateString('ko-KR')}));uErr='';try{localStorage.setItem('pw_vl',JSON.stringify(U))}catch(e){}show()}).catch(e=>console.info(uErr=String(e.message||e),'서버 버전 기록을 못 받았어요',e.message||e));
 window.pwLog=getU;
@@ -8950,6 +8953,19 @@ function guard(END,DB,LOG){
   return p==='/cnt.json'?real(u):out(null)};
  addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)parent.postMessage('pw-f11','*')}},true);
  }
+/* 옛 버전 안의 버전 표시와 버전 기록은 지금 게임의 것과 똑같이 보여 준다 */
+function verView(LIST,NAME){
+ const label='❧ '+NAME+' · 설명 보기';
+ const fix=()=>{for(const id of['gver','mnV']){const e=document.getElementById(id);if(e&&e.textContent!==label){e.textContent=label;e.style.cursor='pointer'}}};
+ new MutationObserver(fix).observe(document,{subtree:true,childList:true,characterData:true});
+ const el=(t,x,css)=>{const e=document.createElement(t);e.textContent=x;if(css)e.style.cssText=css;return e};
+ addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('#gver,#mnV')))return;ev.preventDefault();ev.stopImmediatePropagation();
+  const bg=el('div','','position:fixed;inset:0;z-index:2147483647;visibility:visible;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px');
+  const box=el('div','','width:min(520px,94vw);max-height:85vh;overflow:auto;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4;font:13px sans-serif;text-align:left');
+  box.append(el('h2','버전 기록','margin:0 0 10px;font-size:18px'));
+  LIST.forEach(c=>{const d=el('details','','margin:6px 0');d.open=c.n===NAME;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',c.b||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));box.append(d)});
+  const x=el('button','닫기','margin-top:10px');x.onclick=()=>bg.remove();box.append(x);bg.append(box);document.body.append(bg)},true);
+}
 let box=null,raf=null,q=[];
 function close(){if(!box)return;box.remove();box=null;window.requestAnimationFrame=raf;q.splice(0).forEach(f=>raf(f))}
 async function play(c,end,log){close();
@@ -8968,7 +8984,8 @@ async function play(c,end,log){close();
   h=h.replace("if(url()&&!US)draw1();else go(url()?tab:'all')","go('all')");h=h.replace('const gate=url()&&!US;','const gate=false;');
   /* 읽기에 로그인 검사를 하지 않음 (쓰기는 guard 가 모두 막음) */
   h=h.replace('async function api(m,path,q,body,au){',m=>m+'au=0;');
-  const pre=`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;style-src 'unsafe-inline';img-src data: blob:;media-src data: blob:;font-src data: blob:;worker-src blob:;connect-src data: blob: ${DB}"><script>(${guard})(${end},'${DB}',${JSON.stringify(log||[c]).replace(/</g,'\\u003c')})<\/script>${h.includes(DB)?'':'<style>#wsb{display:none!important}</style>'}`;
+  const js=v=>JSON.stringify(v).replace(/</g,'\\u003c'),view=window.pwView?pwView():[c];
+  const pre=`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;style-src 'unsafe-inline';img-src data: blob:;media-src data: blob:;font-src data: blob:;worker-src blob:;connect-src data: blob: ${DB}"><script>(${guard})(${end},'${DB}',${JSON.stringify(log||[c]).replace(/</g,'\\u003c')})<\/script><script>(${verView})(${js(view)},${js(c.n)})<\/script>${h.includes(DB)?'':'<style>#wsb{display:none!important}</style>'}`;
   const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-forms');f.allow='fullscreen';f.style.cssText='flex:1;border:0;width:100%';
   f.srcdoc=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+pre):h.replace(/^\s*(<!doctype[^>]*>)?/i,m=>m+pre);
   info.replaceWith(f);f.onload=()=>f.focus()}
@@ -9045,20 +9062,31 @@ const nextVer=(names,live)=>{const re=/^v?\s*(\d+)\.(\d+)\.(\d+)(.*)$/i,done=nam
  let l=String(live||'').trim();if(!done)l=l.replace(/^(v?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2');
  let top=null;for(const x of [...names,l]){const m=x.trim().match(re);if(!m)continue;const a=[+m[1],+m[2],+m[3]],k=a[0]*1e6+a[1]*1e3+a[2];if(!top||k>top.k)top={k,a,s:m[4]}}
  if(!top)return'';let [a,b,c]=top.a;if(++c>9){c=0;if(++b>9){b=0;a++}}return'V '+a+'.'+b+'.'+c+top.s};
+/* 깃허브에도 같은 index.html 을 커밋한다. 토큰은 코드에 넣지 않고 올릴 때 직접 입력한다 */
+const GHF='https://api.github.com/repos/aksmwidn/Atlas---Province-Game/contents/index.html';
+const ghReq=async(tok,o={})=>{const r=await fetch(GHF,{cache:'no-store',...o,headers:{Authorization:'Bearer '+tok,Accept:o.method?'application/vnd.github+json':'application/vnd.github.object+json'}});
+ if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':r.status===403||r.status===404?'토큰에 이 저장소의 Contents 쓰기 권한이 있는지 확인해 주세요':r.status===409?'그사이에 깃허브 파일이 바뀌었어요':'깃허브 오류 '+r.status);return r.json()};
+const ghPush=async(tok,f,message)=>{const content=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+ const {sha}=await ghReq(tok);await ghReq(tok,{method:'PUT',body:JSON.stringify({message,content,sha})})};
 F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;overflow:auto;padding:16px';
  const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
  const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t});const e=mk(tag,l,o);e.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return e};
  mk('b',box,{textContent:'새 버전 올리기'});
- const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전 (자동)','input',{type:'text',readOnly:true,placeholder:'확인하는 중…'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),go=mk('button',box,{textContent:'게임 올리기'});
- mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'여기서 올려도 바로 적용되지는 않아요. 창작 마당 관리자 탭에 알림이 뜨면 Firebase 콘솔에 직접 붙여넣어 주세요.'});
+ const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전 (자동)','input',{type:'text',readOnly:true,placeholder:'확인하는 중…'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),tk=field('깃허브 토큰 (비우면 깃허브에는 올리지 않아요)','input',{type:'password',autocomplete:'off'}),kl=mk('label',box),keep=mk('input',kl,{type:'checkbox'}),go=mk('button',box,{textContent:'게임 올리기'}),again=mk('button',box,{textContent:'깃허브에만 다시 올리기',hidden:true});
+  kl.append(' 이 기기에 토큰 저장 (공용 컴퓨터에서는 끄세요)');try{tk.value=localStorage.getItem('pw_ghtok')||''}catch(e){}keep.checked=!!tk.value;
+  const saveTok=()=>{try{keep.checked&&tk.value.trim()?localStorage.setItem('pw_ghtok',tk.value.trim()):localStorage.removeItem('pw_ghtok')}catch(e){}};keep.onchange=tk.onchange=saveTok;
+  let pend=null;
+ mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'Firebase 프로젝트 편집 권한이 있는 계정이면 바로 적용해요. 안 되면 창작 마당 관리자 탭 알림으로 올릴 수 있어요.'});
  const rf=field('규칙 파일','input',{type:'file',accept:'.txt,.json'}),rgo=mk('button',box,{textContent:'규칙 올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
- const tell=m=>out.textContent=m,lock=v=>{go.disabled=rgo.disabled=x.disabled=v;busy(v)};x.onclick=()=>bg.remove();
+ const tell=m=>out.textContent=m,lock=v=>{go.disabled=rgo.disabled=x.disabled=again.disabled=v;busy(v)};x.onclick=()=>bg.remove();
    const refresh=async()=>{await pwLog();const m=await api('GET','/upd/meta');return ver.value=nextVer(pwVers(),m&&m.v)};
   go.disabled=true;refresh().then(v=>{if(!v)return tell('이전 버전 번호를 찾지 못했어요');go.disabled=false},e=>tell('버전을 확인하지 못했어요. 창을 닫고 다시 열어 주세요 ('+e.message+')'));
   go.onclick=async()=>{const f=file.files[0],v=ver.value,d=desc.value.trim();
   if(!f)return tell('index.html 파일을 골라 주세요');if(f.name.toLowerCase()!=='index.html')return tell('index.html 파일만 올릴 수 있어요');if(!v)return tell('버전을 확인하는 중이에요');
   lock(true);try{if(await refresh()!==v)return tell('그사이에 새 버전이 올라왔어요. 바뀐 번호를 확인하고 다시 눌러 주세요');const h=await f.text();if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return tell('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
-   if(!confirm(v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?'))return;tell('압축하는 중…');
+   const tok=tk.value.trim();
+    if(!confirm(v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?'+(tok?'':'\n(토큰이 없어서 깃허브에는 올라가지 않아요)')))return;
+    if(tok){tell('깃허브 토큰 확인 중…');try{await ghReq(tok)}catch(e){return tell('깃허브에 연결하지 못해서 아무것도 올리지 않았어요: '+e.message)}saveTok()}tell('압축하는 중…');
    const old=await api('GET','/upd/meta'),fb=+(h.match(/window\.PW_BUILD=(\d+)/)||[])[1]||0;await pwLog();
     const nm=s=>String(s||'').toLowerCase().replace(/^v\s*/,'').trim();
     if(fb<Math.max(PW_BUILD,old&&old.b||0))return tell('지금 최신 버전보다 오래된 파일이에요. 최신 버전을 먼저 받아서 그 파일을 고쳐 올려 주세요');
@@ -9068,11 +9096,29 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
    for(let i=0;i<n;i++){tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
    await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb});if(old)await api('DELETE','/upd/data/'+old.t);
    try{await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+' 버전을 올렸어요');file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
+    again.hidden=true;pend=null;if(tok){pend={f,m:v+'\n\n'+d,v};await toGit(out.textContent)}
   }catch(e){tell('올리기 실패: '+e.message)}finally{lock(false)}};
- rgo.onclick=async()=>{const f=rf.files[0];if(!f)return tell('규칙 파일을 골라 주세요');lock(true);try{const t=await f.text();let r;try{r=JSON.parse(t).rules}catch(e){}
+  const toGit=async before=>{tell(before+' · 깃허브에 올리는 중…');try{await ghPush(tk.value.trim(),pend.f,pend.m);tell(before+' · 깃허브에도 올렸어요');pend=null;again.hidden=true}catch(e){tell(before+' · 깃허브에는 올리지 못했어요: '+e.message);again.hidden=false}};
+  again.onclick=async()=>{if(!pend||!tk.value.trim())return tell('깃허브 토큰을 입력해 주세요');saveTok();lock(true);try{await toGit(pend.v+' 버전')}finally{lock(false)}};
+ /* 규칙 바로 적용: 구글에서 받은 일회용 권한으로 /.settings/rules.json 에 올린다. 권한은 저장하지 않는다 */
+ const RULES='https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/.settings/rules.json';
+ const ruleReq=async(tok,o)=>{const r=await fetch(RULES+'?access_token='+encodeURIComponent(tok),{cache:'no-store',...o}),b=await r.text();
+  if(!r.ok){let e=b;try{e=JSON.parse(b).error||b}catch(x){}throw new Error(r.status===401||r.status===403?'이 구글 계정에는 Firebase 프로젝트 편집 권한이 없어요':String(e).slice(0,200))}return b};
+ rgo.onclick=async()=>{const f=rf.files[0];if(!f)return tell('규칙 파일을 골라 주세요');lock(true);
+  /* 로그인 창이 차단되지 않게 누르자마자 연다 */
+  const pv=new firebase.auth.GoogleAuthProvider();pv.addScope('https://www.googleapis.com/auth/firebase.database');pv.addScope('https://www.googleapis.com/auth/userinfo.email');
+  const login=au.currentUser.reauthenticateWithPopup(pv).then(c=>({tok:c.credential&&c.credential.accessToken}),e=>({err:e.code||e.message}));
+  try{const t=await f.text();let r;try{r=JSON.parse(t).rules}catch(e){}
    if(!r)return tell('Firebase 규칙 파일이 아니거나 문법이 틀렸어요');if(t.length>=200000)return tell('규칙 파일이 너무 커요');
    if((!r.upd||!r.rulenew||!r.verlog)&&!confirm('이 규칙에는 업데이트 기능에 필요한 항목이 빠져 있어요. 그래도 올릴까요?'))return;
-   await api('PUT','/rulenew',{x:t,t:{'.sv':'timestamp'}});tell('올렸어요 — 창작 마당 관리자 탭에서 복사해 적용해 주세요')
+   tell('구글 권한 확인 중…');const{tok,err}=await login;let why=err||'권한을 받지 못했어요';
+   if(tok)try{tell('현재 규칙을 백업하는 중…');const old=await ruleReq(tok);
+     const a=mk('a',document.body,{href:URL.createObjectURL(new Blob([old],{type:'text/plain'})),download:'규칙_백업_'+Date.now()+'.txt'});a.click();a.remove();
+     if(!confirm('현재 규칙을 백업 파일로 내려받았어요.\n'+f.name+' 을 Firebase에 바로 적용할까요? 기존 규칙 전체를 덮어써요.'))return tell('적용하지 않았어요');
+     tell('적용하는 중…');await ruleReq(tok,{method:'PUT',body:t});
+     await api('DELETE','/rulenew').catch(()=>{});return tell('Firebase에 규칙을 적용했어요')}catch(e){why=e.message}
+   if(!confirm('바로 적용하지 못했어요 ('+why+').\n대신 창작 마당 관리자 탭에 알림으로 올릴까요?'))return tell('적용하지 않았어요: '+why);
+   await api('PUT','/rulenew',{x:t,t:{'.sv':'timestamp'}});tell('알림으로 올렸어요 — 창작 마당 관리자 탭에서 복사해 적용해 주세요')
   }catch(e){tell('올리기 실패: '+e.message)}finally{lock(false)}}};
 })();
 </script>
