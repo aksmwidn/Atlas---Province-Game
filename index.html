@@ -3,7 +3,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798821987136;
+window.PW_BUILD=1798822785517;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -432,7 +432,7 @@ const rand=()=>{const L=idle.filter(k=>k!==prev);start(prev=L[Math.random()*L.le
 /* 플레이어가 한 일에도 살짝 반응한다 (마우스를 올리는 것에는 반응하지 않음) */
 const on=(target,type,fn)=>{const h=ev=>{if(!M.isConnected)return target.removeEventListener(type,h,true);fn(ev)};target.addEventListener(type,h,true)};
 on(document,'click',ev=>{if(!bot.contains(ev.target)&&ev.target.closest&&ev.target.closest('button,summary,[role=button]'))start('joy')});
-on(document,'click',()=>{if(act==='doze')start('wake')});
+/* 잠든(잠들려는) 봇은 봇을 직접 누르거나 시간이 지나야만 깬다 */
 on(document,'keydown',()=>start('wink'));on(document,'change',()=>start('shake'));
 on(document,'wheel',ev=>start(ev.deltaY>0?'down':'up'));
 on(document,'visibilitychange',()=>{if(!document.hidden)start('surprise')});
@@ -472,7 +472,7 @@ const food=layer(''),serve=()=>food.innerHTML=foods[Math.random()*2|0];
 food.style.display='none';
 let snacking=0;
 /* 눈 표정과 잠자기 소품 */
-const mood=layer(''),bed=layer('<circle class="bb" cx="56" cy="70" r="0" fill="#fff3" stroke="#fff"/><g fill="#fff" font-family="sans-serif" font-weight="700"><text>z</text><text>z</text><text>Z</text></g>'),bb=bed.querySelector('.bb'),zs=bed.querySelectorAll('text');
+const mood=layer(''),bed=layer('<g fill="#fff" font-family="sans-serif" font-weight="700"><text>z</text><text>z</text><text>Z</text></g>'),zs=bed.querySelectorAll('text');
 const both=f=>f(42,-1)+f(58,1),line=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 /* 표정: 원래 눈의 일부를 가려서 만든다 */
 const defs=layer('<mask id="mnCut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path fill="#000"/></mask>'),cut=defs.querySelector('path');
@@ -507,7 +507,7 @@ const frame=now=>{if(!M.isConnected)return;requestAnimationFrame(frame);
   const tm=now-t0,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},yawn=Math.sin(Math.min(1,tm/2200)*Math.PI),d=sm((tm-1100)/2200),br=Math.sin(now/700)*d;
   l=r=1-.9*sm(tm/1300);if(tm>1300)face='sleep';
   Y=Y*(1-d)+7*d;rz=-10*d;sy=1+yawn*.18-d*.06-br*.05;sx=1-yawn*.08+br*.05;
-  zz=d;bb.setAttribute('r',d*(6+br*4.5));
+  zz=d;
  }
  if(act==='look'){ex=Math.sin(u*Math.PI*2)*8;ry=Math.sin(u*Math.PI*2)*30}
  if(act==='squish'){sx=1+w*.25;sy=1-w*.25}
@@ -554,7 +554,7 @@ requestAnimationFrame(frame)}
 <div class="row"><button id="und" title="실행 취소 (Ctrl+Z)" disabled>↶ 취소</button><button id="red" title="다시 실행 (Ctrl+Y)" disabled>↷ 다시</button><small class="kb">Ctrl+Z / Ctrl+Y</small></div><div class="row"><button class="pri" id="tpl">⊕ 1936년 템플릿</button><button id="tplc" title="영토와 국가는 그대로 두고 1936년 템플릿의 도시만 배치합니다">▥ 1936 도시만</button><button id="clr">⌫ 전체 지우기</button></div><label style="font-size:12px"><input type="checkbox" id="tplk"> 한국을 독립국으로 시작 (대체 역사)</label>
 <label style="display:block;font-size:12px"><input type="checkbox" id="pupc"> ◐ 괴뢰국 영토를 종주국 색으로 표시</label>
 <div class="row"><button id="rnd">⚄ AI 국가 5개 추가</button></div><div class="row"><button id="csv" style="flex:1">▼ 저장 / 불러오기 <small>(Ctrl+S 빠른 저장)</small></button></div>
-<div class="row"><small>난이도</small><select id="dif"></select><small>AI 호전성</small><select id="agg"></select></div><small id="dift" style="display:block;opacity:.8;line-height:1.4"></small><label style="font-size:12px"><input type="checkbox" id="hst"> 역사적 AI (1936년 맵의 주요 전쟁을 실제 시기에 진행 · 끄면 비역사: 실제 역사의 일부와 무산됐던 내전·정변·전쟁이 무작위로 섞여 발생)</label><button id="spec" style="width:100%;margin-top:6px">◉ 관전 모드 (모든 국가 AI)</button><button class="pri" id="go" style="width:100%;margin-top:6px">▶ 이 국가로 게임 시작</button>
+<div class="row"><small>난이도</small><select id="dif"></select><small>AI 호전성</small><select id="agg"></select></div><small id="dift" style="display:block;opacity:.8;line-height:1.4"></small><label style="font-size:12px"><input type="checkbox" id="hst"> 역사적 AI (1936년 맵의 주요 전쟁을 실제 시기에 진행 · 끄면 비역사: 실제 역사의 일부와 무산됐던 내전·정변·전쟁이 무작위로 섞여 발생)</label><button id="spec" style="width:100%;margin-top:6px">◉ 관전 모드 (모든 국가 AI)</button><button class="pri" id="go" style="width:100%;margin-top:6px">▶ 이 국가로 게임 시작</button><button id="mmb" style="width:100%;margin-top:6px">⌂ 메인 메뉴로 돌아가기</button>
 <p id="crh" style="font-size:12px;opacity:.7">좌클릭/드래그: 칠하기·지우기 · <b>우클릭: 그 국가 설정 모드로 전환</b> · 화면 가장자리에 마우스를 대면 이동 · 휠: 부드러운 확대/축소 (하얀 영역 = 칠해질 범위)</p><div id="gver"></div></div>
 <div id="game" hidden>
 <div id="top"><div id="flag" title="국가 정보 (클릭)"></div><b id="hn" style="font-size:16px"></b><div id="tinf"><span id="hi"></span><span id="hs"></span><span id="hp"></span><span id="hm"></span><span id="hv"></span><span id="hw"></span><span id="hwt" title="세계 긴장도"></span></div><span class="gap" style="flex:1"></span><span id="hd" style="font-size:15px"></span><span id="sp"></span><button id="undg" title="명령 취소 (Ctrl+Z)" disabled style="padding:3px 7px">↶</button><button id="redg" title="다시 실행 (Ctrl+Y)" disabled style="padding:3px 7px">↷</button><button id="mnb" title="메뉴 (Esc)">☰</button></div>
@@ -2574,9 +2574,14 @@ $('pm2').onclick=()=>{svFromPm=true;showMenu('sv')};
 $('pm3').onclick=()=>{quickSave()};
 $('pm4').onclick=async()=>{if(await quickLoad())hideMenu()};
 /* 게임 종료: 마지막 상태를 다 저장한 뒤 새로고침 → 첫 화면에서 「이어 하기」 창이 뜬다 */
-$('pmq').onclick=async()=>{const b=$('pmq');if(b.disabled)return;b.disabled=true;let ok=false;try{if(drDb&&!drEmpty()){DR.on=0;ok=await drPut(drDb,drBuild())}}catch(e){console.error(e)}
- if(!ok){DR.on=1;b.disabled=false;msg('⚠ 지금 상태를 보관하지 못해 종료를 멈췄어요 — ▼ 저장 / 불러오기에서 파일로 내보내 두세요');return}
- DR.d=0;DR.gd=date.getTime();location.reload()};
+async function toMain(b){if(b.disabled)return;b.disabled=true;let ok=drEmpty();/* 빈 지도는 보관할 것이 없다 */
+ try{if(!ok&&drDb){DR.on=0;ok=await drPut(drDb,drBuild())}}catch(e){console.error(e)}
+ if(!ok){DR.on=1;b.disabled=false;msg('⚠ 지금 상태를 보관하지 못해 메인 메뉴로 가지 않았어요 — ▼ 저장 / 불러오기에서 파일로 내보내 두세요');return}
+ DR.on=0;DR.d=0;DR.gd=date.getTime();
+ /* 주소의 #play 와 방 코드를 지워야 새로고침 때 메인 메뉴가 뜬다 */
+ const u=new URL(location.href);u.hash='';u.searchParams.delete('room');try{history.replaceState(null,'',u)}catch(e){location.hash=''}
+ location.reload()}
+$('pmq').onclick=()=>toMain($('pmq'));$('mmb').onclick=()=>toMain($('mmb'));
 $('svx').onclick=svBack;$('shade').onclick=()=>{if(mst==='sv')svBack();else hideMenu()};
 $('svau').onchange=e=>{prefs.auto=e.target.value;savePrefs()};
 
@@ -8498,7 +8503,7 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
   ['frt','♜ 요새',[fort,nx(fort)]],
   ['shp','❖ 프로빈스 · 주 만들기',['[data-st=list]',img,nx(img),'[data-t=split]',shp,nx(shp)]],
   ['evt','◁ 이벤트 · 디시전 · 중점',[...evI,'[data-fm=list]']],
-  ['go','⚙ 게임 설정 · 시작',['#sdb','#dif','#dift','#hst','#spec','#go']]];
+  ['go','⚙ 게임 설정 · 시작',['#sdb','#dif','#dift','#hst','#spec','#go','#mmb']]];
  const L=G.map(([k,t,I])=>[k,t,I.map(x=>typeof x==='string'?R(x):x).filter(Boolean)]),S=[];
  for(const[k,t,I]of L){const s=document.createElement('section');s.className='csec';s.dataset.k=k;const h=document.createElement('h3');h.className='csh';h.textContent=t;s.append(h,...I);S.push(s)}
  const end=[$('crh'),$('gver')].filter(Boolean),rest=[...cr.children].filter(e=>e.id!=='crt'&&!end.includes(e));
@@ -9022,7 +9027,7 @@ mo=new MutationObserver(later);mo.observe(document.body,{subtree:true,childList:
 for(const t of['resize','orientationchange','fullscreenchange','transitionend','animationend','focusout','load'])addEventListener(t,later,true);
 window.visualViewport&&visualViewport.addEventListener('resize',later);later()})();
 </script>
-<style>#mnM .row2{display:flex!important;flex-wrap:wrap;gap:8px}#mnM .row2 button{flex:1;cursor:pointer}#mnM #mnFl{flex:0 0 46px}#mnM #mnFl[hidden]{display:none}#mnSt{width:100%;text-align:center;color:#d8cfb8}</style>
+<style>#mnM .row2{display:flex!important;flex-wrap:wrap;gap:8px}#mnM .row2 button{flex:1;cursor:pointer}#mnM #mnFl{flex:0 0 46px}#mnM #mnFl[hidden]{display:none}#mnM #mnAd{margin-top:8px}#mnM #mnAd:has(>#mnFl[hidden]){display:none!important}#mnM #mnAd button{min-height:40px}#mnSt{width:100%;text-align:center;color:#d8cfb8}</style>
 <script>
 (()=>{if(!window.mnDemo)return;const $=i=>document.getElementById(i),A=$('mnAc'),U=$('mnUp'),F=$('mnFl');if(!A)return;
 const T=document.createElement('small');T.id='mnSt';A.parentNode.appendChild(T);const say=m=>T.textContent=m;
@@ -9033,7 +9038,9 @@ const tok=async()=>au&&au.currentUser?'?auth='+await au.currentUser.getIdToken()
 const api=async(m,p,b)=>{const r=await fetch(DB+p+'.json'+await tok(),{method:m,cache:'no-store',body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error(r.status===401||r.status===403?'서버 규칙에서 막혔어요':'서버 오류 '+r.status);return r.json()};
 au&&au.onAuthStateChanged(async u=>{A.textContent=u?(u.displayName||'내 계정')+' · 로그아웃':'계정 로그인';F.hidden=N.hidden=true;if(!u)return;localStorage.setItem('pw_li',u.uid);
  try{await api('GET','/admin/check');F.hidden=N.hidden=false}catch(e){}});
-const N=document.createElement('button');N.id='mnNote';N.textContent='✎ 업데이트 사항 올리기';N.hidden=true;F.after(N);
+const N=document.createElement('button');N.id='mnNote';N.textContent='✎ 업데이트 사항 올리기';N.hidden=true;
+/* 상급 관리자 버튼은 아래 줄에 따로 놓는다 */
+const AD=document.createElement('div');AD.className='row2';AD.id='mnAd';A.parentNode.after(AD);AD.append(F,N);
 N.onclick=()=>{const bg=mk('div',document.body);bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;overflow:auto;padding:16px';
  const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
  const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t}),i=mk(tag,l,o);i.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return i};
@@ -9075,13 +9082,34 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
  const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
  const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t});const e=mk(tag,l,o);e.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return e};
  mk('b',box,{textContent:'새 버전 올리기'});
- const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전 (자동)','input',{type:'text',readOnly:true,placeholder:'확인하는 중…'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),tk=field('깃허브 토큰 (비우면 깃허브에는 올리지 않아요)','input',{type:'password',autocomplete:'off'}),kl=mk('label',box),keep=mk('input',kl,{type:'checkbox'}),go=mk('button',box,{textContent:'게임 올리기'}),again=mk('button',box,{textContent:'깃허브에만 다시 올리기',hidden:true}),swap=mk('button',box,{textContent:'지금 최신 버전의 파일 교체 (번호와 설명은 그대로)'});
+ const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전 (자동)','input',{type:'text',readOnly:true,placeholder:'확인하는 중…'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),tk=field('깃허브 토큰 (올리기와 파일 교체에 꼭 필요해요)','input',{type:'password',autocomplete:'off'}),kl=mk('label',box),keep=mk('input',kl,{type:'checkbox'}),go=mk('button',box,{textContent:'게임 올리기'}),again=mk('button',box,{textContent:'깃허브에만 다시 올리기',hidden:true}),swap=mk('button',box,{textContent:'지금 최신 버전의 파일 교체 (번호와 설명은 그대로)'});
   kl.append(' 이 기기에 토큰 저장 (공용 컴퓨터에서는 끄세요)');try{tk.value=localStorage.getItem('pw_ghtok')||''}catch(e){}keep.checked=!!tk.value;
   const saveTok=()=>{try{keep.checked&&tk.value.trim()?localStorage.setItem('pw_ghtok',tk.value.trim()):localStorage.removeItem('pw_ghtok')}catch(e){}};keep.onchange=tk.onchange=saveTok;
   let pend=null;
- mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'Firebase 프로젝트 편집 권한이 있는 계정이면 바로 적용해요. 안 되면 창작 마당 관리자 탭 알림으로 올릴 수 있어요.'});
+ const dl=mk('button',box,{textContent:'올라가 있는 버전 내려받기'});
+  dl.onclick=async()=>{lock(true);try{tell('권한 확인 중…');try{await api('GET','/admin/check')}catch(e){return tell('상급 관리자만 내려받을 수 있어요')}
+   const m=await api('GET','/upd/meta');if(!m)return tell('올라가 있는 버전이 없어요');
+   let b='';for(let i=0;i<m.n;i++){tell('내려받는 중 '+(i+1)+'/'+m.n);b+=await api('GET','/upd/data/'+m.t+'/'+i)}
+   const z=await(await fetch('data:application/gzip;base64,'+b)).blob(),h=await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+   const url=URL.createObjectURL(new Blob([h],{type:'text/html'})),a=mk('a',box,{href:url,download:'index.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   tell((m.v||'최신 버전')+' 파일을 내려받았어요')}catch(e){tell('내려받기 실패: '+e.message)}finally{lock(false)}};
+  /* 이전 버전: 깃허브에 남은 index.html 커밋에서 골라 받는다 (상급 관리자 전용) */
+  const oldv=field('이전 버전 (깃허브)','select',{}),og=mk('button',box,{textContent:'고른 이전 버전 내려받기',disabled:true});
+  const ghGet=async(u,accept)=>{const t=tk.value.trim(),r=await fetch(u,{cache:'no-store',headers:{Accept:accept,...(t?{Authorization:'Bearer '+t}:{})}});
+   if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':r.status===403?'깃허브 요청 한도를 넘었거나 권한이 없어요':r.status===404?'저장소를 찾지 못했어요 (비공개면 토큰을 적어 주세요)':'깃허브 오류 '+r.status);return r};
+  const loadOld=async()=>{og.disabled=true;oldv.textContent='';mk('option',oldv,{value:'',textContent:'불러오는 중…'});
+   try{const u=GHF.replace(/\/contents\/.*/,'/commits?path=index.html&per_page=100');let all=[];
+    for(let p=1;p<=5;p++){const a=await(await ghGet(u+'&page='+p,'application/vnd.github+json')).json();all=all.concat(a);if(a.length<100)break}
+    oldv.textContent='';for(const c of all)mk('option',oldv,{value:c.sha,textContent:c.commit.message.split('\n')[0].slice(0,50)+' · '+new Date(c.commit.committer.date).toLocaleString('ko-KR')+' · '+c.sha.slice(0,7)});
+    og.disabled=!all.length}catch(e){oldv.textContent='';mk('option',oldv,{value:'',textContent:'목록을 못 받았어요: '+e.message})}};
+  loadOld();tk.addEventListener('change',loadOld);
+  og.onclick=async()=>{const sha=oldv.value;if(!sha)return;lock(true);try{tell('권한 확인 중…');try{await api('GET','/admin/check')}catch(e){return tell('상급 관리자만 내려받을 수 있어요')}
+   tell('깃허브에서 내려받는 중…');const h=await(await ghGet(GHF+'?ref='+sha,'application/vnd.github.raw+json')).blob();
+   const url=URL.createObjectURL(new Blob([h],{type:'text/html'})),a=mk('a',box,{href:url,download:'index.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   tell(sha.slice(0,7)+' 버전의 파일을 내려받았어요')}catch(e){tell('내려받기 실패: '+e.message)}finally{lock(false)}};
+  mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'Firebase 프로젝트 편집 권한이 있는 계정이면 바로 적용해요. 안 되면 창작 마당 관리자 탭 알림으로 올릴 수 있어요.'});
  const rf=field('규칙 파일','input',{type:'file',accept:'.txt,.json'}),rgo=mk('button',box,{textContent:'규칙 올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
- const tell=m=>out.textContent=m,lock=v=>{go.disabled=rgo.disabled=x.disabled=again.disabled=swap.disabled=v;busy(v)};x.onclick=()=>bg.remove();
+ const tell=m=>out.textContent=m,lock=v=>{go.disabled=rgo.disabled=x.disabled=again.disabled=swap.disabled=dl.disabled=og.disabled=v;busy(v)};x.onclick=()=>bg.remove();
    const refresh=async()=>{await pwLog();const m=await api('GET','/upd/meta');return ver.value=nextVer(pwVers(),m&&m.v)};
   go.disabled=true;refresh().then(v=>{if(!v)return tell('이전 버전 번호를 찾지 못했어요');go.disabled=false},e=>tell('버전을 확인하지 못했어요. 창을 닫고 다시 열어 주세요 ('+e.message+')'));
   const send=async replace=>{const f=file.files[0];let v=ver.value,d=desc.value.trim();
@@ -9089,8 +9117,12 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
   lock(true);try{if(replace){await pwLog();const m=await api('GET','/upd/meta');v=latestVer(pwVers(),m&&m.v);if(!v)return tell('교체할 버전을 찾지 못했어요');d=((window.pwView?pwView():[]).find(c=>c.n.trim()===v)||{}).b||''}
    else if(await refresh()!==v)return tell('그사이에 새 버전이 올라왔어요. 바뀐 번호를 확인하고 다시 눌러 주세요');const h=await f.text();if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return tell('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
    const tok=tk.value.trim();
-    if(!confirm((replace?v+' 버전의 파일을 이 파일로 교체할까요? 번호와 설명은 그대로예요.':v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?')+(tok?'':'\n(토큰이 없어서 깃허브에는 올라가지 않아요)')))return;
-    if(tok){tell('깃허브 토큰 확인 중…');try{await ghReq(tok)}catch(e){return tell('깃허브에 연결하지 못해서 아무것도 올리지 않았어요: '+e.message)}saveTok()}tell('압축하는 중…');
+    if(!tok)return tell('깃허브 토큰을 입력해야 올릴 수 있어요');
+    tell('깃허브 토큰 확인 중…');try{await ghReq(tok);/* 쓰기 권한 확인: 어디에도 연결되지 않는 빈 blob 만 만든다 */
+     const r=await fetch(GHF.replace(/\/contents\/.*/,'/git/blobs'),{method:'POST',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:JSON.stringify({content:''})});
+     if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':'토큰에 이 저장소의 Contents 쓰기 권한이 없어요')}catch(e){return tell('토큰을 확인하지 못해서 아무것도 올리지 않았어요: '+e.message)}saveTok();
+    if(!confirm((replace?v+' 버전의 파일을 이 파일로 교체할까요? 번호와 설명은 그대로예요.':v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?')))return;
+    tell('압축하는 중…');
    const old=await api('GET','/upd/meta'),fb=+(h.match(/window\.PW_BUILD=(\d+)/)||[])[1]||0;await pwLog();
     const nm=s=>String(s||'').toLowerCase().replace(/^v\s*/,'').trim();
     if(fb<Math.max(PW_BUILD,old&&old.b||0))return tell('지금 최신 버전보다 오래된 파일이에요. 최신 버전을 먼저 받아서 그 파일을 고쳐 올려 주세요');
@@ -9098,7 +9130,7 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
     if(!replace&&old&&!confirm('지금 올라가 있는 버전은 '+old.v+' 이에요. 이 파일로 바꿀까요?'))return;
     const b=await pack(h),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
    for(let i=0;i<n;i++){tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
-   await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb});if(old)await api('DELETE','/upd/data/'+old.t);
+   await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb,k:t});if(old)await api('DELETE','/upd/data/'+old.t);
    try{if(!replace)await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+(replace?' 버전의 파일을 교체했어요':' 버전을 올렸어요'));file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
     again.hidden=true;pend=null;if(tok){pend={f,m:v+'\n\n'+d,v};await toGit(out.textContent)}
   }catch(e){tell('올리기 실패: '+e.message)}finally{lock(false)}};
