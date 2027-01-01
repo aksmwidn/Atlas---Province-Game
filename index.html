@@ -3,7 +3,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798802887550;
+window.PW_BUILD=1798813308184;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -259,7 +259,7 @@ if(T===window)addEventListener('pagehide',()=>{if(d.fullscreenElement)window.nam
 <script>
 /* 메인 메뉴가 떠 있는 동안(시연)은 저장·소리를 막고, 플레이를 누르면 #play 로 새로 불러온다 */
 window.mnDemo=location.hash!=='#play'&&!/[?&]room=/.test(location.search);
-if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search);
+if(location.hash==='#play')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 if(window.mnDemo){addEventListener('beforeunload',e=>e.stopImmediatePropagation(),true);
  try{const I=window.indexedDB;Object.defineProperty(window,'indexedDB',{configurable:true,value:I&&{open:(n,...a)=>n==='pwupd'||n==='firebaseLocalStorageDb'?I.open(n,...a):null,deleteDatabase:()=>null}})}catch(e){}
  const S=Storage.prototype,W=S.setItem,D=S.removeItem,ok=k=>/^(firebase:|pw_upd$|pw_li$)/.test(k);S.setItem=function(k,v){if(ok(k))W.call(this,k,v)};S.removeItem=function(k){if(ok(k))D.call(this,k)};S.clear=()=>{};HTMLMediaElement.prototype.play=()=>Promise.resolve();window.AudioContext=window.webkitAudioContext=undefined}
@@ -408,6 +408,128 @@ function tick(T){if(!M.isConnected||M.classList.contains('out'))return;requestAn
  if(star&&T%7000<700){const k=(T%7000)/700,a=W*.7-k*260,b=60+k*140;x.strokeStyle=`rgba(255,255,255,${1-k})`;x.beginPath();x.moveTo(a,b);x.lineTo(a+60,b-32);x.stroke()}
  if(bolt&&T%9000<120){x.fillStyle='#ffffff55';x.fillRect(0,0,W,H)}}
 addEventListener('resize',()=>{if(M.isConnected){size();pileInit()}});size();pileInit();document.fonts&&document.fonts.ready.then(pileInit);requestAnimationFrame(tick);
+/* 도우미 봇: 오늘이 기념일일 때만 말한다 */
+{tag.remove();
+const st=document.createElement('style');st.textContent=`#mnBot{position:fixed;left:12px;bottom:52px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
+#mnBot p{position:relative;margin:0;max-width:180px;padding:8px 11px;border-radius:10px;background:#f4efdc;color:#222;font-size:13px;line-height:1.5;word-break:keep-all}
+#mnBot p::after{content:'';position:absolute;left:20px;top:100%;border:7px solid transparent;border-top-color:#f4efdc;border-bottom:0}
+#mnBot p[hidden]{display:none}#mnBot p{margin-bottom:12px}#mnBot button,#mnBot button:hover{pointer-events:auto;box-shadow:none!important;outline:0;border:0!important;background:none!important;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer}
+@media(max-width:940px){#mnBot{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:row-reverse;align-items:center;justify-content:flex-end;right:12px}#mnBot p{max-width:260px;font-size:12px}#mnBot p::after{left:auto;right:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#f4efdc;border-left:0}#mnM.talk .mnW{margin-top:92px}}`;
+const days={101:'해가 바뀌었어요! 올해는 원하는 땅을 모두 색칠하길 바랄게요.',214:'오늘은 초콜릿을 주고받는 날! 이웃 나라에도 마음을 전해 볼까요?',301:'삼일절이에요. 그날의 만세 소리를 함께 기억해요.',314:'화이트데이예요. 받은 마음에 달콤하게 답하는 날이죠.',401:'만우절이에요! 저 사실 B예요. …들켰나요?',405:'식목일이에요. 나무 한 그루 심기 좋은 날이네요.',505:'어린이날! 오늘만큼은 신나게 놀아요.',508:'어버이날이에요. 고맙다는 한마디, 잊지 마세요.',606:'현충일이에요. 나라를 지킨 분들을 조용히 기려요.',815:'광복절이에요! 빛을 되찾은 날을 함께 기뻐해요.',1003:'개천절이에요. 하늘이 처음 열린 날을 기념해요.',1009:'한글날! ㄱ부터 ㅎ까지, 오늘의 주인공이에요.',1031:'핼러윈이에요. 사탕을 안 주면 국경에 낙서할 거예요!',1111:'빼빼로데이예요. 길쭉한 건 저도 자신 있어요.',1224:'크리스마스이브예요. 두근두근한 밤 보내요.',1225:'메리 크리스마스! 오늘은 전쟁도 잠깐 쉬어요.',1231:'올해의 마지막 날이에요. 한 해 동안 수고 많았어요!'};
+const words=seol?'설날이에요! 떡국 든든히 먹고 복 가득 받아요.':chu?'한가위예요. 보름달처럼 넉넉한 하루 보내요.':days[md]||'';
+const bot=document.createElement('div');bot.id='mnBot';
+/* 로고 속 지구본 + 눈 */
+bot.innerHTML='<p aria-live="polite"></p><button type="button" aria-label="지구본 로봇 건드리기"><svg viewBox="14 14 72 72" width="64" height="64" style="display:block;overflow:visible"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="33"/><path class="md" d=""/><path d="M17 50h66M22 33h56M22 67h56"/></g><g class="ey" fill="#fff"><ellipse cx="42" cy="58" rx="2.4" ry="5"/><ellipse cx="58" cy="58" rx="2.4" ry="5"/></g></svg></button>';
+const p=bot.firstChild;p.textContent=words;p.hidden=!words;M.classList.toggle('talk',!!words);M.append(st,bot);
+const s=bot.querySelector('svg'),ey=s.querySelector('.ey');
+const dur={turn:1600,doze:600000,roll:1800,look:2000,squish:1000,wink:700,shake:900,surprise:900,bounce:700,up:600,down:600,shiver:1800,snack:6000,pet:1600,joy:2200,love:2400,sad:2800,angry:2000,squint:1400},idle=['turn','doze','roll','look','squish','wink','snack','snack','joy','love','sad','angry','squint'];
+let act='',t0=0,prev='',next=performance.now()+2000;
+const start=k=>{if(act==='doze'){if(k!=='wake')return;k='surprise'}act=k;t0=performance.now()};
+const rand=()=>{const L=idle.filter(k=>k!==prev);start(prev=L[Math.random()*L.length|0])};
+/* 플레이어가 한 일에도 살짝 반응한다 (마우스를 올리는 것에는 반응하지 않음) */
+const on=(target,type,fn)=>{const h=ev=>{if(!M.isConnected)return target.removeEventListener(type,h,true);fn(ev)};target.addEventListener(type,h,true)};
+on(document,'click',ev=>{if(!bot.contains(ev.target)&&ev.target.closest&&ev.target.closest('button,summary,[role=button]'))start('joy')});
+on(document,'click',()=>{if(act==='doze')start('wake')});
+on(document,'keydown',()=>start('wink'));on(document,'change',()=>start('shake'));
+on(document,'wheel',ev=>start(ev.deltaY>0?'down':'up'));
+on(document,'visibilitychange',()=>{if(!document.hidden)start('surprise')});
+bot.lastChild.onclick=()=>{if(act==='doze')start('wake');else if(act!=='surprise'&&performance.now()-petted>500)rand()};
+/* 쓰다듬기: 봇 위에서 마우스를 이리저리 문지르면 웃는다 */
+const btn=bot.lastChild;btn.style.touchAction='none';
+let rub=0,px=0,py=0,pt=0,petted=-1e9;
+btn.addEventListener('pointermove',ev=>{const n=performance.now();if(n-pt>300)rub=0;else rub+=Math.hypot(ev.clientX-px,ev.clientY-py);px=ev.clientX;py=ev.clientY;pt=n;
+ if(rub<90||act==='doze')return;petted=n;if(act==='pet')t0=n-Math.min(n-t0,700);else start('pet')});
+const eyes=ey.children,md_=s.querySelector('.md');
+/* 계절 옷과 간식 */
+const season=m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
+const layer=h=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=h;s.append(g);return g};
+const wear=layer([
+ '<g class="mv" data-a="33" data-x="66.5" data-r="30"><g fill="#ffb7cc"><circle cx="66" cy="16" r="5"/><circle cx="74" cy="21" r="5"/><circle cx="71" cy="30" r="5"/><circle cx="62" cy="30" r="5"/><circle cx="59" cy="21" r="5"/></g><circle cx="66.5" cy="23.5" r="4" fill="#ffd94a"/></g>',
+ '<path d="M32 22Q34 4 50 4T68 22Z" fill="#e8c46a"/><ellipse cx="50" cy="22" rx="33" ry="5" fill="#e8c46a"/><path d="M33 17h34v4H33z" fill="#2f7fd0"/><path class="st" data-k="band" stroke="#fff" stroke-width="2"/>',
+ '<path class="bt" d="M26 24Q30 5 54 8T76 24Q52 16 26 24Z" fill="#9a4a2a"/><path class="tip" d="M52 9l3-6" stroke="#9a4a2a" stroke-width="3"/><path d="M24 70Q50 84 76 70L73 79Q50 91 27 79Z" fill="#c9781f"/><path class="st" data-k="scarf" stroke="#f0d77a" stroke-width="3"/><g class="mv" data-a="35" data-x="66" data-r="27"><path d="M61 80l10-3 4 16-10 2Z" fill="#c9781f"/></g>',
+ '<path d="M27 27Q30 3 50 3T73 27Z" fill="#d6453c"/><rect x="25" y="23" width="50" height="8" rx="4" fill="#f4efdc"/><circle cx="50" cy="3" r="6" fill="#f4efdc"/><path class="st" data-k="brim" stroke="#c9bfa0" stroke-width="2"/><path d="M23 69Q50 85 77 69L74 79Q50 93 26 79Z" fill="#2f8f5b"/><path class="st" data-k="scarf" stroke="#f4efdc" stroke-width="3"/><g class="mv" data-a="39" data-x="67" data-r="27"><path d="M62 80l11-3 4 18-10 2Z" fill="#2f8f5b"/></g>'][season]);
+/* 공이 돌 때 모자와 목도리의 무늬·장식도 함께 돈다 */
+/* 뒤로 돌아간 장식은 공 뒤쪽 층으로 옮겨 흐리게 보인다 (갑자기 사라지지 않게) */
+const back=layer('');s.prepend(back);
+const movers=[...wear.querySelectorAll('.mv')],beret=wear.querySelector('.bt'),tip=wear.querySelector('.tip');
+const dress=deg=>{const rad=Math.PI/180;
+ back.style.display=wear.style.display;
+ movers.forEach(g=>{const {a,x,r}=g.dataset,q=(+a+deg)*rad,c=Math.cos(q),to=c>0?wear:back;if(g.parentNode!==to)to.append(g);g.setAttribute('opacity',c>0?1:.45);/* 끝자락은 목도리 곡선을 따라 오르내린다 */const dy=r==27?7*(c-Math.cos(a*rad)):0;g.setAttribute('transform',`translate(${50+r*Math.sin(q)} ${dy}) scale(${Math.max(.35,Math.abs(c))/Math.cos(a*rad)} 1) translate(${-x} 0)`)});
+ /* 베레모: 기울어진 쪽이 도는 방향을 따라 반대편으로 넘어간다 */
+ if(beret){const k=Math.cos(deg*rad),t=51+3*k;beret.setAttribute('d',`M26 24Q${t-24} ${8-3*k} ${t} 8T76 24Q${51+k} 16 26 24Z`);tip.setAttribute('d',`M${51+k} 9l${3*k}-6`)}
+ wear.querySelectorAll('.st').forEach(e=>{const k=e.dataset.k;e.setAttribute('d',[0,45,90,135,180,225,270,315].map(a=>{const q=(a+deg)*rad,c=Math.cos(q),S=Math.sin(q);if(c<=.1)return'';
+  return k==='scarf'?`M${50+24*S} ${69.5+7.5*c}L${50+22*S} ${78.5+7*c}`:k==='brim'?`M${50+23*S} 24v6`:`M${50+15*S} 17v4`}).join(''))})};
+dress(0);
+const foods=[
+ ['<path d="M0 16L14-6" stroke="#caa56a" stroke-width="2"/><circle cx="4" cy="10" r="5" fill="#9fd07a"/><circle cx="9" cy="2" r="5" fill="#fff"/><circle cx="14" cy="-6" r="5" fill="#ffb7cc"/>','<path d="M0 0h14l-2 17H2Z" fill="#f59ab0"/><path d="M8 0l5-10" stroke="#fff" stroke-width="2"/>'],
+ ['<path d="M1 4h12L7 20Z" fill="#d89a4a"/><circle cx="7" cy="1" r="8" fill="#ffd3e0"/>','<path d="M0-2h14l-2 20H2Z" fill="#ffb02e"/><path d="M8-2l5-10" stroke="#fff" stroke-width="2"/><circle cx="1" cy="-2" r="5" fill="#ffe566"/>'],
+ ['<ellipse cx="7" cy="8" rx="11" ry="7" fill="#8e3f5a" transform="rotate(-25 7 8)"/><ellipse cx="14" cy="4" rx="4" ry="5" fill="#ffd25a"/>','<path d="M0 2h14v14H0z" fill="#a86a3d"/><path d="M14 5q7 4 0 8" fill="none" stroke="#a86a3d" stroke-width="3"/>'],
+ ['<ellipse cx="7" cy="8" rx="10" ry="9" fill="#f4e2b8"/><path d="M-2 8h18" stroke="#b7773c" stroke-width="3"/>','<path d="M0 2h14v15H0z" fill="#d6453c"/><path d="M14 5q7 4 0 9" fill="none" stroke="#d6453c" stroke-width="3"/><path d="M4-2q-4-4 0-8M10-2q-4-4 0-8" fill="none" stroke="#fff" stroke-width="1.5"/>']][season];
+const food=layer(''),serve=()=>food.innerHTML=foods[Math.random()*2|0];
+food.style.display='none';
+let snacking=0;
+/* 눈 표정과 잠자기 소품 */
+const mood=layer(''),bed=layer('<circle class="bb" cx="56" cy="70" r="0" fill="#fff3" stroke="#fff"/><g fill="#fff" font-family="sans-serif" font-weight="700"><text>z</text><text>z</text><text>Z</text></g>'),bb=bed.querySelector('.bb'),zs=bed.querySelectorAll('text');
+const both=f=>f(42,-1)+f(58,1),line=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* 표정: 원래 눈의 일부를 가려서 만든다 */
+const defs=layer('<mask id="mnCut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path fill="#000"/></mask>'),cut=defs.querySelector('path');
+ey.setAttribute('mask','url(#mnCut)');
+const oval=(x,y)=>`M${x-6} ${y}a6 5.5 0 1 0 12 0a6 5.5 0 1 0 -12 0Z`,ramp=u=>Math.min(1,u*6,(1-u)*6);
+const cuts={joy:u=>both(x=>oval(x,70-4.5*ramp(u))),
+ love:u=>both(x=>oval(x,70-5.5*ramp(u))),
+ sad:u=>both((x,k)=>`M${x-5} 45H${x+5}V${53+ramp(u)*(2.5+k*2.5)}L${x-5} ${53+ramp(u)*(2.5-k*2.5)}Z`),
+ angry:u=>both((x,k)=>`M${x-5} 45H${x+5}V${53+ramp(u)*(2.5-k*2.5)}L${x-5} ${53+ramp(u)*(2.5+k*2.5)}Z`),
+ squint:u=>both(x=>oval(x,70-4.5*ramp(u))+oval(x,46+4.5*ramp(u)))};
+cuts.pet=cuts.joy;
+const looks={sad:u=>`<circle cx="37" cy="${63+(u*2%1)*12}" r="2" fill="#9fd8ff"/>`,
+ sleep:()=>line(both(x=>`M${x-5} 57q5 6 10 0`))};
+if(season===3){wear.style.display='none';start('shiver')}else{serve();start('snack');snacking=1}
+const frame=now=>{if(!M.isConnected)return;requestAnimationFrame(frame);
+ if(!act&&now>next)rand();
+ if(act!=='shiver'&&wear.style.display){wear.style.display='';serve();start('snack');snacking=1}
+ if(act==='snack'){if(!snacking){serve();snacking=1}}else snacking=0;
+ let u=act?(now-t0)/dur[act]:0;if(u>=1){act='';u=0;next=now+2500+Math.random()*3500}
+ const s_=Math.sin(u*Math.PI),e=u*u*(3-2*u),w=Math.sin(u*Math.PI*6)*s_;
+ let X=0,Y=Math.sin(now/700)*2,ry=0,rz=0,sx=1,sy=1,ex=0,eyy=0,l=now%3900<120?.12:1,r=l;
+ if(act==='turn')ry=e*360;
+ if(act==='roll'){X=s_*34;ry=e*360;rz=s_*14}
+ let face=cuts[act]?act:'',zz=0;
+ if(act==='pet'){rz=Math.sin(now/180)*7*Math.min(1,s_*3);sy=1-s_*.05;sx=1+s_*.05}
+ if(act==='joy'){Y-=Math.abs(w)*9}
+ if(act==='love'){sx=sy=1+Math.abs(w)*.12}
+ if(act==='sad'){Y+=s_*6;sy=1-s_*.08}
+ if(act==='angry')X=Math.sin(now/30)*1.8*s_;
+ if(act==='squint'){sx=1+s_*.15;sy=1-s_*.15}
+ if(act==='doze'){/* 하품하며 그대로 스르르 잠든다 */
+  const tm=now-t0,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},yawn=Math.sin(Math.min(1,tm/2200)*Math.PI),d=sm((tm-1100)/2200),br=Math.sin(now/700)*d;
+  l=r=1-.9*sm(tm/1300);if(tm>1300)face='sleep';
+  Y=Y*(1-d)+7*d;rz=-10*d;sy=1+yawn*.18-d*.06-br*.05;sx=1-yawn*.08+br*.05;
+  zz=d;bb.setAttribute('r',d*(6+br*4.5));
+ }
+ if(act==='look'){ex=Math.sin(u*Math.PI*2)*8;ry=Math.sin(u*Math.PI*2)*30}
+ if(act==='squish'){sx=1+w*.25;sy=1-w*.25}
+ if(act==='wink')r=1-s_*.9;
+ if(act==='shake')ry=w*45;
+ if(act==='surprise'){Y-=s_*14;l=r=1+s_*.5}
+ if(act==='bounce'){Y-=s_*12;sx=1-w*.12;sy=1+w*.12}
+ if(act==='up')eyy=-s_*6;if(act==='down')eyy=s_*6;
+ if(act==='shiver'){X=Math.sin(now/22)*2.5;sx=.94;sy=.97;l=r=.35}
+ food.style.display=act==='snack'?'':'none';
+ if(act==='snack'){/* 두 입: 가져가서 → 문 채로 눈 감고 → 떼기 */
+  const q=(u*2)%1,ease=v=>v*v*(3-2*v),k=q<.25?ease(q/.25):q<.75?1:ease((1-q)/.25),chew=q>.3&&q<.72?Math.sin((q-.3)*Math.PI*12):0;
+  food.setAttribute('transform',`translate(${74-k*31} ${60+k*7+chew*.8}) scale(${1-(u>.5?.15:0)-(u>.87?.15:0)})`);
+  if(k>.9){l=r=.1;sy=1-Math.abs(chew)*.04}}
+ s.style.transform=`perspective(220px) translate(${X}px,${Y}px) rotate(${rz}deg) scale(${sx},${sy})`;
+ ey.setAttribute('transform',`translate(${ex} ${eyy})`);
+ const say=face==='sleep'?'Zzzzz...':words;if(p.textContent!==say){p.textContent=say;p.hidden=!say;M.classList.toggle('talk',!!say)}
+ bed.style.display=zz?'':'none';mood.innerHTML=looks[face]?looks[face](u):'';ey.style.display=face==='sleep'?'none':'';cut.setAttribute('d',cuts[face]?cuts[face](u):'');
+ if(zz)zs.forEach((z,i)=>{const q=(now/2200+i/3)%1;z.setAttribute('x',74+q*14);z.setAttribute('y',30-q*34);z.setAttribute('font-size',8+i*3);z.setAttribute('opacity',Math.sin(q*Math.PI)*zz)});
+ dress(ry);
+ /* 공처럼 도는 효과: 테두리는 그대로 두고 세로선과 눈만 돌아간다 */
+ const rad=Math.PI/180;
+ md_.setAttribute('d',[-27,27,153,207].map(a=>{const p_=(a+ry)*rad,x_=Math.sin(p_);return Math.cos(p_)>0?`M50 17A${Math.max(.1,33*Math.abs(x_))} 33 0 0 ${x_>0?1:0} 50 83`:''}).join(''));
+ [l,r].forEach((k,n)=>{const p_=((n?14.5:-14.5)+ry)*rad,c_=Math.cos(p_),el_=eyes[n];el_.setAttribute('ry',5*k);el_.setAttribute('cx',50+32*Math.sin(p_));el_.setAttribute('rx',2.48*Math.max(0,c_))})};
+requestAnimationFrame(frame)}
 })();
 </script>
 <div id="load">지도 분석 중… (프로빈스·주 인식, 몇 초 걸려요)</div>
@@ -7544,7 +7666,17 @@ setInterval(()=>{if(!e.hidden&&US&&AC&&AC.h&&!busy)frPing().catch(()=>{})},30000
 const cur=()=>L.find(x=>x.id===sel)||mine.find(x=>x.id===sel)||pv.find(x=>x.id===sel)||FL.find(x=>x.id===sel);
 function card(m){return`<div class="wcx"><button class="wc${m.id===sel?' on':''}" data-id="${wsEsc(m.id)}">${m.th?`<img src="${thV(m.th)}" alt="">`:'<i></i>'}<b>${wsEsc(m.t)}</b><small class="wby"><span class="wgo" data-pf="${wsEsc(m.o)}" title="프로필 보기">${icH(m.o,m.a)}${who(m.o,m.a)}</span>${bdg(m.o,1)}<i class="wpl">· ▶ ${+C[m.id]||0}</i></small><small class="wst">${FAV[m.id]?'★ 즐겨찾기 · ':''}${m.pv?'▣ 비공개 · ':''}${rTx(m.id)}</small></button>${dots('m:'+m.id,m.o)}</div>`}
 function shown(){const s=q.trim().toLowerCase(),R=(tab==='mine'?mine:tab==='priv'?pv:tab==='fav'?FL:L).filter(m=>!s||(m.t+' '+nmOf(m.o,m.a)+' '+hdTx(m.o)+' '+m.d+' '+m.g).toLowerCase().includes(s));return sort==='star'?R.sort((a,b)=>rate(b.id).a-rate(a.id).a||rate(b.id).n-rate(a.id).n||b.u-a.u):sort==='hot'?R.sort((a,b)=>(+C[b.id]||0)-(+C[a.id]||0)||b.u-a.u):R.sort((a,b)=>b.u-a.u)}
-function grid(){const g=G('#wsg');if(!g)return;const R=shown();g.innerHTML=(R.map(card).join('')||`<p class="wn">${busy?'':q?'찾는 맵이 없어요':tab==='fav'?'즐겨찾기한 맵이 없어요.<br>맵을 고르고 [☆ 즐겨찾기]를 눌러 보세요.':tab==='priv'?'보관된 맵이 없어요.<br>내 맵에서 [▣ 비공개로 보관]을 누르면 여기로 와요.':tab==='mine'?'공개한 맵이 없어요.<br>[↑ 올리기]에서 지금 만든 맵을 올려 보세요.':'아직 올라온 맵이 없어요.<br>첫 번째 맵을 올려 보세요!'}</p>`)+(tab==='all'&&more&&!q?'<button class="wm" data-a="more">더 보기</button>':'')}
+/* ---------- 플레이어 검색: 표시 이름이나 @핸들로 찾아 누르면 프로필이 열린다 ----------
+   가입한 사람 목록(usr·nam)을 받아 찾는다. 규칙이 목록 읽기를 막으면, 핸들을 정확히 적은 사람과 이미 화면에서 본 사람 가운데서 찾는다 */
+let psAt=0,psJ=null,psAll=false,psT=0;const psH=new Set();
+const psSync=()=>{if(G('#wsg')&&q.trim()){grid();icLoad()}};
+async function psLoad(){try{const[U,N]=await Promise.all(['usr','nam'].map(k=>api('GET','/'+k,'',undefined,1)));for(const[u,v]of Object.entries(U||{})){const x=usr(v);if(x)UM.set(u,x)}for(const[u,w]of Object.entries(N||{}))if(typeof w==='string'&&cleanN(w))NM.set(u,cleanN(w));psAll=true}catch(x){psAll=false}psAt=Date.now()}
+function psFind(){if(!url()||!US||!q.trim())return;if(!psJ&&Date.now()-psAt>6e4){psJ=psLoad().then(()=>{psJ=null;psFind();psSync()});return}if(psJ||psAll)return;
+ clearTimeout(psT);psT=setTimeout(async()=>{const h=cutH(q.trim());if(!okH(h)||psH.has(h))return;psH.add(h);try{const u=await api('GET','/hdl/'+h,'',undefined,1);if(typeof u==='string'){await frName(u);psSync()}}catch(x){psH.delete(h)}},400)}
+function psHtml(){const s=q.trim().toLowerCase();if(!s)return'';psFind();const at=s[0]==='@',k=at?s.slice(1):s;if(!k)return'';
+ const R=[...UM].filter(([u,x])=>x&&(x.h.includes(k)||!at&&nmOf(u,'').toLowerCase().includes(k))).sort((a,b)=>(b[1].h===k)-(a[1].h===k)||a[1].h.localeCompare(b[1].h));
+ return`<div class="wps"><b>♟ 플레이어${R.length?' '+R.length+'명':''}</b>${R.length?`<div class="flR">${R.slice(0,30).map(([u])=>flTile(u)).join('')}</div>`:`<p class="wn">${psJ?'플레이어를 찾는 중…':psAll?'찾는 플레이어가 없어요':'일치하는 플레이어가 없어요. @핸들을 정확히 적어 보세요.'}</p>`}</div>`}
+function grid(){const g=G('#wsg');if(!g)return;const R=shown();g.innerHTML=psHtml()+(R.map(card).join('')||`<p class="wn">${busy?'':q?'찾는 맵이 없어요':tab==='fav'?'즐겨찾기한 맵이 없어요.<br>맵을 고르고 [☆ 즐겨찾기]를 눌러 보세요.':tab==='priv'?'보관된 맵이 없어요.<br>내 맵에서 [▣ 비공개로 보관]을 누르면 여기로 와요.':tab==='mine'?'공개한 맵이 없어요.<br>[↑ 올리기]에서 지금 만든 맵을 올려 보세요.':'아직 올라온 맵이 없어요.<br>첫 번째 맵을 올려 보세요!'}</p>`)+(tab==='all'&&more&&!q?'<button class="wm" data-a="more">더 보기</button>':'')}
 function detail(){const m=cur();if(!m)return'<div class="wd"><p class="wn">맵을 고르면 설명이 나와요</p></div>';const my=m.o===pub();
  return`<div class="wd">${m.th?`<img src="${thV(m.th)}" alt="">`:''}<div class="wdh"><h4>${wsEsc(m.t)}</h4>${dots('d:'+m.id,m.o)}</div><div class="wby"><button class="wgo" data-pf="${wsEsc(m.o)}" title="프로필 보기">${icH(m.o,m.a,'m')}<span>만든 사람 <b>${who(m.o,m.a)}</b> ›</span></button>${bdg(m.o)}</div><small>나라 ${m.n}개 · ▶ ${+C[m.id]||0}회${m.g?' · #'+wsEsc(m.g):''}<br>올린 날 ${fd(m.c)}${m.v>1?' · 고친 날 '+fd(m.u):''}${m.pv?'<br>▣ 비공개 — 나만 볼 수 있어요':''}</small><button class="wrv" data-a="rv">❝ 댓글 보기 · 쓰기 <b>${rTx(m.id)}</b> ›</button><p>${wsEsc(m.d)||'<i>설명이 없어요</i>'}</p>
  ${my?`<div class="wr"><button data-a="edit">✎ 제목·설명 고치기</button><button data-a="remap">▦ 지도 고치기</button>${m.pv?'<button data-a="show">⊕ 다시 공개하기</button>':'<button data-a="hide">▣ 비공개로 보관</button>'}</div>`:''}<div class="wr">${m.pv?'':`<button data-a="fav" aria-pressed="${!!FAV[m.id]}">${FAV[m.id]?'★ 즐겨찾기 해제':'☆ 즐겨찾기'}</button>`}<button class="mg" data-a="play">▶ 플레이</button></div></div>`}
@@ -7565,7 +7697,7 @@ function draw1(){if(e.hidden)return;const gate=url()&&!US;e.classList.toggle('ga
  const vk=tab+(rv?'v'+rv.m.id:'')+(pf?'p'+pf.u:'')+(chat?'c'+chat.u:''),sk=vk===lastV?['.wu','.wrb>.wf','.wrb>.wp'].map(q=>[q,(G(q)||{}).scrollTop||0]):[];lastV=vk;
  const sc=G('#wsg')?G('#wsg').scrollTop:0,on=url(),B=[['all','⊕ 둘러보기'],['mine','▤ 내 맵'],['priv','▣ 보관됨'],['fav','★ 즐겨찾기'],['fr',frTab()],['up',(form?form.id:ME.ed&&own(ME.ed))?'✎ 고치기':'↑ 올리기'],['key','♙ 내 계정'+(NT.length?' <em class="wnb">'+NT.length+'</em>':'')],['req','☼ 요청'],...(adm?[['adm',sup?'♛ 관리':'⛨ 신고·요청']]:[])].filter(b=>!rqG()||b[0]==='req'),need=needH();
  e.innerHTML=`<div class="mw"><div class="mt">${rqG()?'☼ 요청 보내기':'⊕ 창작 마당'}</div><button class="mx" title="닫기" data-a="x">✕</button>${on&&!need?`<div class="wt">${B.map(b=>`<button data-tab="${b[0]}" class="${tab===b[0]?'on':''}">${b[1]}</button>`).join('')}</div>`:''}
- ${err?`<div class="we">⚠ ${wsEsc(err)}</div>`:''}${!on?connH():need?setH():US&&(!AC||AC.u!==pub())?`<div class="wu"><p class="wn">${busy?'':'계정 정보를 불러오지 못했어요.<br><button data-a="re">↻ 다시 불러오기</button>'}</p></div>`:chat?chatH():pf?pfH():tab==='fr'?frH():tab==='req'?rqH():tab==='adm'&&adm?adH():tab==='up'?upH():tab==='key'?keyH():rv?rvH():`<div class="ws1"><div class="wl"><div class="wq"><input type="search" id="wsQ" placeholder="⌕ 제목·이름·@핸들 검색" autocomplete="off" value="${wsEsc(q)}"><select id="wsS"><option value="new"${sort==='new'?' selected':''}>최신순</option><option value="hot"${sort==='hot'?' selected':''}>인기순</option><option value="star"${sort==='star'?' selected':''}>평점순</option></select><button data-a="re" title="새로고침">↻</button></div><div id="wsg"></div></div>${detail()}</div>`}
+ ${err?`<div class="we">⚠ ${wsEsc(err)}</div>`:''}${!on?connH():need?setH():US&&(!AC||AC.u!==pub())?`<div class="wu"><p class="wn">${busy?'':'계정 정보를 불러오지 못했어요.<br><button data-a="re">↻ 다시 불러오기</button>'}</p></div>`:chat?chatH():pf?pfH():tab==='fr'?frH():tab==='req'?rqH():tab==='adm'&&adm?adH():tab==='up'?upH():tab==='key'?keyH():rv?rvH():`<div class="ws1"><div class="wl"><div class="wq"><input type="search" id="wsQ" placeholder="⌕ 맵·플레이어 검색 (제목·이름·@핸들)" autocomplete="off" value="${wsEsc(q)}"><select id="wsS"><option value="new"${sort==='new'?' selected':''}>최신순</option><option value="hot"${sort==='hot'?' selected':''}>인기순</option><option value="star"${sort==='star'?' selected':''}>평점순</option></select><button data-a="re" title="새로고침">↻</button></div><div id="wsg"></div></div>${detail()}</div>`}
  ${akH()}${busy?`<div class="wb"><span>${wsEsc(busy)}</span></div>`:''}</div>`;tipOff();grid();if(G('#wsg'))G('#wsg').scrollTop=sc;for(const[q,y]of sk)if(y&&G(q))G(q).scrollTop=y;
  if(G('#wsQ')){G('#wsQ').oninput=v=>{q=v.target.value;grid();icLoad()};G('#wsS').onchange=v=>{sort=v.target.value;grid();icLoad()}}
  for(const[i,k]of[['#wsT','t'],['#wsD','d'],['#wsG','g']])if(G(i))G(i).oninput=v=>{form[k]=v.target.value;if(!form.id){ME.f={t:form.t,d:form.d,g:form.g};keep()}};if(G('#wsN')){G('#wsN').oninput=v=>{nv=v.target.value};G('#wsN').onkeydown=v=>{if(v.key==='Enter'&&!v.isComposing){v.preventDefault();(G('[data-a=nick]')||G('[data-a=hset]')).click()}}}if(G('#wsH')){const t=G('#wsH');t.oninput=v=>{const x=cutH(t.value);if(!v.isComposing&&t.value!==x)t.value=x;hv=x};t.addEventListener('compositionend',()=>{t.value=hv=cutH(t.value)});t.onkeydown=v=>{if(v.key==='Enter'&&!v.isComposing){v.preventDefault();G('[data-a=hset]').click()}}}if(G('#wsFh'))G('#wsFh').oninput=v=>{fh=v.target.value};if(G('#wsCi'))G('#wsCi').oninput=v=>{chat.x=v.target.value};if(G('#wsCl'))G('#wsCl').scrollTop=1e9;if(G('#wsB'))G('#wsB').oninput=v=>{bv=v.target.value};if(G('#wsF'))G('#wsF').onchange=v=>{sf=v.target.checked};if(G('#wsAs'))G('#wsAs').onchange=v=>{AK.s=v.target.value};if(G('#wsAx'))G('#wsAx').oninput=v=>{AK.x=v.target.value};if(G('#wsAh'))G('#wsAh').oninput=v=>{ah=v.target.value};if(G('#wsI'))G('#wsI').onchange=v=>{const f=v.target.files[0];if(f)icSet(f)};icLoad();if(G('#wsP'))G('#wsP').oninput=v=>{rv.rx=v.target.value};if(G('#wsR'))G('#wsR').oninput=v=>{rv.x=v.target.value};if(G('#wsC'))G('#wsC').onchange=v=>{form.ct=v.target.checked?1:0};if(G('#wsM'))G('#wsM').onchange=v=>{form.map=v.target.checked?1:0}}
@@ -8149,7 +8281,7 @@ function ntChD(){const e=$('ntcl');if(!e||!NX||ntw.hidden)return;const h=NX.chat
 function ntChip(){const t=$('ntc');if(!t)return;t.hidden=!NX;if(!NX)return;t.textContent='♟ '+[...NX.P.values()].filter(p=>p.on).length+(NX.un?' ❝'+NX.un:'');t.classList.toggle('un',NX.un>0)}
 function ntBar(){const e=$('ntbar');if(!e)return;const t=!NX?'':NX.r==='g'&&NX.re?'⏚ 다시 연결하는 중… ('+Math.max(1,NX.rn||1)+'/8)':NX.st==='g'?NX.r==='h'?NX.hold?'‖ '+ntPs():'':NX.ps&&!pcOn?'‖ '+NX.ps:'':'';e.hidden=!t;if(e.textContent!==t)e.textContent=t;ntChip()}
 /* 초대 링크로 열었을 때 */
-addEventListener('load',()=>{const c=/[?&]room=([A-Za-z0-9]{6})\b/.exec(location.search);if(!c)return;ntJc=c[1].toUpperCase();const t=setInterval(()=>{if(!window.WSX||!mc||$('cr').hidden)return;clearInterval(t);history.replaceState(null,'',location.pathname);ntOpen().then(()=>{if(ntMeV&&ntMeV.h&&!NX)ntTry(()=>ntJoin(ntJc,''))})},400)});
+addEventListener('load',()=>{const c=/[?&]room=([A-Za-z0-9]{6})\b/.exec(location.search);if(!c)return;ntJc=c[1].toUpperCase();const t=setInterval(()=>{if(!window.WSX||!mc||$('cr').hidden)return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}ntOpen().then(()=>{if(ntMeV&&ntMeV.h&&!NX)ntTry(()=>ntJoin(ntJc,''))})},400)});
 /* ---------- 협정 함께 보기 (33.2) ----------
    협정을 이끄는 사람(pc.w)의 화면을 모두에게 보낸다. 같은 전쟁에서 싸운 사람은 자기 자리(hu)에서 직접 요구하고, 나머지는 보기만 한다(vw). */
 {const c=document.createElement('style');c.textContent='.pvr1 #pcR2{display:none!important}body.mob.pcm #ntc{top:44%}.pvro #pcR2 button,.pvro #pcR2 .row,.pvro #pcR2 .pcb>small{display:none!important}.pvhu [data-pc=small],.pvhu #pcR2 .row:has([data-pc=small]),.pvhu .pcdm:not([data-v=rep]){display:none!important}.pvro .pcu{cursor:default}#pcF .pvt{font-size:14px;line-height:1.5;text-align:center;max-width:86vw}';document.head.appendChild(c)}
@@ -8389,7 +8521,7 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 #cr .csec>#d3e,#cr .csec>#rqb{width:100%;margin-top:6px}
 </style>
 
-<style>#wsw .flB{margin:10px 0;padding:8px 10px;border:1px solid #6b6556}#wsw .flH{font-weight:700}#wsw .flR{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
+<style>#wsw .flB{margin:10px 0;padding:8px 10px;border:1px solid #6b6556}#wsw .wps{grid-column:1/-1;min-width:0;padding:8px 10px;border:1px solid #6b6556}#wsw .wps .wn{margin:6px 0 0}#wsw .flH{font-weight:700}#wsw .flR{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
 #wsw .flT{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 84px;min-width:0;background:none;border:0;padding:4px}#wsw .flT>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wsw .flT small{opacity:.7}
 #wsw .flT .wic,#wsw .flT .wic img{width:56px;height:56px;border-radius:50%!important;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #wsw .flG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#wsw .flG>div{display:flex;flex-direction:column;align-items:center;gap:4px}#wsw .flG>div[hidden]{display:none}#wsw .flG .flT{flex:none;width:100%}</style>
@@ -8400,7 +8532,7 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 let C={t:0,L:[]};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.L))C=x}catch(e){}
 try{const E=JSON.parse(document.getElementById('ghlog').textContent);if(E.length&&!(C.L[0]&&C.L[0].t>=E[0].t))C={t:0,L:E}}catch(e){}
 const HIDE=['Delete index (1).html','Initial commit'],RENAME={'V 0.1.3':'V 0.1.3 Alpha','V 0.2.9':'V 0.2.9 Alpha'};
-const show=()=>{C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));if(!C.L.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+(all().find(x=>/^V\s*\d/i.test(x.n))||all()[0]).n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
+const show=()=>{C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));if(!C.L.length&&!U.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+(all().find(x=>/^V\s*\d/i.test(x.n))||all()[0]).n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
 let U=[];const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);const all=()=>{const key=x=>x.trim().toLowerCase(),seen=C.L.map(c=>key(c.n));return[...C.L,...U.filter(u=>!seen.some(n=>n===key(u.n)||n.startsWith(key(u.n)+' '))&&!U.some(w=>w!==u&&key(w.n)===key(u.n)&&w.t>u.t))].sort((a,b)=>b.t-a.t)};
 const getU=()=>fetch('https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/verlog.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{U=Object.values(j||{}).filter(x=>x&&x.n&&!/\breadme\b/i.test(x.n)).map(x=>({n:/^\d/.test(x.n)?'V '+x.n:String(x.n),b:String(x.b||''),t:+x.t||0,d:new Date(+x.t||0).toLocaleDateString('ko-KR')}));show()}).catch(e=>console.info('서버 버전 기록을 못 받았어요',e.message||e));
 window.pwLog=getU;
@@ -8408,9 +8540,9 @@ const el=(tag,text,css)=>{const e=document.createElement(tag);e.textContent=text
 function open(){const bg=el('div','','position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px'),win=el('div',''),box=el('div',''),list=el('div','');
 win.className='mnW';win.style.cssText='width:min(520px,94vw);margin:24px 0 0';box.className='mnSb';list.className='mnVbox';
 const tf=el('div',''),tt=el('h1','버전 기록');tf.className='mnTf';tt.className='mnTt';
-all().forEach((c,k)=>{const i=C.L.indexOf(c),d=el('details','');d.open=!k;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',noteOf(c)||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));const V=x=>/^V\s*\d/i.test(x.n);if(c.h&&V(c)&&window.pwOld){const nx=C.L.slice(0,i).reverse().find(V);d.append(window.pwOld(c,nx?nx.t:Date.now(),C.L.slice(i)))}list.append(d)});
+all().forEach((c,k)=>{const i=C.L.indexOf(c),d=el('details','');d.open=!k;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',noteOf(c)||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));const V=x=>/^V\s*\d/i.test(x.n);/* 가장 최근에 올라온 버전은 지금 버전이므로 옛 버전으로 플레이하지 않는다 */if(c===C.L.find(V))d.append(el('div','지금의 최신 버전이에요.','margin-top:8px;opacity:.7'));else if(c.h&&V(c)&&window.pwOld){const nx=C.L.slice(0,i).reverse().find(V);d.append(window.pwOld(c,nx?nx.t:Date.now(),C.L.slice(i)))}list.append(d)});
 const x=el('button','닫기','margin-top:10px');x.onclick=()=>bg.remove();bg.onclick=e=>{if(e.target===bg)bg.remove()};box.append(list,x);win.append(tf,tt,box);bg.append(win);document.body.append(bg)}
-document.addEventListener('click',e=>{if(C.L.length&&e.target.closest&&e.target.closest('#gver,#mnV'))open()});
+document.addEventListener('click',e=>{if(all().length&&e.target.closest&&e.target.closest('#gver,#mnV'))open()});
 show();
 addEventListener('load',()=>{show();getU();if(Date.now()-C.t<6e5&&C.L.length)return;(async()=>{let a=[];for(let n=1;n<=20;n++){const r=await fetch(API+'&page='+n);if(!r.ok)throw r.status;const j=await r.json();a=a.concat(j);if(j.length<100)break}return a})().then(j=>{C={t:Date.now(),L:j.map(c=>{const m=String(c.commit.message).split('\n');return{h:c.sha,n:m[0],t:Date.parse(c.commit.author.date),b:m.slice(1).join('\n').trim(),d:new Date(c.commit.author.date).toLocaleDateString('ko-KR')}})};try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}show()}).catch(e=>console.info('실시간 버전 기록을 못 받아 파일에 저장된 기록을 씁니다',e.message||e))})})();
 </script>
@@ -8914,9 +9046,14 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
   if(!f)return tell('index.html 파일을 골라 주세요');if(f.name.toLowerCase()!=='index.html')return tell('index.html 파일만 올릴 수 있어요');if(!v)return tell('버전을 적어 주세요');
   lock(true);try{const h=await f.text();if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return tell('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
    if(!confirm(v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?'))return;tell('압축하는 중…');
-   const b=await pack(h),old=await api('GET','/upd/meta'),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
+   const old=await api('GET','/upd/meta'),fb=+(h.match(/window\.PW_BUILD=(\d+)/)||[])[1]||0;await pwLog();
+    const nm=s=>String(s||'').toLowerCase().replace(/^v\s*/,'').trim();
+    if(fb<Math.max(PW_BUILD,old&&old.b||0))return tell('지금 최신 버전보다 오래된 파일이에요. 최신 버전을 먼저 받아서 그 파일을 고쳐 올려 주세요');
+    if((old&&nm(old.v)===nm(v))||pwVers().some(x=>nm(x)===nm(v)))return tell('이미 있는 버전 이름이에요. 새 번호를 적어 주세요');
+    if(old&&!confirm('지금 올라가 있는 버전은 '+old.v+' 이에요. 이 파일로 바꿀까요?'))return;
+    const b=await pack(h),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
    for(let i=0;i<n;i++){tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
-   await api('PUT','/upd/meta',{t,n,name:f.name,v});if(old)await api('DELETE','/upd/data/'+old.t);
+   await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb});if(old)await api('DELETE','/upd/data/'+old.t);
    try{await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+' 버전을 올렸어요')}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
   }catch(e){tell('올리기 실패: '+e.message)}finally{lock(false)}};
  rgo.onclick=async()=>{const f=rf.files[0];if(!f)return tell('규칙 파일을 골라 주세요');lock(true);try{const t=await f.text();let r;try{r=JSON.parse(t).rules}catch(e){}
@@ -8924,6 +9061,112 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
    if((!r.upd||!r.rulenew||!r.verlog)&&!confirm('이 규칙에는 업데이트 기능에 필요한 항목이 빠져 있어요. 그래도 올릴까요?'))return;
    await api('PUT','/rulenew',{x:t,t:{'.sv':'timestamp'}});tell('올렸어요 — 창작 마당 관리자 탭에서 복사해 적용해 주세요')
   }catch(e){tell('올리기 실패: '+e.message)}finally{lock(false)}}};
+})();
+</script>
+<script>
+/* 1936년 국가의 중점·디시전·역사 사건을 직접 만든 국가에 이식 (CFG.port) */
+(()=>{
+const NM={GER:'독일',ITA:'이탈리아',JAP:'일본',SOV:'소련',USA:'미국',ENG:'영국',FRA:'프랑스',CHI:'중화민국',PRC:'중국 공산당',POL:'폴란드',AUS:'오스트리아',CZE:'체코슬로바키아',HUN:'헝가리',ROM:'루마니아'};
+const IDE={GER:'fas',ITA:'fas',JAP:'fas',SOV:'com',PRC:'com',USA:'dem',ENG:'dem',FRA:'dem'};
+const KD={fac:'세력 결성',war:'선전포고',annex:'병합',gua:'독립 보장',pact:'불가침 조약',join:'세력 가입',solo:'침공',absorb:'흡수',front:'통일전선',cut:'영토 할양',dis:'분할',civil:'내전'};
+const LAND=['cut','dis','civil']; /* 1936 지도의 땅 번호를 쓰는 사건 */
+const nm=t=>(TPL2.N.find(x=>x.tag===t)||{}).n||NM[t]||t;
+const focs=t=>[...FOC.filter(f=>!f.cu&&f.tag&&f.tag.includes(t)),...NDEC.filter(x=>x.tag===t)];
+const evs=t=>HIST.filter(h=>h[2]===t);
+const sources=()=>[...new Set([...FOC.flatMap(f=>!f.cu&&f.tag||[]),...NDEC.map(x=>x.tag),...HIST.map(h=>h[2])])].filter(t=>/^[A-Z]{3}$/.test(t)).sort((a,b)=>nm(a).localeCompare(nm(b),'ko'));
+/* t 의 내용이 필요로 하는 다른 나라 → 어디에 필요한지 */
+function needs(t){const R=new Map(),add=(k,w)=>{if(k!==t&&/^[A-Z]{3}$/.test(k))(R.get(k)||R.set(k,new Set()).get(k)).add(w)};
+ for(const h of evs(t))if(!LAND.includes(h[1]))for(const b of [].concat(h[3]||[]))if(typeof b==='string')add(b,h[0]+' '+KD[h[1]]);
+ for(const f of focs(t))for(const m of [f.st,f.can,f.run,f.ai].map(String).join(' ').matchAll(/['"]([A-Z]{3})['"]/g))add(m[1],f.n);
+ return R}
+const live=()=>cn.filter(c=>c&&c.count>0);
+const get=()=>CFG.port||(CFG.port={src:[],m:{},ide:1});
+const who=t=>{const v=get().m[t],c=v&&cn[v.id];return c&&c.count>0&&c.name===v.n?c:null};
+function problems(){const P=get(),L=[],used=new Map();
+ for(const t in P.m){const c=who(t);if(!c)continue;if(used.has(c.id))L.push(c.name+'이(가) '+nm(used.get(c.id))+'와 '+nm(t)+' 역할을 함께 맡았습니다. 한 나라는 하나만 맡을 수 있습니다.');used.set(c.id,t)}
+ for(const t of P.src){if(!who(t))L.push(nm(t)+'의 내용을 받을 나라를 고르세요.');
+  for(const [k,w] of needs(t))if(!who(k))L.push(nm(k)+' 역할이 없어 작동하지 않음: '+[...w].join(', '));
+  const land=evs(t).filter(h=>LAND.includes(h[1]));if(land.length)L.push(nm(t)+'의 다음 사건은 1936 지도 전용 땅이 필요해 빠집니다: '+land.map(h=>h[0]+' '+KD[h[1]]).join(', '))}
+ return L}
+const sel=t=>'<select data-t="'+t+'" style="max-width:55%"><option value="">— 없음 —</option>'+live().map(c=>'<option value="'+c.id+'"'+(who(t)===c?' selected':'')+'>'+fmEsc(c.name)+'</option>').join('')+'</select>';
+const row=(t,x)=>'<div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0"><span>'+nm(t)+(x||'')+'</span>'+sel(t)+'</div>';
+function draw(){const P=get();let el=$('ptw');if(!el){el=document.createElement('div');el.id='ptw';el.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;padding:10px';document.body.appendChild(el)}
+ const old=el.firstChild,sc=old?old.scrollTop:0,need=new Set(P.src.flatMap(t=>[...needs(t).keys()]).filter(k=>!P.src.includes(k))),w=problems();
+ for(const k in P.m)if(!P.src.includes(k)&&!need.has(k))delete P.m[k];
+ const cond=P.src.flatMap(t=>focs(t).filter(f=>f.cr||f.y).map(f=>'<li>'+f.n+': '+[f.y&&f.y[0]+'년 '+(f.y[1]||1)+'월부터',f.cr].filter(Boolean).join(', ')+'</li>'));
+ el.innerHTML='<div style="background:#1c2128;color:#eee;border:1px solid #555;border-radius:8px;padding:14px;width:min(520px,100%);max-height:90vh;overflow:auto"><h3>1936년 역사 이식</h3><small>고른 나라의 중점·디시전·역사 사건을 내 국가가 이어받습니다.</small>'+
+ '<div style="margin:8px 0"><select id="ptadd"><option value="">＋ 가져올 1936년 국가 고르기</option>'+sources().filter(t=>!P.src.includes(t)).map(t=>'<option value="'+t+'">'+nm(t)+'</option>').join('')+'</select></div>'+
+ P.src.map(t=>row(t,' <button data-del="'+t+'">빼기</button><br><small>중점·디시전 '+focs(t).length+'개, 사건 '+evs(t).length+'개</small>')).join('')+
+ (need.size?'<h4>함께 필요한 나라</h4>'+[...need].map(t=>row(t,' 역할')).join(''):'')+
+ (w.length?'<div style="border:1px solid #d9a23b;border-radius:6px;padding:8px;margin:8px 0;color:#f3cd7a"><b>⚠ 확인해 주세요</b><ul>'+w.map(x=>'<li>'+fmEsc(x)+'</li>').join('')+'</ul></div>':'')+
+ (cond.length?'<details><summary>게임 중 채워야 하는 조건</summary><ul>'+cond.join('')+'</ul></details>':'')+
+ '<label><input type="checkbox" id="ptide"'+(P.ide?' checked':'')+'> 이념도 원본 나라에 맞추기</label><br><small>역사 사건은 AI가 맡은 나라에서만 자동으로 일어납니다. 플레이어 나라는 중점·디시전으로 직접 진행하세요.</small><div style="margin-top:10px"><button class="pri" id="ptok">'+(w.length?'경고가 있어도 닫기':'완료')+'</button> <button id="ptclr">이식 모두 해제</button></div></div>';
+ el.firstChild.scrollTop=sc;
+ el.onchange=e=>{const s=e.target;if(s.id==='ptadd'&&s.value)P.src.push(s.value);else if(s.id==='ptide')P.ide=s.checked?1:0;else if(s.dataset.t){const c=cn[+s.value];if(s.value)P.m[s.dataset.t]={id:c.id,n:c.name};else delete P.m[s.dataset.t]}draw()};
+ el.onclick=e=>{const b=e.target;if(b.dataset.del){P.src=P.src.filter(t=>t!==b.dataset.del);delete P.m[b.dataset.del];draw()}else if(b.id==='ptok')el.remove();else if(b.id==='ptclr'){restore();delete CFG.port;el.remove()}}}
+function restore(){for(const c of cn)if(c&&c.ptOld!==undefined){c.tag=c.ptOld;delete c.ptOld}if(CFG.port)delete CFG.port.on}
+function apply(){const custom=!cn.some(c=>c&&(c.ptOld!==undefined?c.ptOld:c.tag));restore();const P=CFG.port;if(!P||!P.src.length)return true;
+ const T=Object.keys(P.m).filter(who);
+ if(new Set(T.map(t=>who(t).id)).size<T.length||!P.src.some(who)){draw();return false}
+ const w=problems();if(w.length&&!confirm('1936년 역사 이식 경고\n\n'+w.join('\n')+'\n\n그래도 시작할까요? (취소하면 고칠 수 있습니다)')){draw();return false}
+ for(const t of T){const c=who(t);if(P.ide&&P.src.includes(t)&&IDE[t]&&c.ide!==IDE[t]){const h=CFG.hist;CFG.hist=0;try{setIde(c,IDE[t])}finally{CFG.hist=h}c.ideSet=1}
+  for(const k of cn)if(k&&k!==c&&k.tag===t){k.ptOld=k.tag;k.tag=''}
+  c.ptOld=c.ptOld!==undefined?c.ptOld:c.tag||'';c.tag=t}
+ if(custom)P.on=1;CFG.hist=1;$('hst').checked=true;CFG.hi=histIx();return true}
+/* 직접 만든 맵에서는 땅 번호가 박힌 사건과 1936 지도 전용 처리를 건너뛴다 */
+const hd=histDo;histDo=h=>{if(!(CFG.port&&CFG.port.on&&LAND.includes(h[1])))return hd(h)};
+const hx=histExtra;histExtra=()=>{if(!(CFG.port&&CFG.port.on))return hx()};
+const go=$('go'),g0=go.onclick;go.onclick=function(e){if(apply())return g0.call(this,e)};
+const b=document.createElement('button');b.id='ptb';b.textContent='♣ 1936년 역사 이식';b.style.cssText='width:100%;margin-top:6px';
+b.onclick=()=>{if(!live().length){msg('먼저 국가를 만들고 영토를 칠하세요');return}draw()};$('spec').before(b);
+})();
+</script>
+<script>
+/* 「더 많은 주」: 전 세계의 큰 땅과 큰 주를 잘게 나눈다. 저장 기록은 SPL 에 {more:1} */
+(()=>{
+const MRN=new Map(),n0f=stName0;stName0=s=>MRN.get(s)||n0f(s);
+const pct=(a,q)=>a.sort((x,y)=>x-y)[Math.floor(a.length*q)]||1;
+/* 가장 멀리 떨어진 점들을 씨앗으로 */
+function seeds(L,k,X,Y){const S=[L[0]],D=L.map(()=>1e18);while(S.length<=k){const s=S[S.length-1];let b=0;for(let j=0;j<L.length;j++){const d=(X(L[j])-X(s))**2+(Y(L[j])-Y(s))**2;if(d<D[j])D[j]=d;if(D[j]>D[b])b=j}S.push(L[b])}return S.slice(1)}
+/* 씨앗에서 동시에 번져 나가며 구역을 정한다 */
+function grow(S,next){const G=new Map(S.map((s,i)=>[s,i])),Q=[...S];for(let h=0;h<Q.length;h++)for(const r of next(Q[h]))if(!G.has(r)){G.set(r,G.get(Q[h]));Q.push(r)}return G}
+const near=i=>{const x=i%W,a=[];if(x>0)a.push(i-1);if(x<W-1)a.push(i+1);if(i>=W)a.push(i-W);if(i<W*H-W)a.push(i+W);return a};
+/* 불규칙한 경계: 픽셀 묶음마다 번지는 속도를 다르게 */
+function grow2(S,next){const G=new Map,B=[[],[],[],[],[]];let left=0;S.forEach((s,i)=>{B[0].push([s,i]);left++});
+ for(let h=0;left;h++){const q=B[h%5];B[h%5]=[];for(const[i,g]of q){left--;if(G.has(i))continue;G.set(i,g);for(const j of next(i))if(!G.has(j)){const c=((j%W>>2)*73856093^((j/W|0)>>2)*19349663)>>>0;B[(h+1+(c>>>7)%4)%5].push([j,g]);left++}}}return G}
+function mrDo(raw){const v2=raw.more===2;
+ const land=[];for(let p=0;p<N;p++)if(!sea[p]&&area[p]>0&&y0[p]<ANY)land.push(p);
+ const T=v2?Math.max(16,pct(land.map(p=>area[p]),.25)):Math.max(24,pct(land.map(p=>area[p]),.4)),plan=[];let total=0;
+  /* 한도 안에서 어느 지역도 빠지지 않게 기준 크기를 키워 맞춘다 */
+  let U=T;if(v2){land.sort((a,b)=>area[b]-area[a]||a-b);const need=u=>land.reduce((s,p)=>s+Math.max(0,Math.min(30,Math.round(area[p]/u))-1),0);while(N+need(U)>31500)U*=1.08}
+ for(const p of land){const k=Math.min(v2?30:14,Math.round(area[p]/U));if(k<2||N+total+k>32000)continue;
+  const L=[];for(let y=y0[p];y<=y1[p];y++)for(let x=x0[p],i=y*W+x;x<=x1[p];x++,i++)if(lab[i]===p)L.push(i);
+  if(L.length<k*8)continue;const G=(v2?grow2:grow)(seeds(L,k,i=>i%W,i=>i/W|0),i=>near(i).filter(j=>lab[j]===p));
+  const C=Array.from({length:k},()=>[]);for(const[i,g]of G)C[g].push(i);
+  const ex=C.sort((a,b)=>b.length-a.length).slice(1).filter(c=>c.length>=8);if(ex.length){plan.push({p,ex});total+=ex.length}}
+ if(!plan.length)return null;
+ hl([]);const rec={N0:N,px:[],R:new Set(),ids:[],par:new Map(),bb:[0,0,W-1,H-1],raw,st:[]};let id=N;growN(N+total);
+ for(const{p,ex}of plan){rec.R.add(p);for(const c of ex){rec.ids.push(id);rec.par.set(id,p);
+   sea[id]=0;stOf[id]=stOf[p];if(STO.has(p))STO.set(id,STO.get(p));if(fortLv(p))CFG.fort[id]=CFG.fort[p];coreOf[id]=coreOf[p];if(COX.has(p))COX.set(id,COX.get(p));if(CLA.has(p))CLA.set(id,CLA.get(p));fcv[id]=fcv[p];fmi[id]=fmi[p];owner[id]=0;
+   if(stOf[p]&&stP.has(stOf[p]))stP.get(stOf[p]).push(id);
+   for(const i of c){rec.px.push(i,lab[i],bord[i]);lab[i]=id}id++}}
+ const fresh=new Set(rec.ids),edge=[];
+ for(const{p}of plan)for(let y=y0[p];y<=y1[p];y++)for(let x=x0[p],i=y*W+x;x<=x1[p];x++,i++){const l=lab[i];if((l===p||rec.par.get(l)===p)&&!bord[i]&&near(i).some(j=>{const m=lab[j];return m<l&&(m===p||fresh.has(m)&&rec.par.get(m)===p)})){rec.px.push(i,l,0);bord[i]=1;edge.push(i)}}
+ recalc(new Set([...rec.R,...rec.ids]),rec.bb);smReset();
+ for(let k=0;k<rec.px.length;k+=3){const i=rec.px[k];out32[i]=pxCol(i)}
+ for(const q of rec.ids){const o=owner[rec.par.get(q)];if(o)setOwner(q,o)}
+ splitStates(rec,v2);
+ bdAll();_pa=0;ver++;dirty=1;SPL.push(raw);SPR.push(rec);adjA=adj.map(a=>[...a]);mmD=1;PC.v=-1;SNC=null;landPop(rec);draw();return rec}
+function splitStates(rec,v2){
+ const S=[...stP].filter(([s,a])=>s&&a.length&&!sea[a[0]]&&y0[a[0]]<ANY).map(([s,a])=>[s,a.slice(),a.reduce((t,p)=>t+area[p],0),stName(s)]);
+ const T=pct(S.map(x=>x[2]),v2?.2:.4);if(v2)S.sort((a,b)=>b[2]-a[2]||a[0]-b[0]);let ns=5000;for(const s of stP.keys())if(s>=ns)ns=s+1;
+ for(const[s,a,A,name]of S){const k=Math.min(v2?24:10,a.length,Math.round(A/T));if(k<2||ns+k>32000)continue;
+  const inS=new Set(a),G=grow(seeds(a,k,p=>sx[p]/area[p],p=>sy[p]/area[p]),p=>[...adj[p]].filter(q=>inS.has(q)));
+  for(let g=1;g<k;g++){const M=a.filter(p=>G.get(p)===g);if(!M.length)continue;const id=ns++;stP.set(id,M);MRN.set(id,name+' '+(g+1));
+   for(const p of M){rec.st.push([p,s]);stOf[p]=id;const o=stP.get(s),j=o.indexOf(p);if(j>=0)o.splice(j,1)}}}
+ SNC=null}
+const cp=cutProvinces;cutProvinces=(raw,dry)=>raw&&raw.more?(dry||mode!=='c'||!lab?null:mrDo(raw)):cp(raw,dry);
+const pop=cutPop;cutPop=()=>{const r=SPR[SPR.length-1];if(r&&r.st){for(let k=r.st.length-1;k>=0;k--){const[p,s]=r.st[k],id=stOf[p],a=stP.get(id);if(a){const j=a.indexOf(p);if(j>=0)a.splice(j,1);if(!a.length)stP.delete(id)}stOf[p]=s;if(!stP.has(s))stP.set(s,[]);stP.get(s).push(p)}r.st=null;SNC=null}return pop()};
 })();
 </script>
 </body></html>
