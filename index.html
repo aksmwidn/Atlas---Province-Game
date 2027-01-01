@@ -1,6 +1,15 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>프로빈스 워즈 – 나만의 국가</title>
 <meta name="claude:search" content="하츠오브아이언4 스타일 지도 전략게임. 주 단위로 영토를 칠해 나만의 국가를 만들고, 사단·군단·집단군, 전선과 공세선, 상륙작전으로 전쟁을 치르는 실시간 일시정지 시뮬레이션.">
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
+<script>
+/* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
+window.PW_BUILD=1798794443616;
+(()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
+if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
+const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
+addEventListener('DOMContentLoaded',()=>{const r=indexedDB.open('pwupd',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=bad;
+r.onsuccess=()=>{const g=r.result.transaction('f').objectStore('f').get('html');g.onerror=bad;g.onsuccess=()=>{if(!g.result)return bad();document.open();document.write(g.result);document.close()}}},{once:true})})();
+</script>
 <style>
 :root{color-scheme:dark;--tx:#e8e4d4;--bd:#7b7f7c;--ac:#cdb869;--gd:#8f7d3e}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -252,8 +261,8 @@ if(T===window)addEventListener('pagehide',()=>{if(d.fullscreenElement)window.nam
 window.mnDemo=location.hash!=='#play'&&!/[?&]room=/.test(location.search);
 if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search);
 if(window.mnDemo){addEventListener('beforeunload',e=>e.stopImmediatePropagation(),true);
- try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})}catch(e){}
- Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=()=>{};HTMLMediaElement.prototype.play=()=>Promise.resolve();window.AudioContext=window.webkitAudioContext=undefined}
+ try{const I=window.indexedDB;Object.defineProperty(window,'indexedDB',{configurable:true,value:I&&{open:(n,...a)=>n==='pwupd'||n==='firebaseLocalStorageDb'?I.open(n,...a):null,deleteDatabase:()=>null}})}catch(e){}
+ const S=Storage.prototype,W=S.setItem,D=S.removeItem,ok=k=>/^(firebase:|pw_upd$|pw_li$)/.test(k);S.setItem=function(k,v){if(ok(k))W.call(this,k,v)};S.removeItem=function(k){if(ok(k))D.call(this,k)};S.clear=()=>{};HTMLMediaElement.prototype.play=()=>Promise.resolve();window.AudioContext=window.webkitAudioContext=undefined}
 </script>
 <style>*{font-variant-emoji:text}</style>
 <style id="mnSk">
@@ -287,7 +296,7 @@ if(window.mnDemo){addEventListener('beforeunload',e=>e.stopImmediatePropagation(
 .mnVbox summary{cursor:pointer;font-weight:700;color:#e0c766}
 </style>
 <div id="mnM">
-<div class="mnW"><h1 class="mnLogo" aria-label="Atlas Province Game"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="40" fill="none" stroke="#c9ad5c" stroke-width="3" stroke-dasharray="1 4.236"/><g fill="none" stroke="#c9ad5c" stroke-width="2"><circle cx="50" cy="50" r="33"/><ellipse cx="50" cy="50" rx="15" ry="33"/><path d="M17 50h66M22 33h56M22 67h56"/></g><path fill="#f0d77a" stroke="#000" stroke-width="1" d="M50 2l6 18-6-4-6 4zM50 98l-6-18 6 4 6-4zM2 50l18-6-4 6 4 6zM98 50l-18 6 4-6-4-6z"/></svg><b>Atlas</b><p><span>Province Game</span></p></h1><div class="mnBx"><div class="mnTf"></div><div class="mnSb"><button id="mnPl">▶ 플레이</button><div class="row2"><button disabled>개발 중</button><button disabled>개발 중</button></div></div></div></div><div id="mnV" role="button" tabindex="0">❧ 버전 기록</div><div id="mnS">배경 불러오는 중…</div></div>
+<div class="mnW"><h1 class="mnLogo" aria-label="Atlas Province Game"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="40" fill="none" stroke="#c9ad5c" stroke-width="3" stroke-dasharray="1 4.236"/><g fill="none" stroke="#c9ad5c" stroke-width="2"><circle cx="50" cy="50" r="33"/><ellipse cx="50" cy="50" rx="15" ry="33"/><path d="M17 50h66M22 33h56M22 67h56"/></g><path fill="#f0d77a" stroke="#000" stroke-width="1" d="M50 2l6 18-6-4-6 4zM50 98l-6-18 6 4 6-4zM2 50l18-6-4 6 4 6zM98 50l-18 6 4-6-4-6z"/></svg><b>Atlas</b><p><span>Province Game</span></p></h1><div class="mnBx"><div class="mnTf"></div><div class="mnSb"><button id="mnPl">▶ 플레이</button><div class="row2"><button id="mnAc">계정 로그인</button><button id="mnUp"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M2 7l5-5h6l4 4-2 2-2-2-1 1 10 12-3 3L9 10l-1 1-2-2-1 1z"/></svg> 자동 업데이트</button><button id="mnFl" hidden title="최신 게임 파일 올리기" aria-label="최신 게임 파일 올리기"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM13 4v5h5z"/></svg></button><input id="mnFi" type="file" accept=".html" hidden></div></div></div></div><div id="mnV" role="button" tabindex="0">❧ 버전 기록</div><div id="mnS">배경 불러오는 중…</div></div>
 <script>
 (()=>{const M=document.getElementById('mnM');
 if(!window.mnDemo){M.remove();return}
@@ -7805,8 +7814,8 @@ window.cdStart=async q=>{if(!LS.g('pw_li')||!webOk())return 0;msg('☁ 계정에
 let cdLk=0;async function cdLook(){if(cdLk||!cdU)return;cdLk=1;try{for(let i=0;i<120;i++){if(!drSt.on){await new Promise(r=>setTimeout(r,500));continue}const c=cdNew(0);if(!c||NX)return;if(pcOn||capOn||document.getElementById('pwm')||!e.hidden||CEU||FPK||drag){await new Promise(r=>setTimeout(r,1500));continue}
   if(drEmp()||!dDty&&!drSt.d&&LS.g('pw_cdv')){spd=0;await cdTake(c);return}const sp=spd;spd=0;if(mode==='g')hud();pwModal('☁ 다른 기기에서 하던 곳','<p>'+wsEsc(S(c.m.dn,10))+'에서 더 나중에 한 것이 있어요.</p><p><b>'+cdTx(c)+'</b><br><small>'+wsEsc(new Date(+c.m.t).toLocaleString('ko-KR'))+'에 저장됨</small></p>',[{t:'▶ 그곳에서 이어서 하기',pri:1,f:()=>cdTake(c).catch(x=>msg('⚠ '+x.message))},{t:'이 기기에서 하던 것 계속하기',f:()=>{LS.s('pw_cdv',c.v);dDty=1;spd=sp;if(mode==='g')hud()}}]);return}}catch(x){console.warn(x);msg('⚠ '+x.message)}finally{cdLk=0}}
 /* ---------- 로그인과 묶기 ---------- */
-let cdB=null;const cdBoot=()=>cdB||(cdB=boot().then(()=>US?cdSync():0));
-async function cdAuth(){cdAuthed=1;if(US){LS.s('pw_li',US.uid);await cdSync();cdLook()}else if(LS.g('pw_li')||cdU)await cdOut();window.svRe&&svRe()}
+let cdB=null;const cdBoot=()=>window.mnDemo?Promise.resolve(0):cdB||(cdB=boot().then(()=>US?cdSync():0));
+async function cdAuth(){if(window.mnDemo)return;cdAuthed=1;if(US){LS.s('pw_li',US.uid);await cdSync();cdLook()}else if(LS.g('pw_li')||cdU)await cdOut();window.svRe&&svRe()}
 async function cdOut(){cdU='';cdI={};cdQ.clear();cdE='';cdRf=null;LS.s('pw_li','');for(const k of['pw_cdv','pw_cdp','pw_cdi'])LS.s(k,'');for(const m of await pwStore.all('meta'))if(m&&m.u&&!m.dv){await pwStore.del('data',m.id);await pwStore.del('meta',m.id,1)}await pwStore.put('kv','cddel',[]);window.svRe&&svRe()}
 function cdLogin(){if(!webOk()){msg('게임을 파일로 열면 로그인할 수 없어요 — 인터넷 주소로 열어 주세요');return}if(inApp()){msg('앱 안에서는 구글이 로그인을 막아요 — 크롬이나 사파리로 열어 주세요');return}if(!AU){msg('로그인을 준비하는 중… 잠시 뒤에 다시 눌러 주세요');sdkOn().catch(x=>msg('⚠ '+x.message));return}const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});AU.signInWithPopup(p).then(r=>{if(!US){US=r.user;cdAuth()}msg('✌ 로그인했어요 — 이제 저장이 모든 기기에서 이어져요')},x=>{console.warn(x);const t=x.code in LE?LE[x.code]:'로그인하지 못했어요 — 잠시 뒤에 다시 해 주세요';if(t)msg(t)})}
 Object.assign(window,{cdOn,cdSee,cdTag,cdInfo,cdGet,cdLogin,cdSync,cdRefIn,cdIn:()=>!!US,cdPref:()=>{pDty=1;if(cdU)cdFlush()},cdRef:()=>{rDty=1},cdWeb:webOk});
@@ -8842,5 +8851,40 @@ const later=()=>{tm||=setTimeout(fit,120)};
 mo=new MutationObserver(later);mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style','open']});
 for(const t of['resize','orientationchange','fullscreenchange','transitionend','animationend','focusout','load'])addEventListener(t,later,true);
 window.visualViewport&&visualViewport.addEventListener('resize',later);later()})();
+</script>
+<style>#mnM .row2{display:flex!important;flex-wrap:wrap;gap:8px}#mnM .row2 button{flex:1;cursor:pointer}#mnM #mnFl{flex:0 0 46px}#mnM #mnFl[hidden]{display:none}#mnSt{width:100%;text-align:center;color:#d8cfb8}</style>
+<script>
+(()=>{if(!window.mnDemo)return;const $=i=>document.getElementById(i),A=$('mnAc'),U=$('mnUp'),F=$('mnFl'),I=$('mnFi');if(!A)return;
+const T=document.createElement('small');T.id='mnSt';A.parentNode.appendChild(T);const say=m=>T.textContent=m;
+const CFG={apiKey:'AIzaSyAjOFF6mnRwPnoMKHrwYFcFIGXhrd5aDpI',authDomain:'altas-project-bc867.firebaseapp.com',databaseURL:'https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app'},DB=CFG.databaseURL;let au=null;
+try{if(!window.firebase)for(const i of['wsfa','wsfb']){const k=document.createElement('script');k.textContent=$(i).textContent;document.head.appendChild(k)}
+if(!firebase.apps.length)firebase.initializeApp(CFG);au=firebase.auth()}catch(e){say('로그인 기능을 불러오지 못했어요')}
+const tok=async()=>au&&au.currentUser?'?auth='+await au.currentUser.getIdToken():'';
+const api=async(m,p,b)=>{const r=await fetch(DB+p+'.json'+await tok(),{method:m,cache:'no-store',body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error(r.status===401||r.status===403?'서버 규칙에서 막혔어요':'서버 오류 '+r.status);return r.json()};
+au&&au.onAuthStateChanged(async u=>{A.textContent=u?(u.displayName||'내 계정')+' · 로그아웃':'계정 로그인';F.hidden=true;if(!u)return;localStorage.setItem('pw_li',u.uid);
+ try{await api('GET','/admin/check');F.hidden=false}catch(e){}});
+A.onclick=()=>{if(!/^https?:$/.test(location.protocol)){say('파일로 열면 로그인할 수 없어서 게임 사이트를 열어요');window.open('https://atlas-province-game.pages.dev/','_blank');return}
+ if(!au)return;if(au.currentUser){au.signOut();return}
+ au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(e.code==='auth/unauthorized-domain'?'Firebase 승인된 도메인에 '+location.hostname+' 을 추가해 주세요':'로그인하지 못했어요 ('+e.code+')'))};
+const busy=v=>U.disabled=F.disabled=$('mnPl').disabled=v;
+U.onclick=async()=>{busy(true);try{say('확인하는 중…');const m=await api('GET','/upd/meta');
+ const cur=Math.max(PW_BUILD,+localStorage.getItem('pw_upd')||0);if(!m||m.t<=cur)return say('이미 최신 버전이에요');
+ let b='';for(let i=0;i<m.n;i++){say('내려받는 중 '+(i+1)+'/'+m.n);b+=await api('GET','/upd/data/'+m.t+'/'+i)}
+ const z=await(await fetch('data:application/gzip;base64,'+b)).blob();
+ const html=await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ await new Promise((ok,no)=>{const r=indexedDB.open('pwupd',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=no;
+  r.onsuccess=()=>{const x=r.result.transaction('f','readwrite');x.objectStore('f').put(html,'html');x.oncomplete=ok;x.onerror=x.onabort=no}});
+ localStorage.setItem('pw_upd',m.t);location.reload()}catch(e){say('업데이트 실패: '+(e&&e.message||'저장 오류'))}finally{busy(false)}};
+F.onclick=()=>I.click();
+I.onchange=async()=>{const f=I.files[0];I.value='';if(!f)return;busy(true);try{if(f.name.toLowerCase()!=='index.html')return say('index.html 파일만 올릴 수 있어요');const h=await f.text();
+ if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return say('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
+ if(!confirm(f.name+' 파일을 모든 플레이어용 최신 버전으로 올릴까요?'))return;say('압축하는 중…');
+ const z=await new Response(new Blob([h]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+ const b=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(z)});
+ const old=await api('GET','/upd/meta'),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
+ for(let i=0;i<n;i++){say('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
+ await api('PUT','/upd/meta',{t,n,name:f.name});if(old)await api('DELETE','/upd/data/'+old.t);say('올렸어요')
+}catch(e){say('올리기 실패: '+e.message)}finally{busy(false)}};
+})();
 </script>
 </body></html>
