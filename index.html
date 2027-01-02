@@ -3,6 +3,20 @@
 /* 메인 메뉴에 들어가기 전에 위치 사용 목적을 안내한다. */
 (()=>{
  try{window.pwGeoOff=localStorage.getItem('pw_geo_off')==='1'}catch(e){window.pwGeoOff=false}
+ /* 휴대폰: PC 배치를 같은 비율 그대로 화면에 맞춰 줄인다 */
+ {const r=document.documentElement,fit=()=>{const m=matchMedia('(pointer:coarse)').matches||innerWidth<600,k=m?Math.max(.5,Math.min(1,innerWidth/540,innerHeight/760)):1;r.classList.toggle('pwm',k<1);r.style.setProperty('--pwk',k)};
+  fit();addEventListener('resize',fit);
+  const st=document.createElement('style');st.textContent=`
+  html.pwm #mnM>.mnW{width:460px;zoom:var(--pwk)}
+  html.pwm #mnM.talk>.mnW{margin-top:calc(92px / var(--pwk))}
+  html.pwm #mnV,html.pwm #mnS{zoom:var(--pwk)}
+  html.pwm #mnM .mnLogo b,html.pwm #pwLocationIntro .mnLogo b{font-size:104px}
+  html.pwm #mnM .mnLogo p span,html.pwm #pwLocationIntro .mnLogo p span{font-size:21px}
+  html.pwm #pwLocationIntro>.mnLogo{width:460px;zoom:var(--pwk)}
+  html.pwm #pwLocationIntro .pw-location-content,html.pwm #pwLocationIntro .pw-location-footer{width:520px;zoom:var(--pwk)}
+  html.pwm #pwLocationIntro .pw-location-content p{font-size:19px}
+  html.pwm #pwLocationIntro .pw-location-content .pw-location-purpose{font-size:12px}`;
+  document.head.appendChild(st)}
  // 위치는 같은 탭에서 한 번만 요청하고 반올림한 좌표만 보관한다.
  window.pwResolveGeo=()=>new Promise(resolve=>{
   if(window.pwGeoOff)return resolve({position:null,denied:true});
