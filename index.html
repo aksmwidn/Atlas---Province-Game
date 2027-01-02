@@ -714,7 +714,11 @@ bot.lastChild.onclick=()=>{
  // 아틀과 말풍선을 함께 이동시키고, 돌아올 때 작은 소품을 보여 준다.
  const prop=document.createElement('span');prop.setAttribute('aria-hidden','true');
  prop.style.cssText='position:absolute;right:-5px;bottom:1px;width:27px;height:27px;pointer-events:none;display:none;filter:drop-shadow(0 2px 2px #0008)';
- btn.append(prop);
+ /* 들고 있는 물건은 봇과 같은 크기의 받침에 담아, 봇의 동작을 함께 따라 하게 한다 */
+ const holder=document.createElement('span');
+ holder.style.cssText='position:absolute;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:0';
+ btn.style.zIndex='0';holder.append(prop);btn.append(holder);
+ let stowing=false;/* 주머니에 넣는 동안에는 물건을 제자리에 고정한다 */
  const objects=[
   '<path d="M3 9l11-6 11 6-11 6z" fill="#d2dce1"/><path d="M3 9v12l11 6V15z" fill="#879da9"/><path d="M14 15l11-6v12l-11 6z" fill="#546b79"/>',
   '<ellipse cx="14" cy="7" rx="10" ry="4" fill="#e2d3a7"/><path d="M4 7v14c0 5 20 5 20 0V7c-2 5-18 5-20 0" fill="#9d895a"/><path d="M4 7c2 5 18 5 20 0" fill="none" stroke="#f3e7c5"/>',
@@ -749,9 +753,9 @@ bot.lastChild.onclick=()=>{
      await wait(reduced?300:900);
      const home=bot.animate([{transform:`translate3d(${-distance}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration,easing:'cubic-bezier(.15,0,.35,1)',fill:'forwards'});
      leave.cancel();await home.finished;home.cancel();start('nod');
-    }else await pocketObject(reduced);
+    }else{await pocketObject(reduced);stowing=false}
     prop.innerHTML='';prop.style.display='none';
-   }catch(e){bot.getAnimations().forEach(animation=>animation.cancel());prop.style.display='none';pocket.style.display='none'}
+   }catch(e){stowing=false;bot.getAnimations().forEach(animation=>animation.cancel());prop.style.display='none';pocket.style.display='none'}
   finally{tripBusy=false}
  }
   async function pocketObject(reduced){
@@ -759,6 +763,7 @@ bot.lastChild.onclick=()=>{
    pocket.style.display='block';
    const show=run(pocket,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.12)',offset:.7},{opacity:1,transform:'scale(1)'}],320,'ease-out');
    await show.finished;
+   stowing=true;
    start('down');
    /* 물건을 주머니 입구 위로 들어 올린 뒤 아래로 밀어 넣는다 (입구 아래는 잘려서 안 보인다) */
    const above='translate(-23.5px,-18px)';
@@ -831,6 +836,14 @@ cuts.pet=cuts.joy;
 const looks={sad:u=>`<circle cx="37" cy="${63+(u*2%1)*12}" r="2" fill="#9fd8ff"/>`,
  sleep:()=>line(both(x=>`M${x-5} 57q5 6 10 0`))};
 if(season===3){wear.style.display='none';start('shiver')}else{serve();start('snack');snacking=1}
+/* 물건은 정면에서 45도 오른쪽에 들려 있고, 봇이 돌면 같은 각도로 몸 둘레를 돈다. 뒤로 가면 작고 흐리게 보인다 */
+const carry=(body,deg)=>{
+ if(stowing){holder.style.transform=prop.style.transform='';holder.style.zIndex=0;prop.style.opacity='';return}
+ const rad=Math.PI/180,a=45*rad,q=a+deg*rad,R=23.5/Math.sin(a),depth=Math.cos(q)-Math.cos(a);
+ const size=1+.16*depth,wide=Math.max(.35,Math.abs(Math.cos(deg*rad)));
+ holder.style.transform=body;holder.style.zIndex=Math.cos(q)>0?0:-1;
+ prop.style.opacity=Math.cos(q)>0?'':'.45';
+ prop.style.transform=`translate(${R*Math.sin(q)-23.5}px,${7*depth}px) scale(${size*wide},${size})`};
 const frame=now=>{if(!M.isConnected)return;requestAnimationFrame(frame);
  if(!act&&now>next)rand();
 
@@ -879,6 +892,7 @@ const frame=now=>{if(!M.isConnected)return;requestAnimationFrame(frame);
  const depth=act==='hover'?s_*9:act==='peek'?s_*4:0;
  s.style.transform=`perspective(220px) translate3d(${X}px,${Y}px,${depth}px) rotateX(${pitch}deg) rotateZ(${rz}deg) scale(${sx},${sy})`;
  ey.setAttribute('transform',`translate(${ex} ${eyy})`);
+ carry(s.style.transform,ry);
 
  bed.style.display=zz?'':'none';mood.innerHTML=looks[face]?looks[face](u):'';ey.style.display=face==='sleep'?'none':'';cut.setAttribute('d',cuts[face]?cuts[face](u):'');
  if(zz)zs.forEach((z,i)=>{const q=(now/2200+i/3)%1;z.setAttribute('x',74+q*14);z.setAttribute('y',30-q*34);z.setAttribute('font-size',8+i*3);z.setAttribute('opacity',Math.sin(q*Math.PI)*zz)});
