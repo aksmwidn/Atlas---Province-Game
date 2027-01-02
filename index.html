@@ -9527,16 +9527,18 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
   const oldv=field('이전 버전 (깃허브)','select',{}),og=mk('button',box,{textContent:'고른 이전 버전 내려받기',disabled:true});
   const ghGet=async(u,accept)=>{const t=tk.value.trim(),r=await fetch(u,{cache:'no-store',headers:{Accept:accept,...(t?{Authorization:'Bearer '+t}:{})}});
    if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':r.status===403?'깃허브 요청 한도를 넘었거나 권한이 없어요':r.status===404?'저장소를 찾지 못했어요 (비공개면 토큰을 적어 주세요)':'깃허브 오류 '+r.status);return r};
-  const loadOld=async()=>{og.disabled=true;oldv.textContent='';mk('option',oldv,{value:'',textContent:'불러오는 중…'});
+  /* V 0.0.0 은 깃허브 커밋이 없어서 이 파일에 들어 있는 원본을 목록에 따로 넣는다 */
+   const add000=()=>{mk('option',oldv,{value:'v000',textContent:'V 0.0.0 Pre-alpha · 2026. 12. 20.'});og.disabled=false};
+   const loadOld=async()=>{og.disabled=true;oldv.textContent='';mk('option',oldv,{value:'',textContent:'불러오는 중…'});
    try{const u=GHF.replace(/\/contents\/.*/,'/commits?path=index.html&per_page=100');let all=[];
     for(let p=1;p<=5;p++){const a=await(await ghGet(u+'&page='+p,'application/vnd.github+json')).json();all=all.concat(a);if(a.length<100)break}
     oldv.textContent='';for(const c of all)mk('option',oldv,{value:c.sha,textContent:c.commit.message.split('\n')[0].slice(0,50)+' · '+new Date(c.commit.committer.date).toLocaleString('ko-KR')+' · '+c.sha.slice(0,7)});
-    og.disabled=!all.length}catch(e){oldv.textContent='';mk('option',oldv,{value:'',textContent:'목록을 못 받았어요: '+e.message})}};
+    add000()}catch(e){oldv.textContent='';mk('option',oldv,{value:'',textContent:'목록을 못 받았어요: '+e.message});add000()}};
   loadOld();tk.addEventListener('change',loadOld);
   og.onclick=async()=>{const sha=oldv.value;if(!sha)return;lock(true);try{tell('권한 확인 중…');try{await api('GET','/admin/check')}catch(e){return tell('상급 관리자만 내려받을 수 있어요')}
-   tell('깃허브에서 내려받는 중…');const h=await(await ghGet(GHF+'?ref='+sha,'application/vnd.github.raw+json')).blob();
+   tell('내려받는 중…');const h=sha==='v000'?await new Response(new Blob([Uint8Array.from(atob($('v000').textContent.trim()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).blob():await(await ghGet(GHF+'?ref='+sha,'application/vnd.github.raw+json')).blob();
    const url=URL.createObjectURL(new Blob([h],{type:'text/html'})),a=mk('a',box,{href:url,download:'index.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   tell(sha.slice(0,7)+' 버전의 파일을 내려받았어요')}catch(e){tell('내려받기 실패: '+e.message)}finally{lock(false)}};
+   tell((sha==='v000'?'V 0.0.0':sha.slice(0,7))+' 버전의 파일을 내려받았어요')}catch(e){tell('내려받기 실패: '+e.message)}finally{lock(false)}};
   mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'깃허브처럼 비밀번호(데이터베이스 시크릿)를 넣으면 여기서 바로 적용해요. Firebase 콘솔 → 프로젝트 설정 → 서비스 계정 → 데이터베이스 비밀번호에서 복사해요.'});
  const rf=field('규칙 파일','input',{type:'file',accept:'.txt,.json'}),sk=field('Firebase 데이터베이스 비밀번호 (규칙 올리기에 꼭 필요해요)','input',{type:'password',autocomplete:'off'}),sl=mk('label',box),skeep=mk('input',sl,{type:'checkbox'}),rgo=mk('button',box,{textContent:'규칙 올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
     sl.append(' 이 기기에 비밀번호 저장 (공용 컴퓨터에서는 끄세요)');try{sk.value=localStorage.getItem('pw_fbkey')||''}catch(e){}skeep.checked=!!sk.value;
@@ -9560,9 +9562,12 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
     if(fb<Math.max(PW_BUILD,old&&old.b||0))return tell('지금 최신 버전보다 오래된 파일이에요. 최신 버전을 먼저 받아서 그 파일을 고쳐 올려 주세요');
     if(!replace&&((old&&nm(old.v)===nm(v))||pwVers().some(x=>nm(x)===nm(v))))return tell('이미 있는 버전 이름이에요. 새 번호를 적어 주세요');
     if(!replace&&old&&!confirm('지금 올라가 있는 버전은 '+old.v+' 이에요. 이 파일로 바꿀까요?'))return;
-    const b=await pack(h),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
-   for(let i=0;i<n;i++){step='게임 서버에 올리기 '+(i+1)+'/'+n;tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
-   step='게임 서버에 마무리 기록';await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb,k:t});if(old)await api('DELETE','/upd/data/'+old.t);
+    const b=await pack(h),t=Date.now();let n=0;
+     /* 한 번에 보내는 양이 크면 중간에 끊길 수 있어 1MB씩 보내고, 그래도 끊기면 더 잘게 나눠 처음부터 다시 보낸다 */
+     for(const C of[1e6,25e4]){n=Math.ceil(b.length/C);
+      try{for(let i=0;i<n;i++){step='게임 서버에 올리기 '+(i+1)+'/'+n;tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}break}
+      catch(e){if(!(e instanceof TypeError)||C===25e4)throw e;tell('연결이 끊겨서 더 작게 나눠 다시 올려요…')}}
+    step='게임 서버에 마무리 기록';await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb,k:t});if(old)await api('DELETE','/upd/data/'+old.t);
    try{if(!replace)await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+(replace?' 버전의 파일을 교체했어요':' 버전을 올렸어요'));file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
     again.hidden=true;pend=null;if(tok){pend={f,m:v+'\n\n'+d,v};await toGit(out.textContent)}
   }catch(e){tell('올리기 실패 ('+step+' 단계): '+e.message)}finally{lock(false)}};
