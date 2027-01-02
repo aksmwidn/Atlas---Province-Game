@@ -96,7 +96,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798885778811;
+window.PW_BUILD=1798886322799;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -8935,16 +8935,16 @@ const HIDE=['Delete index (1).html','Initial commit'],RENAME={'V 0.1.3':'V 0.1.3
 const renum=()=>{const cut=Math.min(1798813862000/* 이 시각 뒤의 0.6.x 는 번호를 바꾸지 않는다 */,...[...C.L,...U].filter(c=>/^V?\s*0\.6\.0(?!\d)/i.test(c.n.trim())).map(c=>c.t)),f=c=>c.t<cut?{...c,n:c.n.trim().replace(/^(V?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2')}:c;C.L=C.L.map(f);U=U.map(f)};
 const show=()=>{renum();C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));{const seen=new Set();C.L=C.L.filter(c=>{const k=c.n.trim().toLowerCase();if(!/^v\s*\d/.test(k))return true;if(seen.has(k))return false;seen.add(k);return true})}if(!C.L.length&&!U.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ V 0.6.7 Alpha · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
 let U=[],uErr='';try{const x=JSON.parse(localStorage.getItem('pw_vl'));if(Array.isArray(x))U=x}catch(e){}
-const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>/^v\s*0\.5\.9(?!\d)/i.test(c.n.trim())?'친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.':GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);window.pwView=()=>all().map(c=>({n:c.n,d:c.d||'',b:noteOf(c)||''}));const GH=/^v\s*0\.5\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
+const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>/^v\s*0\.5\.9(?!\d)/i.test(c.n.trim())?'친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.':GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);const byOf=c=>(U.filter(u=>u.p&&same(c.n,u.n)).sort((a,b)=>a.t-b.t)[0]||{}).p||'';window.pwView=()=>all().map(c=>({n:c.n,d:c.d||'',b:noteOf(c)||'',p:byOf(c)}));const GH=/^v\s*0\.5\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
 const all=()=>{const key=x=>x.trim().toLowerCase(),seen=C.L.map(c=>key(c.n)),gh=C.L.some(c=>GH.test(c.n.trim()));return[...C.L,...U.filter(u=>!(gh&&GH.test(u.n.trim()))&&!seen.some(n=>n===key(u.n)||n.startsWith(key(u.n)+' '))&&!U.some(w=>w!==u&&key(w.n)===key(u.n)&&w.t>u.t))].sort((a,b)=>b.t-a.t)};
-const getU=()=>fetch('https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/verlog.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{U=Object.values(j||{}).filter(x=>x&&x.n&&!/\breadme\b/i.test(x.n)).map(x=>({n:/^\d/.test(x.n)?'V '+x.n:String(x.n),b:String(x.b||''),t:+x.t||0,d:new Date(+x.t||0).toLocaleDateString('ko-KR')}));uErr='';try{localStorage.setItem('pw_vl',JSON.stringify(U))}catch(e){}show()}).catch(e=>console.info(uErr=String(e.message||e),'서버 버전 기록을 못 받았어요',e.message||e));
+const getU=()=>fetch('https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/verlog.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{U=Object.values(j||{}).filter(x=>x&&x.n&&!/\breadme\b/i.test(x.n)).map(x=>({n:/^\d/.test(x.n)?'V '+x.n:String(x.n),b:String(x.b||''),t:+x.t||0,d:new Date(+x.t||0).toLocaleDateString('ko-KR'),p:[String(x.pn||'').slice(0,40),x.ph?'@'+String(x.ph).slice(0,20):''].filter(Boolean).join(' ')}));uErr='';try{localStorage.setItem('pw_vl',JSON.stringify(U))}catch(e){}show()}).catch(e=>console.info(uErr=String(e.message||e),'서버 버전 기록을 못 받았어요',e.message||e));
 window.pwLog=getU;
 const el=(tag,text,css)=>{const e=document.createElement(tag);e.textContent=text;if(css)e.style.cssText=css;return e};
 function open(){const bg=el('div','','position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px'),win=el('div',''),box=el('div',''),list=el('div','');
 win.className='mnW';win.style.cssText='width:min(520px,94vw);margin:24px 0 0';box.className='mnSb';list.className='mnVbox';
 const tf=el('div',''),tt=el('h1','버전 기록');tf.className='mnTf';tt.className='mnTt';
 if(uErr)list.append(el('div','서버 버전 기록을 못 받았어요 ('+uErr+'). 일부 버전이 빠져 있을 수 있어요.','margin-bottom:8px;color:#ffb4a0'));
-all().forEach((c,k)=>{const i=C.L.indexOf(c),d=el('details','');d.open=!k;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',noteOf(c)||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));const V=x=>/^V\s*\d/i.test(x.n);/* 가장 최근에 올라온 버전은 지금 버전이므로 옛 버전으로 플레이하지 않는다 */if(c===C.L.find(V))d.append(el('div','지금의 최신 버전이에요.','margin-top:8px;opacity:.7'));else if(c.h&&V(c)&&window.pwOld){const nx=C.L.slice(0,i).reverse().find(V);d.append(window.pwOld(c,nx?nx.t:Date.now(),C.L.slice(i)))}list.append(d)});
+all().forEach((c,k)=>{const i=C.L.indexOf(c),d=el('details','');d.open=!k;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')+(byOf(c)?'  · 게시: '+byOf(c):'')),el('div',noteOf(c)||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));const V=x=>/^V\s*\d/i.test(x.n);/* 가장 최근에 올라온 버전은 지금 버전이므로 옛 버전으로 플레이하지 않는다 */if(c===C.L.find(V))d.append(el('div','지금의 최신 버전이에요.','margin-top:8px;opacity:.7'));else if(c.h&&V(c)&&window.pwOld){const nx=C.L.slice(0,i).reverse().find(V);d.append(window.pwOld(c,nx?nx.t:Date.now(),C.L.slice(i)))}list.append(d)});
 const x=el('button','닫기','margin-top:10px');x.onclick=()=>bg.remove();bg.onclick=e=>{if(e.target===bg)bg.remove()};box.append(list,x);win.append(tf,tt,box);bg.append(win);document.body.append(bg)}
 document.addEventListener('click',e=>{if(all().length&&e.target.closest&&e.target.closest('#gver,#mnV'))getU().then(open)});
 show();
@@ -9361,7 +9361,7 @@ function verView(LIST,NAME){
   const bg=el('div','','position:fixed;inset:0;z-index:2147483647;visibility:visible;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px');
   const box=el('div','','width:min(520px,94vw);max-height:85vh;overflow:auto;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4;font:13px sans-serif;text-align:left');
   box.append(el('h2','버전 기록','margin:0 0 10px;font-size:18px'));
-  LIST.forEach(c=>{const d=el('details','','margin:6px 0');d.open=c.n===NAME;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',c.b||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));box.append(d)});
+  LIST.forEach(c=>{const d=el('details','','margin:6px 0');d.open=c.n===NAME;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')+(c.p?'  · 게시: '+c.p:'')),el('div',c.b||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));box.append(d)});
   const x=el('button','닫기','margin-top:10px');x.onclick=()=>bg.remove();box.append(x);bg.append(box);document.body.append(bg)},true);
 }
 let box=null,raf=null,q=[];
@@ -9443,6 +9443,10 @@ const T=document.createElement('small');T.id='mnSt';A.parentNode.appendChild(T);
 const CFG={apiKey:'AIzaSyAjOFF6mnRwPnoMKHrwYFcFIGXhrd5aDpI',authDomain:'altas-project-bc867.firebaseapp.com',databaseURL:'https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app'},DB=CFG.databaseURL;let au=null;
 try{if(!window.firebase)for(const i of['wsfa','wsfb']){const k=document.createElement('script');k.textContent=$(i).textContent;document.head.appendChild(k)}
 if(!firebase.apps.length)firebase.initializeApp(CFG);au=firebase.auth()}catch(e){say('로그인 기능을 불러오지 못했어요')}
+/* 버전 게시자: 로그인한 상급 관리자의 표시 이름과 핸들을 버전 기록에 함께 남긴다 */
+const putLog=async(k,e)=>{const u=au.currentUser.uid,g=p=>api('GET',p).catch(()=>null),[h,n]=await Promise.all([g('/usr/'+u+'/h'),g('/nam/'+u)]),w={};if(typeof n==='string'&&n)w.pn=n.slice(0,40);if(typeof h==='string'&&h)w.ph=h.slice(0,20);
+ if(!w.pn&&!w.ph){await api('PUT','/verlog/'+k,e);return' (핸들을 읽지 못해 게시자는 기록되지 않았어요)'}
+ try{await api('PUT','/verlog/'+k,{...e,...w});return''}catch(x){await api('PUT','/verlog/'+k,e);return' (서버 규칙이 막아 게시자는 기록되지 않았어요)'}};
 const tok=async()=>au&&au.currentUser?'?auth='+await au.currentUser.getIdToken():'';
 /* 연결이 잠깐 끊겨 실패하면 두 번 더 시도한다 (같은 요청을 다시 보내도 결과가 같은 곳에만 쓴다) */
 const net=async(u,o)=>{for(let i=0;;i++){try{return await fetch(u,o)}catch(e){if(i>=2)throw e;await new Promise(ok=>setTimeout(ok,1500*(i+1)))}}};
@@ -9464,7 +9468,7 @@ N.onclick=()=>{const bg=mk('div',document.body);bg.style.cssText='position:fixed
  const ver=field('버전','input',{maxLength:30,placeholder:'예: V 0.4.9 Alpha'}),desc=field('업데이트 사항 (기존 버전을 고르면 설명이 이 글로 바뀌어요)','textarea',{maxLength:1000,rows:7}),go=mk('button',box,{textContent:'올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
  sel.onchange=()=>ver.value=sel.value.slice(0,30);x.onclick=()=>bg.remove();
  go.onclick=async()=>{const v=ver.value.replace(/\s+/g,' ').trim(),d=desc.value.trim();if(!v||!d)return out.textContent='버전과 업데이트 사항을 모두 적어 주세요';if(/readme/i.test(v))return out.textContent='ReadMe는 버전으로 올릴 수 없어요';
-  go.disabled=true;try{await api('PUT','/verlog/v'+Date.now(),{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&await pwLog();out.textContent='올렸어요. 설명은 게임 서버에 바로 적용돼요 (깃허브 파일은 안 바뀌어서 깃허브 검사는 돌지 않아요)';desc.value=''}catch(e){out.textContent='올리기 실패: '+e.message}go.disabled=false}};
+  go.disabled=true;try{const E={n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid},k='v'+Date.now(),old=(window.pwVers?pwVers():[]).includes(v);let note='';if(old)await api('PUT','/verlog/'+k,E);else note=await putLog(k,E);window.pwLog&&await pwLog();out.textContent='올렸어요. 설명은 게임 서버에 바로 적용돼요 (깃허브 파일은 안 바뀌어서 깃허브 검사는 돌지 않아요)'+note;desc.value=''}catch(e){out.textContent='올리기 실패: '+e.message}go.disabled=false}};
 A.onclick=()=>{if(!/^https?:$/.test(location.protocol)){say('파일로 열면 로그인할 수 없어서 게임 사이트를 열어요');window.open('https://atlas-province-game.pages.dev/','_blank');return}
  if(!au)return;if(au.currentUser){au.signOut();return}
  au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(e.code==='auth/unauthorized-domain'?'Firebase 승인된 도메인에 '+location.hostname+' 을 추가해 주세요':'로그인하지 못했어요 ('+e.code+')'))};
@@ -9585,7 +9589,7 @@ F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='p
       try{for(let i=0;i<n;i++){step='게임 서버에 올리기 '+(i+1)+'/'+n;tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}break}
       catch(e){if(!(e instanceof TypeError)||C===25e4)throw e;tell('연결이 끊겨서 더 작게 나눠 다시 올려요…')}}
     step='게임 서버에 마무리 기록';await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb,k:t});if(old)await api('DELETE','/upd/data/'+old.t);
-   try{if(!replace)await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+(replace?' 버전의 파일을 교체했어요':' 버전을 올렸어요'));file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
+   try{let note='';if(!replace)note=await putLog('v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+(replace?' 버전의 파일을 교체했어요':' 버전을 올렸어요')+note);file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
     again.hidden=true;pend=null;if(tok){pend={f,m:v+'\n\n'+d,v};await toGit(out.textContent)}
   }catch(e){tell('올리기 실패 ('+step+' 단계): '+e.message)}finally{lock(false)}};
   go.onclick=()=>send(false);swap.onclick=()=>send(true);
