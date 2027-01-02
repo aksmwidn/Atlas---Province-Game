@@ -96,7 +96,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798904618703;
+window.PW_BUILD=1798905536446;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -442,21 +442,24 @@ const key=e=>{if(document.getElementById('mnSettings')?.open)return;const typing
 addEventListener('keydown',key,true);
 const P=document.getElementById('mnPl');
 P.onclick=()=>{P.disabled=true;P.textContent='불러오는 중…';document.querySelectorAll('input,select,textarea').forEach(e=>e.setAttribute('autocomplete','off'));if(window.top!==window){location.hash='play';location.reload();return}
- /* 페이지를 새로 불러오면 전체 화면이 풀리므로, 게임만 안쪽 창에서 불러온다 */
- window.pwShell=1;window.requestAnimationFrame=()=>0;for(let i=setTimeout(()=>0);i>0;i--){clearTimeout(i);clearInterval(i)}
- const f=document.createElement('iframe');f.allow='fullscreen; autoplay; clipboard-read; clipboard-write';
- f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;visibility:visible;background:#13120f';
- /* 메뉴를 그대로 둔 채 뒤에서 불러오고, 준비되면 부드럽게 겹쳐 넘어간다 */
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ms=calm?0:700,ease=' '+ms+'ms cubic-bezier(.4,0,.2,1)';
-  M.inert=true;f.style.opacity='0';f.style.pointerEvents='none';f.style.transform=calm?'none':'scale(1.015)';f.style.transition='opacity'+ease+',transform'+ease;
+ /* 페이지를 새로 불러오면 전체 화면이 풀리므로, 게임만 안쪽 창에서 불러온다.
+    순서: 검게 덮기 → 메뉴 배경 멈춤 → 뒤에서 불러오기 → 검은 화면 걷기 */
+ const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:600;
+ const k=document.createElement('div');k.id='mnBlack';
+ k.style.cssText='position:fixed;inset:0;z-index:2147483647;visibility:visible;background:#000;opacity:0;transition:opacity '+ms+'ms ease-in-out';
+ M.inert=true;document.body.append(k);void k.offsetWidth;k.style.opacity='1';
+ setTimeout(()=>{ /* 완전히 검어진 뒤에 배경을 멈춘다 */
+  window.pwShell=1;window.requestAnimationFrame=()=>0;for(let i=setTimeout(()=>0);i>0;i--){clearTimeout(i);clearInterval(i)}
+  const f=document.createElement('iframe');f.allow='fullscreen; autoplay; clipboard-read; clipboard-write';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;visibility:visible;background:#000';
   let shown=false,poll=0;const show=()=>{if(shown)return;shown=true;clearInterval(poll);clearTimeout(limit);
-   f.style.opacity='1';f.style.transform='none';f.style.pointerEvents='';
-   setTimeout(()=>{for(const n of[...document.body.childNodes])if(n!==f)n.remove();f.style.transition='';f.focus()},ms+50)};
+   for(const n of[...document.body.childNodes])if(n!==f&&n!==k)n.remove();
+   k.style.opacity='0';setTimeout(()=>{k.remove();f.focus()},ms+50)};
   const limit=setTimeout(show,45000);
   /* 수정 창(#cr)이 실제로 생기고 로딩 안내가 끝난 뒤에 보여 준다. 저장된 업데이트본이 페이지를 다시 쓰는 동안에는 기다린다 */
   poll=setInterval(()=>{let d=null;try{d=f.contentDocument}catch(e){}if(!d||d.readyState!=='complete'||!d.getElementById('cr'))return;
    const l=d.getElementById('load');if(!l||l.querySelector('button')){clearInterval(poll);setTimeout(show,250)}},100);
-  f.src=location.pathname+location.search+'#play';document.body.append(f)};
+  f.src=location.pathname+location.search+'#play';document.body.append(f)},ms+30)};
 })();
 </script>
 <script>
