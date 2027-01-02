@@ -96,7 +96,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798843885176;
+window.PW_BUILD=1798885778811;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -9323,6 +9323,8 @@ window.visualViewport&&visualViewport.addEventListener('resize',fit)})();
 (()=>{const RAW='https://raw.githubusercontent.com/aksmwidn/Atlas---Province-Game/',DB='https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* 옛 버전 안에서 먼저 실행되는 코드 */
 function guard(END,DB,LOG){
+ window.__pwPlay=window.name==='pwplay';window.name='';
+ addEventListener('click',e=>{if(!(window.mnDemo&&e.target.closest&&e.target.closest('#mnPl')))return;e.preventDefault();e.stopImmediatePropagation();window.name='pwplay';location.reload()},true);
  const mem=()=>{const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}};
  for(const[k,v]of[['localStorage',mem()],['sessionStorage',mem()],['indexedDB',undefined],['WebSocket',undefined],['RTCPeerConnection',undefined],['XMLHttpRequest',undefined]])Object.defineProperty(window,k,{value:v,configurable:true});
  const real=fetch.bind(window),out=(v,s=200)=>new Response(JSON.stringify(v),{status:s});
@@ -9375,7 +9377,8 @@ async function play(c,end,log){close();
  try{/* V 0.0.0 은 GitHub 커밋이 없어서, 이 파일 안에 넣은 원본(gzip)을 쓴다 */
    let r;if(c.h==='v000')r=new Response(new Blob([Uint8Array.from(atob(document.getElementById('v000').textContent),x=>x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')));
    else{r=await fetch(RAW+c.h+'/index.html');if(!r.ok)throw new Error(r.status)}let h=await r.text();if(box!==me)return;
-  h=h.replace(/window\.mnDemo=[^;\n]+;/,'window.mnDemo=false;');
+  h=h.replace(/window\.mnDemo=[^;\n]+;/,'window.mnDemo=!window.__pwPlay;');
+  h=h.replace("if(location.hash==='#play'||","if(window.__pwPlay||");
   /* 창작 마당: 로그인 화면 없이 '모든 맵'을 읽기 전용으로 */
   h=h.replace("if(url()&&!US)draw1();else go(url()?tab:'all')","go('all')");h=h.replace('const gate=url()&&!US;','const gate=false;');
   /* 읽기에 로그인 검사를 하지 않음 (쓰기는 guard 가 모두 막음) */
