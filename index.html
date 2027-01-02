@@ -96,7 +96,7 @@
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798906589553;
+window.PW_BUILD=1798909054566;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -9562,13 +9562,18 @@ A.onclick=()=>{if(!/^https?:$/.test(location.protocol)){say('파일로 열면 �
  au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(e.code==='auth/unauthorized-domain'?'Firebase 승인된 도메인에 '+location.hostname+' 을 추가해 주세요':'로그인하지 못했어요 ('+e.code+')'))};
 const busy=v=>U.disabled=F.disabled=$('mnPl').disabled=v;
 U.onclick=async()=>{busy(true);try{say('확인하는 중…');const m=await api('GET','/upd/meta');
- const cur=Math.max(PW_BUILD,+localStorage.getItem('pw_upd')||0);if(!m||m.t<=cur)return say('이미 최신 버전이에요');
+ const cur=Math.max(PW_BUILD,+localStorage.getItem('pw_upd')||0);if(!m||m.t<=cur){/* 깃허브에만 올린 경우: 사이트의 파일이 더 새것인지 확인 */
+   let site=0;try{const f=await fetch(location.pathname,{cache:'reload'});if(f.ok)site=+((await f.text()).match(/window\.PW_BUILD=(\d+)/)||[])[1]||0}catch(e){}
+   if(site>cur){say('새 버전을 받았어요');return askReload()}return say('이미 최신 버전이에요')}
  let b='';for(let i=0;i<m.n;i++){say('내려받는 중 '+(i+1)+'/'+m.n);b+=await api('GET','/upd/data/'+m.t+'/'+i)}
  const z=await(await fetch('data:application/gzip;base64,'+b)).blob();
  const html=await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).text();
  await new Promise((ok,no)=>{const r=indexedDB.open('pwupd',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=no;
   r.onsuccess=()=>{const x=r.result.transaction('f','readwrite');x.objectStore('f').put(html,'html');x.oncomplete=ok;x.onerror=x.onabort=no}});
- localStorage.setItem('pw_upd',m.t);location.reload()}catch(e){say('업데이트 실패: '+(e&&e.message||'저장 오류'))}finally{busy(false)}};
+ localStorage.setItem('pw_upd',m.t);say('업데이트를 받았어요');askReload()}catch(e){say('업데이트 실패: '+(e&&e.message||'저장 오류'))}finally{busy(false)}};
+const askReload=()=>{if(document.getElementById('mnRl'))return;const bg=mk('div',document.body,{id:'mnRl'});bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;padding:16px';
+ const d=mk('div',bg);d.style.cssText='margin:auto;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;padding:18px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4;text-align:center';d.setAttribute('role','alertdialog');
+ mk('b',d,{textContent:'업데이트 준비 완료'});mk('span',d,{textContent:'새로고침해 주세요.'});mk('button',d,{textContent:'↻ 새로고침',onclick:()=>location.reload()}).focus();mk('button',d,{textContent:'나중에',onclick:()=>bg.remove()})};
 const mk=(tag,p,o)=>{const e=Object.assign(document.createElement(tag),o);p&&p.appendChild(e);return e};
 const pack=async h=>{const z=await new Response(new Blob([h]).stream().pipeThrough(new CompressionStream('gzip'))).blob();return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(z)})};
 /* 다음 버전 = 지금까지 가장 높은 번호 + 1. 9 다음은 왼쪽 자리로 올림 (0.5.9 → 0.6.0) */
@@ -9614,6 +9619,27 @@ const ghWatch=async(tok,sha,after)=>{const seq=++ghSeq;document.getElementById('
 /* 지금 최신 버전의 이름: 기록과 서버 중 가장 높은 번호 */
 const latestVer=(names,live)=>{const done=names.some(x=>/^v?\s*0\.6\.0(?!\d)/i.test(x.trim()));let l=String(live||'').trim();if(!done)l=l.replace(/^(v?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2');
  let top='',best=-1;for(const x of [...names,l]){const m=x.trim().match(/^v?\s*(\d+)\.(\d+)\.(\d+)/i);if(!m)continue;const k=+m[1]*1e6+ +m[2]*1e3+ +m[3];if(k>best){best=k;top=x.trim()}}return top};
+/* 비상 버전 다운로드: 메인 메뉴에서 상급 관리자가 SecretVersion 을 대소문자까지 맞게 치면 열린다 (e.code 를 같이 써서 한글 입력 상태에서도 된다) */
+let seq='';addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(Shift|CapsLock)/.test(e.code)||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ const m=document.getElementById('mnV');if(!m||!m.getClientRects().length||getComputedStyle(m).visibility==='hidden'){seq='';return}
+ const ch=/^[a-zA-Z]$/.test(e.key)?e.key:/^Key[A-Z]$/.test(e.code)?(e.shiftKey?e.code[3]:e.code[3].toLowerCase()):' ';/* 대소문자 구별. 한글 상태는 Shift 로 판단 */
+ seq=(seq+ch).slice(-13);if(seq==='SecretVersion'){seq='';emergency()}},true);
+async function emergency(){if(document.getElementById('mnEm')||!au||!au.currentUser)return;try{await api('GET','/admin/check')}catch(e){return}
+ if(document.getElementById('mnEm'))return;
+ const bg=mk('div',document.body,{id:'mnEm'});bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;padding:16px';
+ const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';box.setAttribute('role','dialog');
+ mk('b',box,{textContent:'비상 버전 다운로드'});mk('div',box,{textContent:document.getElementById('mnV').textContent}).style.cssText='text-align:center;color:#d9b45a;font-size:13px';
+ const now=mk('button',box,{textContent:'올라가 있는 버전 내려받기'}),list=mk('div',box),out=mk('small',box,{textContent:'이전 버전을 불러오는 중…'});list.style.cssText='overflow:auto;min-height:80px;max-height:50vh';
+ mk('button',box,{textContent:'닫기',onclick:()=>bg.remove()});
+ const gh=async(u,accept)=>{let t='';try{t=localStorage.getItem('pw_ghtok')||''}catch(e){}const r=await fetch(u,{cache:'no-store',headers:{Accept:accept,...(t?{Authorization:'Bearer '+t}:{})}});if(!r.ok)throw new Error('깃허브 오류 '+r.status);return r};
+ const unz=async b64=>new Response((await(await fetch('data:application/gzip;base64,'+b64)).blob()).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+ const save=async(btn,name,get)=>{btn.disabled=true;out.textContent=name+' 내려받는 중…';try{await api('GET','/admin/check');const url=URL.createObjectURL(new Blob([await get()],{type:'text/html'})),a=mk('a',box,{href:url,download:'index.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);out.textContent=name+' 파일을 내려받았어요'}catch(e){out.textContent='내려받기 실패: '+e.message}btn.disabled=false};
+ now.onclick=()=>save(now,'올라가 있는 버전',async()=>{const m=await api('GET','/upd/meta');if(!m)throw new Error('올라가 있는 버전이 없어요');let b='';for(let i=0;i<m.n;i++)b+=await api('GET','/upd/data/'+m.t+'/'+i);return unz(b)});
+ const row=(title,note,get)=>{const d=mk('details',list);d.style.cssText='border-top:1px solid #3a372e;padding:6px 0';mk('summary',d,{textContent:title}).style.cursor='pointer';mk('div',d,{textContent:note}).style.cssText='white-space:pre-wrap;font-size:12px;opacity:.75;margin:4px 0';const b=mk('button',d,{textContent:'⬇ 이 버전 다운로드'});b.onclick=()=>save(b,title,get)};
+ try{const u=GHF.replace(/\/contents\/.*/,'/commits?path=index.html&per_page=100');
+  for(let p=1;p<=5;p++){const a=await(await gh(u+'&page='+p,'application/vnd.github+json')).json();for(const c of a){const[head,...rest]=c.commit.message.split('\n');row(head.slice(0,50)+' · '+new Date(c.commit.committer.date).toLocaleDateString('ko-KR')+' · '+c.sha.slice(0,7),rest.join('\n').trim(),async()=>(await gh(GHF+'?ref='+c.sha,'application/vnd.github.raw+json')).blob())}if(a.length<100)break}
+  out.textContent=''}catch(e){out.textContent='목록을 못 받았어요: '+e.message}
+ row('V 0.0.0 Pre-alpha · 2026. 12. 20.','',()=>unz(document.getElementById('v000').textContent.trim()))}
 F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;overflow:auto;padding:16px';
  const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
  const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t});const e=mk(tag,l,o);e.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return e};
