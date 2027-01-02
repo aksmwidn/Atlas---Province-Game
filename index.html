@@ -1,102 +1,9 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
-<script id="pwLocationIntroScript">
-/* 메인 메뉴에 들어가기 전에 위치 사용 목적을 안내한다. */
-(()=>{
- try{window.pwGeoOff=localStorage.getItem('pw_geo_off')==='1'}catch(e){window.pwGeoOff=false}
- /* 휴대폰: PC 배치를 같은 비율 그대로 화면에 맞춰 줄인다 */
- {const r=document.documentElement,fit=()=>{const m=matchMedia('(pointer:coarse)').matches||innerWidth<600,k=m?Math.max(.5,Math.min(1,innerWidth/540,innerHeight/760)):1;r.classList.toggle('pwm',k<1);r.style.setProperty('--pwk',k)};
-  fit();addEventListener('resize',fit);
-  const st=document.createElement('style');st.textContent=`
-  html.pwm #mnM>.mnW{width:460px;zoom:var(--pwk)}
-  html.pwm #mnM.talk>.mnW{margin-top:calc(92px / var(--pwk))}
-  html.pwm #mnV,html.pwm #mnS{zoom:var(--pwk)}
-  html.pwm #mnM .mnLogo b,html.pwm #pwLocationIntro .mnLogo b{font-size:104px}
-  html.pwm #mnM .mnLogo p span,html.pwm #pwLocationIntro .mnLogo p span{font-size:21px}
-  html.pwm #pwLocationIntro>.mnLogo{width:460px;zoom:var(--pwk)}
-  html.pwm #pwLocationIntro .pw-location-content,html.pwm #pwLocationIntro .pw-location-footer{width:520px;zoom:var(--pwk)}
-  html.pwm #pwLocationIntro .pw-location-content p{font-size:19px}
-  html.pwm #pwLocationIntro .pw-location-content .pw-location-purpose{font-size:12px}`;
-  document.head.appendChild(st)}
- // 위치는 같은 탭에서 한 번만 요청하고 반올림한 좌표만 보관한다.
- window.pwResolveGeo=()=>new Promise(resolve=>{
-  if(window.pwGeoOff)return resolve({position:null,denied:true});
-  const save=value=>{try{sessionStorage.setItem('pw_geo_session',JSON.stringify(value))}catch(e){}resolve(value)};
-  try{const saved=JSON.parse(sessionStorage.getItem('pw_geo_session')||'null');
-   if(saved&&(saved.denied||Number.isFinite(saved.position?.coords?.latitude)&&Number.isFinite(saved.position?.coords?.longitude)))return resolve(saved)
-  }catch(e){}
-  if(!navigator.geolocation)return save({position:null,denied:true});
-  try{navigator.geolocation.getCurrentPosition(
-   position=>save({position:{coords:{latitude:+position.coords.latitude.toFixed(2),longitude:+position.coords.longitude.toFixed(2)}},denied:false}),
-   ()=>save({position:null,denied:true}),{maximumAge:60000,timeout:15000}
-  )}catch(e){save({position:null,denied:true})}
- });
- if(location.hash==='#play'||/[?&]room=/.test(location.search))return;
- if(window.pwGeoOff){window.pwLocationIntro=Promise.resolve({position:null,denied:true});return}
- // '권한 요청 끄기'가 꺼져 있으면 페이지를 열거나 새로고침할 때마다 안내 화면부터 다시 묻는다.
- // 단, 게임 안쪽 창에서 처음 화면으로 돌아올 때는 이번에 받은 응답을 그대로 쓴다.
- let inShell=false;try{inShell=window.parent!==window&&!!window.parent.pwShell}catch(e){}
- if(inShell)try{
-  const saved=JSON.parse(sessionStorage.getItem('pw_geo_session')||'null');
-  if(saved&&(saved.denied||Number.isFinite(saved.position?.coords?.latitude)&&Number.isFinite(saved.position?.coords?.longitude))){
-   window.pwLocationIntro=Promise.resolve(saved);return;
-  }
- }catch(e){}
- else try{sessionStorage.removeItem('pw_geo_session')}catch(e){}
- const root=document.documentElement;
- root.classList.add('pw-location-pending');
- const style=document.createElement('style');
- style.textContent=`
- html.pw-location-pending{background:#000!important}
- html.pw-location-pending body{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
- #pwLocationIntro{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;opacity:1;transition:opacity .38s ease; font-family:system-ui,"Noto Sans KR",sans-serif}
- #pwLocationIntro>.mnLogo{flex:none;box-sizing:border-box;width:min(460px,92vw);margin:auto 0 16px;padding-top:24px;text-align:center;opacity:1;transition:opacity .22s ease}
- #pwLocationIntro.pw-location-leaving>.mnLogo{opacity:0}
- #pwLocationIntro .pw-location-content{flex:none;margin:0 0 auto;padding-bottom:24px;width:calc(100% - 24px);text-align:center;opacity:1;transition:opacity .22s ease}
- #pwLocationIntro .pw-location-content p{margin:0 0 14px;color:#fff;font-size:min(19px,3.6vw);white-space:nowrap;font-weight:400;line-height:1.65;word-break:keep-all}
- #pwLocationIntro .pw-location-footer{flex:none;margin:0;padding:0 24px calc(16px + env(safe-area-inset-bottom,0px));color:#777;font-size:11px;line-height:1.5;text-align:center;word-break:keep-all;transition:opacity .22s ease}
- #pwLocationIntro.pw-location-leaving .pw-location-footer{opacity:0}
- #pwLocationIntro button{border:0;border-radius:6px;background:#fff;color:#000;box-shadow:none;font:600 15px/1.4 system-ui,"Noto Sans KR",sans-serif;padding:11px 25px;cursor:pointer;transition:transform .16s ease}
- #pwLocationIntro .pw-location-content .pw-location-purpose{margin:0 0 24px;color:#aaa;font-size:min(12px,2.5vw);white-space:nowrap;line-height:1.5;word-break:keep-all}
- #pwLocationIntro button:hover{transform:scale(.96);color:#000;background:#fff}
- #pwLocationIntro button,#pwLocationIntro button:focus{outline:2px solid #fff;outline-offset:4px}
- #pwLocationIntro.pw-location-leaving .pw-location-content{opacity:0;pointer-events:none}
- #pwLocationIntro.pw-location-reveal{opacity:0;pointer-events:none}
- @media(prefers-reduced-motion:reduce){#pwLocationIntro,#pwLocationIntro>.mnLogo,#pwLocationIntro .pw-location-footer,#pwLocationIntro .pw-location-content,#pwLocationIntro button{transition-duration:.01ms}}
- `+".mnLogo{margin:0 0 26px;color:#fff;font-family:\"Cinzel\",\"Trajan Pro\",Georgia,\"Times New Roman\",serif;line-height:1}\n.mnLogo svg{display:block;width:74px;height:74px;margin:0 auto -8px;filter:drop-shadow(0 3px 5px #000c)}\n.mnLogo .rg{transform-origin:50px 50px;animation:mnRg 40s linear infinite}@keyframes mnRg{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mnLogo .rg{animation:none}}\n.mnLogo p{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}.mnLogo p span{margin:0;flex:none}\n.mnLogo p::before,.mnLogo p::after{content:'◆';flex:1;min-width:0;font-size:9px;color:#f0d77a;line-height:9px;background:linear-gradient(90deg,transparent,#c9ad5c) left center/calc(100% - 12px) 1px no-repeat;text-align:right;text-shadow:0 1px 2px #000}\n.mnLogo p::after{text-align:left;background:linear-gradient(90deg,#c9ad5c,transparent) right center/calc(100% - 12px) 1px no-repeat}\n.mnLogo b{display:block;font-size:clamp(62px,19vw,104px);font-weight:700;letter-spacing:.02em;text-shadow:0 1px 0 #000,0 4px 0 #000a,0 8px 26px #000}\n.mnLogo span{display:block;width:max-content;margin:6px auto 0;padding:7px 26px 8px;font-size:clamp(15px,4.6vw,21px);font-weight:700;letter-spacing:.3em;text-indent:.3em;text-shadow:0 1px 2px #000;background:linear-gradient(#171613,#050504);border:1px solid #6b6556;border-radius:2px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #2d2a23,0 5px 14px #000a}";
- document.head.appendChild(style);
- const panel=document.createElement('div');
- panel.id='pwLocationIntro';
- panel.setAttribute('role','dialog');
- panel.setAttribute('aria-modal','true');
- panel.setAttribute('aria-labelledby','pwLocationMessage');
- panel.innerHTML="<h1 class=\"mnLogo\" aria-label=\"Atlas Province Game\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle class=\"rg\" cx=\"50\" cy=\"50\" r=\"40\" fill=\"none\" stroke=\"#c9ad5c\" stroke-width=\"3\" stroke-dasharray=\"1 4.236\"/><g fill=\"none\" stroke=\"#c9ad5c\" stroke-width=\"2\"><circle cx=\"50\" cy=\"50\" r=\"33\"/><ellipse cx=\"50\" cy=\"50\" rx=\"15\" ry=\"33\"/><path d=\"M17 50h66M22 33h56M22 67h56\"/></g><path fill=\"#f0d77a\" stroke=\"#000\" stroke-width=\"1\" d=\"M50 2l6 18-6-4-6 4zM50 98l-6-18 6 4 6-4zM2 50l18-6-4 6 4 6zM98 50l-18 6 4-6-4-6z\"/></svg><b>Atlas</b><p><span>Province Game</span></p></h1>"+'<div class="pw-location-content"><p id="pwLocationMessage">위치 확인 요청은 현재 위치의 날씨를 확인하기 위함입니다.<br>거부하셔도 괜찮습니다.</p><p class="pw-location-purpose">사용 용도: 현재 위치의 날씨에 맞춰 시작 화면에 비와 눈 등의 날씨 효과를 표시합니다.</p><button type="button">알겠습니다.</button></div><p class="pw-location-footer">메인 메뉴 설정에서 위치 확인 권한 요청 끄기 토글 스위치를 통해 위치 확인 권한 요청을 막을 수 있습니다.</p>';
- root.appendChild(panel);
- const button=panel.querySelector('button');
- let finish;
- window.pwLocationIntro=new Promise(resolve=>{finish=resolve});
- const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const result=window.pwResolveGeo();
- button.addEventListener('click',async()=>{
-  button.disabled=true;
-  const value=await result;
-  finish(value);
-  panel.classList.add('pw-location-leaving');
-  await delay(230);
-  root.classList.remove('pw-location-pending');
-  panel.classList.add('pw-location-reveal');
-  await delay(400);
-  panel.remove();
-  style.remove();
- },{once:true});
- button.focus({preventScroll:true});
-})();
-</script>
-<title>프로빈스 워즈 – 나만의 국가</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>프로빈스 워즈 – 나만의 국가</title>
 <meta name="claude:search" content="하츠오브아이언4 스타일 지도 전략게임. 주 단위로 영토를 칠해 나만의 국가를 만들고, 사단·군단·집단군, 전선과 공세선, 상륙작전으로 전쟁을 치르는 실시간 일시정지 시뮬레이션.">
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1f24">
 <script>
 /* 망치 버튼으로 받은 새 버전 실행. 주소 뒤에 ?noupd 를 붙이면 해제 */
-window.PW_BUILD=1798843885176;
+window.PW_BUILD=1798854423408;
 (()=>{if(window.__pwUpd)return;let t=0;try{if(/[?&]noupd/.test(location.search))localStorage.removeItem('pw_upd');t=+localStorage.getItem('pw_upd')||0}catch(e){}
 if(t<=PW_BUILD)return;window.__pwUpd=1;document.write('<plaintext style="display:none">'); /* 아래의 현재 버전은 실행되지 않게 글자로만 읽힌다 */
 const bad=()=>{localStorage.removeItem('pw_upd');location.reload()};
@@ -352,10 +259,10 @@ if(T===window)addEventListener('pagehide',()=>{if(d.fullscreenElement)window.nam
 <script>
 /* 메인 메뉴가 떠 있는 동안(시연)은 저장·소리를 막고, 플레이를 누르면 #play 로 새로 불러온다 */
 window.mnDemo=location.hash!=='#play'&&!/[?&]room=/.test(location.search);
-if(location.hash==='#play')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search);
 if(window.mnDemo){addEventListener('beforeunload',e=>e.stopImmediatePropagation(),true);
  try{const I=window.indexedDB;Object.defineProperty(window,'indexedDB',{configurable:true,value:I&&{open:(n,...a)=>n==='pwupd'||n==='firebaseLocalStorageDb'?I.open(n,...a):null,deleteDatabase:()=>null}})}catch(e){}
- const S=Storage.prototype,W=S.setItem,D=S.removeItem,ok=k=>/^(firebase:|pw_upd$|pw_li$|pw_geo_session$|pw_geo_off$)/.test(k);S.setItem=function(k,v){if(ok(k))W.call(this,k,v)};S.removeItem=function(k){if(ok(k))D.call(this,k)};S.clear=()=>{};HTMLMediaElement.prototype.play=()=>Promise.resolve();window.AudioContext=window.webkitAudioContext=undefined}
+ const S=Storage.prototype,W=S.setItem,D=S.removeItem,ok=k=>/^(firebase:|pw_upd$|pw_li$)/.test(k);S.setItem=function(k,v){if(ok(k))W.call(this,k,v)};S.removeItem=function(k){if(ok(k))D.call(this,k)};S.clear=()=>{};HTMLMediaElement.prototype.play=()=>Promise.resolve();window.AudioContext=window.webkitAudioContext=undefined}
 </script>
 <style>*{font-variant-emoji:text}</style>
 <style id="mnSk">
@@ -389,56 +296,12 @@ if(window.mnDemo){addEventListener('beforeunload',e=>e.stopImmediatePropagation(
 .mnVbox summary{cursor:pointer;font-weight:700;color:#e0c766}
 </style>
 <div id="mnM">
-<div class="mnW"><h1 class="mnLogo" aria-label="Atlas Province Game"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="40" fill="none" stroke="#c9ad5c" stroke-width="3" stroke-dasharray="1 4.236"/><g fill="none" stroke="#c9ad5c" stroke-width="2"><circle cx="50" cy="50" r="33"/><ellipse cx="50" cy="50" rx="15" ry="33"/><path d="M17 50h66M22 33h56M22 67h56"/></g><path fill="#f0d77a" stroke="#000" stroke-width="1" d="M50 2l6 18-6-4-6 4zM50 98l-6-18 6 4 6-4zM2 50l18-6-4 6 4 6zM98 50l-18 6 4-6-4-6z"/></svg><b>Atlas</b><p><span>Province Game</span></p></h1><div class="mnBx"><div class="mnTf"></div><div class="mnSb"><button id="mnPl">▶ 플레이</button><div class="row2"><button id="mnAc">계정 로그인</button><button id="mnUp"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M2 7l5-5h6l4 4-2 2-2-2-1 1 10 12-3 3L9 10l-1 1-2-2-1 1z"/></svg> 자동 업데이트</button><button id="mnFl" hidden title="최신 게임 파일 올리기" aria-label="최신 게임 파일 올리기"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM13 4v5h5z"/></svg></button></div>
-<div id="mnSettingsArea" hidden>
- <button type="button" id="mnSettingsButton" aria-controls="mnSettings" aria-haspopup="dialog" aria-expanded="false">⚙ 설정</button>
-</div>
-</div></div></div>
-<dialog id="mnSettings" aria-labelledby="mnSettingsTitle">
- <strong id="mnSettingsTitle">설정</strong>
- <label><span>위치 확인 권한 요청 끄기</span><input id="mnGeoSwitch" type="checkbox" role="switch"></label>
- <small>이 브라우저에서 위치 요청과 위치 기반 날씨 조회를 끕니다.</small>
- <button type="button" id="mnSettingsBack">← 뒤로가기</button>
-</dialog>
-<div id="mnV"  role="button" tabindex="0">❧ 버전 기록</div><div id="mnS">배경 불러오는 중…</div></div>
-<style>
- #mnSettingsArea{position:relative;clear:both;flex:none;margin:0;width:100%}
- #mnM #mnSettingsButton{display:block!important;visibility:visible!important;opacity:1!important;width:100%;margin:0;padding:9px 12px}
- #mnSettings{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;text-align:left;background:#1b1a16;border:1px solid #6b6556;border-radius:6px;color:#e8e2d0;box-shadow:0 16px 50px #000a;font-family:system-ui,sans-serif}
- #mnSettings:not([open]){display:none!important}
- #mnSettings::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
- #mnSettings strong{display:block;font-size:20px;margin-bottom:18px}
- #mnSettings label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;cursor:pointer}
- #mnSettings input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:38px;height:22px;border:1px solid #797361;border-radius:20px;background:#37352e;cursor:pointer;margin:0}
- #mnSettings input:before{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#e8e2d0;transition:transform .18s ease}
- #mnSettings input:checked{background:#78652c;border-color:#cdb869}
- #mnSettings input:checked:before{transform:translateX(16px)}
- #mnSettings small{display:block;margin-top:8px;color:#bdb6a2;font-size:12px;line-height:1.5}
- #mnSettingsBack{display:block;width:100%;margin-top:20px;padding:9px 12px;border:1px solid #5d5748;background:#302d25;color:#e8e2d0;cursor:pointer}
- #mnSettings :focus-visible{outline:2px solid #cdb869;outline-offset:3px}
-</style>
-<script>
-(()=>{
- const button=document.getElementById('mnSettingsButton'),panel=document.getElementById('mnSettings'),toggle=document.getElementById('mnGeoSwitch');
- if(!button||!panel||!toggle)return;
- button.addEventListener('click',()=>{panel.showModal();button.setAttribute('aria-expanded','true')});
- document.getElementById('mnSettingsBack').addEventListener('click',()=>panel.close());
- panel.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');button.focus()});
- toggle.checked=!!window.pwGeoOff;
- toggle.addEventListener('change',async()=>{
-  window.pwGeoOff=toggle.checked;
-  try{localStorage.setItem('pw_geo_off',window.pwGeoOff?'1':'0')}catch(e){}
-  if(window.pwGeoOff){dispatchEvent(new CustomEvent('pwGeoChanged',{detail:{position:null,denied:true}}));return}
-  const value=await window.pwResolveGeo();
-  if(!window.pwGeoOff)dispatchEvent(new CustomEvent('pwGeoChanged',{detail:value}));
- });
-})();
-</script>
+<div class="mnW"><h1 class="mnLogo" aria-label="Atlas Province Game"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="40" fill="none" stroke="#c9ad5c" stroke-width="3" stroke-dasharray="1 4.236"/><g fill="none" stroke="#c9ad5c" stroke-width="2"><circle cx="50" cy="50" r="33"/><ellipse cx="50" cy="50" rx="15" ry="33"/><path d="M17 50h66M22 33h56M22 67h56"/></g><path fill="#f0d77a" stroke="#000" stroke-width="1" d="M50 2l6 18-6-4-6 4zM50 98l-6-18 6 4 6-4zM2 50l18-6-4 6 4 6zM98 50l-18 6 4-6-4-6z"/></svg><b>Atlas</b><p><span>Province Game</span></p></h1><div class="mnBx"><div class="mnTf"></div><div class="mnSb"><button id="mnPl">▶ 플레이</button><div class="row2"><button id="mnAc">계정 로그인</button><button id="mnUp"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M2 7l5-5h6l4 4-2 2-2-2-1 1 10 12-3 3L9 10l-1 1-2-2-1 1z"/></svg> 자동 업데이트</button><button id="mnFl" hidden title="최신 게임 파일 올리기" aria-label="최신 게임 파일 올리기"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM13 4v5h5z"/></svg></button><input id="mnFi" type="file" accept=".html" hidden></div></div></div></div><div id="mnV" role="button" tabindex="0">❧ 버전 기록</div><div id="mnS">배경 불러오는 중…</div></div>
 <script>
 (()=>{const M=document.getElementById('mnM');
 if(!window.mnDemo){M.remove();return}
 addEventListener('error',e=>{const t=document.getElementById('mnS');if(t)t.textContent='배경 오류: '+e.message});
-const key=e=>{if(document.getElementById('mnSettings')?.open)return;const typing=e.target&&e.target.closest&&e.target.closest('input,textarea,select');/* 입력칸에서는 글자·붙여넣기를 막지 않는다 */if(!typing&&!['Tab','Enter',' ','F5','F12'].includes(e.key))e.preventDefault();e.stopImmediatePropagation()};
+const key=e=>{if(!['Tab','Enter',' ','F5','F12'].includes(e.key))e.preventDefault();e.stopImmediatePropagation()};
 addEventListener('keydown',key,true);
 const P=document.getElementById('mnPl');
 P.onclick=()=>{P.disabled=true;P.textContent='불러오는 중…';document.querySelectorAll('input,select,textarea').forEach(e=>e.setAttribute('autocomplete','off'));if(window.top!==window){location.hash='play';location.reload();return}
@@ -457,10 +320,18 @@ const Y=D.getFullYear(),m=D.getMonth()+1,d=D.getDate(),h=D.getHours(),md=m*100+d
 /* 음력 명절의 양력 날짜 (2026~2035) */
 const lunar=list=>{const v=list[Y-2026];if(!v)return 999;const a=new Date(Y,Math.floor(v/100)-1,v%100);return Math.abs(Math.round((new Date(Y,m-1,d)-a)/864e5))};
 const seol=lunar([217,207,127,213,203,123,211,131,219,208])<=1,chu=lunar([925,915,1003,922,912,1001,919,908,927,916])<=1;
-const F=[],add=(k,n,c)=>(k!=='emoji'||/[ㄱ-ㅎ]/.test(c[0]))&&F.push({k,n,c}),deco=[];let title='',fire=0,star=false,moon=false,fly=0,santa=0,bolt=0;
+const F=[],add=(k,n,c)=>(k!=='emoji'||/[ㄱ-ㅎ]/.test(c[0]))&&F.push({k,n,c}),deco=[];let title='',fire=0,star=night,moon=night,fly=0,santa=0,bolt=0;
 const leaf=['#c9321f','#e2571e','#a82015','#ef8a1d'],pink=['#ffc4d6','#ffdbe6','#ff9fbd'],party=['#ff5a5a','#ffd23f','#4fc3f7','#81e07a','#c58bff'];
- /* 비·눈은 계절이 아니라 실제 날씨를 따른다 (아래 '실시간 날씨') */
-if(md===1231||md===101){fire=1;title=md===1231?`✺ ${Y}년의 마지막 날`:`✺ ${Y}년 새해 복 많이 받으세요`;add('confetti',50,party);deco.push('✺')}
+if(m===12||m<=2){add('snow',m===2?90:160,['#fff','#e8f4ff']);deco.push('☃','♠');title='❄ 겨울'}
+else if(m===3){add('petal',60,['#fff2f4','#ffc9d2']);add('emoji',8,['☘']);deco.push('☘','❀','☘');title='☘ 새봄'}
+else if(m===4){add('petal',150,pink);deco.push('❀','❀','✾');title='❀ 벚꽃의 계절'}
+else if(m===5){add('seed',60,['#fff']);add('petal',40,['#fff','#f3ffd9']);deco.push('✿','☘','✿','✾');title='☘ 신록의 5월'}
+else if(m===6||m===7){add('rain',m===7?220:140,['#a9d4ff']);deco.push('♣','☂');bolt=m===7;title='☂ 장마철';fly=night&&m===6?25:0}
+else if(m===8){add('seed',20,['#fff7c2']);deco.push('✿','◒','✿','☀');fly=night?40:0;star=night;title='✿ 한여름'}
+else if(m===9){add('maple',45,['#d9a520','#e2771e','#9aa531']);add('ginkgo',20,['#c9cf3a','#e8c62a']);deco.push('❦','●','❦');title='❦ 가을의 시작'}
+else if(m===10){add('maple',120,leaf);add('ginkgo',40,['#f2c318','#ffd93d']);deco.push('♠','●','♣');title='♦ 단풍'}
+else{add('maple',60,['#8a4a1c','#b06a24','#a82015']);add('ginkgo',100,['#f2c318','#e8b10c','#ffd93d']);deco.push('●','❦');title='❦ 늦가을'}
+if(md>=1231||md<=103){fire=1;title=md===1231?`✺ ${Y}년의 마지막 날`:`✺ ${Y}년 새해 복 많이 받으세요`;add('confetti',50,party);deco.push('✺')}
 if(seol){title='▮ 설날, 새해 복 많이 받으세요';add('emoji',14,['▮','◎']);deco.push('♦','◇','♦')}
 if(md===214){title='♥ 밸런타인데이';add('emoji',30,['♥','♥','▬'])}
 if(md===301){title='☯ 삼일절';add('emoji',20,['☯'])}
@@ -474,10 +345,9 @@ if(md===815){title='☯ 광복절';fire=1;add('emoji',20,['☯'])}
 if(chu){title='● 풍성한 한가위';moon=2;star=true;add('emoji',10,['●']);deco.push('☘','◎','❦')}
 if(md===1003){title='☯ 개천절';add('emoji',18,['☯'])}
 if(md===1009){title='ㄱㄴㄷ 한글날';add('emoji',45,[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅎㅏㅓㅗㅜ한글'])}
-if(md===1031){title='◉ 핼러윈';add('emoji',14,['♠','☁','●']);deco.push('◉','✳','◉','◉')}
+if(md>=1025&&md<=1031){title='◉ 핼러윈';add('emoji',14,['♠','☁','●']);deco.push('◉','✳','◉','◉')}
 if(md===1111){title='∥ 빼빼로데이';add('emoji',30,['∥','▬'])}
-if(md===1224||md===1225){title='♠ 메리 크리스마스';santa=1;add('emoji',10,['▩','♪','★']);deco.push('♠','▩','♞','♠')}
- if(title)star=night; /* 별·별똥별도 특별한 날에만 */
+if(md>=1220&&md<=1226){title='♠ 메리 크리스마스';santa=1;add('emoji',10,['▩','♪','★']);deco.push('♠','▩','♞','♠')}
 const zn='원숭이 닭 개 돼지 쥐 소 호랑이 토끼 용 뱀 말 양'.split(' ');
 /* 띠는 설날 전이면 지난해 기준 */
 const sv=[217,207,127,213,203,123,211,131,219,208][Y-2026],zy=md<(sv||204)?Y-1:Y;
@@ -506,13 +376,6 @@ function size(){W=C.width=innerWidth;H=C.height=innerHeight;P=[];const sc=Math.m
  S=Array.from({length:110},()=>[R(0,W),R(0,H*.7),R(.5,1.6),R(0,7)])}
 function sky(T){
  if(night||dusk){const s=x.createLinearGradient(0,0,0,H);s.addColorStop(0,night?'#040a2466':'#7a2d6a33');s.addColorStop(1,night?'#0000':'#ff8a3040');x.fillStyle=s;x.fillRect(0,0,W,H)}
- if(sky_==='cloud0'||sky_.startsWith('rain')||sky_.startsWith('storm')){
-  x.fillStyle='#66758b25';x.fillRect(0,0,W,H);
- }
- if(sky_==='clear0'&&!night&&!dusk){
-  const g=x.createRadialGradient(W*.84,H*.08,0,W*.84,H*.08,Math.max(W,H)*.7);
-  g.addColorStop(0,'#ffe6a044');g.addColorStop(1,'#ffe6a000');x.fillStyle=g;x.fillRect(0,0,W,H);
- }
  if(star){x.fillStyle='#fff';for(const[a,b,r,o]of S){x.globalAlpha=.4+.4*Math.sin(T/600+o);x.fillRect(a,b,r,r)}x.globalAlpha=1}}
 /* 제목과 플레이 상자 윗면에 쌓이는 눈·꽃잎·낙엽 */
 const box=M.querySelector('.mnW'),O=document.createElement('canvas'),o=O.getContext('2d'),UP=70;let surf=[],heap=[];
@@ -524,8 +387,8 @@ function stick(k,col,sz,a,rx){const f=surf.find(f=>rx>f.l+2&&rx<f.r-2);if(!f)ret
 function pileInit(){const r=box.getBoundingClientRect();O.width=box.offsetWidth;O.height=UP+40;
  surf=['.mnLogo span','.mnSb'].map(n=>{const b=box.querySelector(n).getBoundingClientRect();return{l:b.left-r.left,r:b.right-r.left,y:b.top-r.top}});
  heap=new Float32Array(Math.ceil(O.width/4));
- for(const f of F){if(!/petal|confetti/.test(f.k))continue;
-  for(let i=0,n=f.n/5;i<n;i++){const q=make(f.k,f.c);stick(f.k,q.col,q.s,q.a,R(0,O.width))}}}
+ for(const f of F){if(!/snow|petal|maple|ginkgo|confetti/.test(f.k))continue;
+  for(let i=0,n=f.k==='snow'?O.width*.7:f.n/5;i<n;i++){const q=make(f.k,f.c);stick(f.k,q.col,q.s,q.a,R(0,O.width))}}}
 function land(p,y0,wr){if(p.k==='balloon'||p.k==='emoji')return false;
  const rx=p.x-wr.left,f=surf.find(f=>rx>f.l+2&&rx<f.r-2);if(!f)return false;
  const top=wr.top+f.y-heap[rx>>2];if(!(y0<=top&&p.y>=top))return false;
@@ -540,390 +403,11 @@ function tick(T){if(!M.isConnected||M.classList.contains('out'))return;requestAn
   put(x,p,p.x,p.y);
   if(p.k==='balloon'){if(p.y<-60)Object.assign(p,make(p.k,p.cols))}else if(p.y>p.end){Object.assign(p,make(p.k,p.cols))}}
  if(fire&&Math.random()<.035){const a=R(W*.08,W*.92),b=R(H*.08,H*.45),c=pick(party);for(let i=0;i<48;i++){const r=i/48*6.283,v=R(1,4);B.push({x:a,y:b,vx:Math.cos(r)*v,vy:Math.sin(r)*v,c,l:40})}}
- if(fog){x.fillStyle='#cfd6da30';x.fillRect(0,0,W,H)}
-  B=B.filter(o=>o.l-->0);for(const o of B){if(o.ring){x.strokeStyle=`rgba(190,225,255,${o.l/14})`;x.beginPath();x.ellipse(o.x,o.y,13-o.l,(13-o.l)/3,0,0,7);x.stroke()}else{o.x+=o.vx;o.y+=o.vy;o.vy+=.05;x.globalAlpha=o.l/40;x.fillStyle=o.c;x.fillRect(o.x,o.y,3,3);x.globalAlpha=1}}
+ B=B.filter(o=>o.l-->0);for(const o of B){if(o.ring){x.strokeStyle=`rgba(190,225,255,${o.l/14})`;x.beginPath();x.ellipse(o.x,o.y,13-o.l,(13-o.l)/3,0,0,7);x.stroke()}else{o.x+=o.vx;o.y+=o.vy;o.vy+=.05;x.globalAlpha=o.l/40;x.fillStyle=o.c;x.fillRect(o.x,o.y,3,3);x.globalAlpha=1}}
  for(let i=0;i<fly;i++){const a=(i*149+Math.sin(T/1700+i)*60)%W,b=H-50-(i*61)%(H*.4)+Math.cos(T/1100+i*2)*30;x.globalAlpha=.5+.5*Math.sin(T/300+i);x.fillStyle='#dcff6a';x.beginPath();x.arc(a,b,2.5,0,7);x.fill();x.globalAlpha=1}
  if(star&&T%7000<700){const k=(T%7000)/700,a=W*.7-k*260,b=60+k*140;x.strokeStyle=`rgba(255,255,255,${1-k})`;x.beginPath();x.moveTo(a,b);x.lineTo(a+60,b-32);x.stroke()}
  if(bolt&&T%9000<120){x.fillStyle='#ffffff55';x.fillRect(0,0,W,H)}}
 addEventListener('resize',()=>{if(M.isConnected){size();pileInit()}});size();pileInit();document.fonts&&document.fonts.ready.then(pileInit);requestAnimationFrame(tick);
- /* 현재 관측값을 우선 사용하고 평범한 날씨에는 계절별 기본값을 적용한다. */
- const base=F.slice();let sky_='',fog=0,weatherLat=null,lastCode=null;
- function snowWindow(now=new Date()){return (now.getMonth()===11&&now.getDate()>=20)||now.getMonth()===0}
- function seasonal(now=new Date(),lat=weatherLat){
-  const month=now.getMonth(), southern=lat!==null&&lat<0;
-  const m=(month+(southern?6:0))%12, tropical=lat!==null&&Math.abs(lat)<23.5;
-  // 날짜와 위치에 따라 안정적인 기본값을 정한다. 새로 조회해도 계속 바뀌지 않는다.
-  const day=Math.floor(Date.UTC(now.getFullYear(),month,now.getDate())/86400000);
-  const seed=Math.sin(day*12.9898+(lat||0)*.73)*43758.5453;
-  const r=seed-Math.floor(seed);
-  // 계절 눈 효과는 12월 20일부터 1월 31일까지 표시한다.
-  const snowSeason=snowWindow(now);
-  if(snowSeason)return 'snow';
-  if(tropical)return r<(m>=5&&m<=8?.38:.18)?'rain':'clear';
-  if(m===11||m===0||m===1)return r<.35?'rain':'clear';
-  if(m===5||m===6||m===7)return r<.23?'rain':'clear';
-  if(m===2||m===3||m===4)return r<.30?'rain':'clear';
-  return r<.25?'rain':'clear';
- }
- function weather(code){
-  const c=Number(code);let k='clear',n=0;
-  if(code===null||!Number.isFinite(c))k=seasonal();
-  else if(c>=95){k='storm';n=220}
-  else if((c>=71&&c<=77)||c===85||c===86){if(snowWindow()){k='snow';n=c===75||c===86?170:c===71||c===85?60:110}else k='cloud'}
-  else if((c>=51&&c<=67)||(c>=80&&c<=82)){k='rain';n=c===65||c===82?230:c<=53||c===61||c===80?90:160}
-  else if(c===45||c===48)k='fog';
-  else if(c>=0&&c<=3)k=seasonal();
-  else return;
-  if(!n&&k==='rain')n=95;if(!n&&k==='snow')n=90;
-  if(k+n===sky_)return;sky_=k+n;fog=k==='fog';bolt=k==='storm';F.length=0;F.push(...base);
-  if(k==='rain'||k==='storm')add('rain',n,['#a9d4ff']);
-  if(k==='snow')add('snow',n,['#fff','#e8f4ff']);
-  size();pileInit();
- }
- /* 날씨 대사는 위치를 허락한 사람의 실제 관측값일 때만 */
- const realKind=c=>c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c===45||c===48?'fog':c===2||c===3?'cloud':c===0||c===1?'clear':'';
- const tellSky=k=>{window.pwRealSky=k;window.mnSky&&window.mnSky(k)};
- const wq=new URLSearchParams(location.search).get('weather');
- let denied=false,checking=false,coords=null,introReady=false;
- async function look(){
-  if(!M.isConnected||M.classList.contains('out'))return clearInterval(wt);
-  if(window.pwGeoOff){coords=null;denied=true;weatherLat=null;lastCode=null;weather(null);tellSky('');return}
-  if(wq!==null)return weather(wq);
-  if(!introReady&&window.pwLocationIntro){
-   checking=true;
-   const initial=await window.pwLocationIntro;
-   coords=initial.position;denied=initial.denied;introReady=true;checking=false;
-   if(coords)weatherLat=coords.coords.latitude;
-  }
-  if(window.pwGeoOff){coords=null;denied=true;weatherLat=null;lastCode=null;weather(null);tellSky('');return}
-  // 위치 권한이 없거나 네트워크가 끊겨도 계절 효과는 유지한다.
-  if(lastCode===null)weather(null);else weather(lastCode);
-  if(denied||!coords){tellSky('');return}
-  if(checking)return;
-  checking=true;
-  try{
-   // 날씨 조회 때는 위치 권한을 다시 요청하지 않는다.
-   const current=coords;
-   weatherLat=current.coords.latitude;
-   const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+weatherLat.toFixed(2)+'&longitude='+current.coords.longitude.toFixed(2)+'&current=weather_code',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-   if(r.ok){const c=(await r.json()).current?.weather_code;if(typeof c==='number'&&!window.pwGeoOff){lastCode=c;weather(c);tellSky(realKind(c))}else tellSky('')}else tellSky('')
-  }catch(e){if(e.code===1)denied=true;tellSky('')}
-  finally{checking=false}
- }
- addEventListener('pwGeoChanged',e=>{
-  const value=e.detail;coords=value?.position||null;denied=!coords;introReady=true;
-  weatherLat=coords?coords.coords.latitude:null;lastCode=null;tellSky('');look();
- });
- const wt=setInterval(look,60000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
- look();
- /* 도우미 봇: 평소에는 아무 말이나, 특별한 날에는 그날 이야기만 */
-{tag.remove();
-const st=document.createElement('style');st.textContent=`#mnBot{position:fixed;left:12px;bottom:52px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
-#mnBot p{position:relative;margin:0;max-width:180px;padding:8px 11px;border-radius:10px;background:#f4efdc;color:#222;font-size:13px;line-height:1.5;word-break:keep-all}
-#mnBot p::after{content:'';position:absolute;left:20px;top:100%;border:7px solid transparent;border-top-color:#f4efdc;border-bottom:0}
-#mnBot p{display:block!important;visibility:visible!important}#mnBot.mute p{visibility:hidden!important}#mnBot p[hidden]{display:block!important}#mnBot p{margin-bottom:12px}#mnBot button,#mnBot button:hover{pointer-events:auto;box-shadow:none!important;outline:0;border:0!important;background:none!important;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer}
-@media(max-width:940px){#mnBot{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:row-reverse;align-items:center;justify-content:flex-end;right:auto;width:max-content;max-width:calc(100vw - 24px)}#mnBot p{max-width:260px;font-size:12px}#mnBot p::after{left:auto;right:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#f4efdc;border-left:0}#mnM.talk .mnW{margin-top:92px}}`;
-const days={101:'해가 바뀌었어요! 올해는 원하는 땅을 모두 색칠하길 바랄게요.',214:'오늘은 초콜릿을 주고받는 날! 이웃 나라에도 마음을 전해 볼까요?',301:'삼일절이에요. 그날의 만세 소리를 함께 기억해요.',314:'화이트데이예요. 받은 마음에 달콤하게 답하는 날이죠.',401:'만우절이에요! 저 사실 B예요. …들켰나요?',405:'식목일이에요. 나무 한 그루 심기 좋은 날이네요.',505:'어린이날! 오늘만큼은 신나게 놀아요.',508:'어버이날이에요. 고맙다는 한마디, 잊지 마세요.',606:'현충일이에요. 나라를 지킨 분들을 조용히 기려요.',815:'광복절이에요! 빛을 되찾은 날을 함께 기뻐해요.',1003:'개천절이에요. 하늘이 처음 열린 날을 기념해요.',1009:'한글날! ㄱ부터 ㅎ까지, 오늘의 주인공이에요.',1031:'핼러윈이에요. 사탕을 안 주면 국경에 낙서할 거예요!',1111:'빼빼로데이예요. 길쭉한 건 저도 자신 있어요.',1224:'크리스마스이브예요. 두근두근한 밤 보내요.',1225:'메리 크리스마스! 오늘은 전쟁도 잠깐 쉬어요.',1231:'올해의 마지막 날이에요. 한 해 동안 수고 많았어요!'};
-let words=seol?'설날이에요! 떡국 든든히 먹고 복 가득 받아요.':chu?'한가위예요. 보름달처럼 넉넉한 하루 보내요.':days[md]||'';
- const isSpecial=!!words,extra={"101": ["새해 첫 지도는 어디부터 칠할까요?", "새해 복 많이 받으세요!", "올해도 잘 부탁해요."], "214": ["달콤한 동맹을 맺기 좋은 날이에요.", "초콜릿 냄새가 나는 것 같아요."], "301": ["태극기를 떠올려 보는 날이에요.", "만세를 외친 용기를 기억해요."], "314": ["사탕 하나가 훌륭한 외교가 돼요.", "답장은 달콤하게!"], "401": ["지금 한 말은 거짓말일 수도 있어요.", "사실 지구는 네모… 농담이에요."], "405": ["오늘 심은 나무가 숲이 돼요.", "초록색으로 칠하고 싶은 날이에요."], "505": ["어린이 여러분, 축하해요!", "마음껏 웃는 날이에요."], "508": ["감사 인사를 전해 보세요.", "전화 한 통도 큰 선물이에요."], "606": ["잠시 묵념해요.", "희생을 잊지 않을게요."], "815": ["광복의 기쁨을 함께해요.", "태극기가 휘날리는 날이에요."], "1003": ["널리 이롭게, 라는 말을 떠올려요.", "오늘은 개천절이에요."], "1009": ["고운 우리말로 하루를 보내요.", "세종대왕님, 고맙습니다."], "1031": ["트릭 오어 트릿!", "호박 속에 숨어 볼까요?"], "1111": ["하나 나눠 먹을래요?", "1이 네 개, 길쭉한 날이에요."], "1224": ["산타의 경로를 지도에 그려 볼까요?", "양말은 걸어 두었어요?"], "1225": ["즐거운 성탄절 보내요.", "선물 같은 하루가 되길!"], "1231": ["올해의 마지막 판, 멋지게!", "내년에도 만나요."]};
- const chat=["저는 아틀(Atl)이에요. 지도 여행을 도와드릴게요!","지구는 둥글고 저도 둥글어요.", "오늘은 어느 땅을 칠해 볼까요?", "지도는 볼수록 재밌어요.", "국경선은 왜 이렇게 꼬불꼬불할까요?", "저는 적도가 허리띠인 줄 알았어요.", "섬 하나쯤은 제 거였으면 좋겠어요.", "외교는 말 한마디부터예요.", "전쟁 전에 보급부터 확인하세요.", "동맹은 많을수록 든든해요.", "뒤통수 조심! 이웃 나라가 보고 있어요.", "작은 나라라고 얕보면 큰코다쳐요.", "수도는 소중히 지켜 주세요.", "한 번에 두 전선은 힘들어요.", "평화도 훌륭한 전략이에요.", "오늘의 목표: 프로빈스 하나 더!", "지도에 새 색이 생기면 설레요.", "창작마당 구경 가 봤어요?", "직접 만든 맵에는 애정이 생겨요.", "친구랑 하면 배신도 두 배로 재밌어요.", "괴뢰국 이름, 멋지게 지어 주세요.", "역사는 플레이어 마음대로!", "세이브는 습관이에요.", "천천히 해도 돼요. 땅은 안 도망가요.", "아마도요.", "음… 방금 뭐라고 하려 했더라?", "심심해서 경도를 세고 있었어요.", "북극은 춥대요. 저는 안 가 봤어요.", "남극 펭귄과 조약 맺고 싶어요.", "바다가 지구의 대부분이래요. 수영 배울까 봐요.", "제 눈 사이 거리는 비밀이에요.", "빙글! 하고 도는 게 특기예요.", "쓰다듬어 주면 기분이 좋아요.", "콕 누르면 다른 말을 해 드려요.", "저는 밥 대신 좌표를 먹… 지는 않아요.", "간식은 언제나 옳아요.", "물 한 잔 마시고 할까요?", "어깨 한 번 쭉 펴 봐요.", "눈도 가끔 쉬게 해 주세요.", "오늘 하루는 어땠어요?", "와 줘서 반가워요!", "당신의 전략, 기대하고 있어요.", "지는 판에서도 배우는 게 있어요.", "이번 판은 느낌이 좋아요.", "주사위는 없지만 운은 믿어요.", "나침반을 잃어버렸어요. 북쪽이 어디죠?", "지도를 접다가 실패한 적 있어요?", "A에서 Z까지, 제 첫 글자는 Atlas의 A.", "세계 일주는 3초면 돼요. 빙글!", "위도가 높으면 괜히 으쓱해요.", "사막에도 눈이 온 적이 있대요.", "러시아는 시간대가 아주 많대요.", "아프리카는 생각보다 훨씬 커요.", "그린란드는 지도에서 커 보이는 편이에요.", "호주는 나라이자 대륙이라고 불려요.", "일본에는 섬이 만 개도 넘는대요.", "캐나다에는 호수가 정말 많대요.", "나일강은 북쪽으로 흘러요.", "에베레스트는 아직도 조금씩 자란대요.", "태평양은 가장 넓은 바다예요.", "바티칸은 아주 작은 나라예요.", "이스탄불은 두 대륙에 걸쳐 있어요.", "아이슬란드는 두 지각판 위에 있대요.", "지구는 하루에 한 바퀴 돌아요. 저보다 느긋하죠.", "달은 해마다 조금씩 멀어지고 있대요.", "별빛은 옛날에 출발한 빛이에요.", "커피 냄새를 맡아 보고 싶어요. 코가 없지만요.", "오늘 점심은 정했어요?", "귤을 까면 지도 투영법이 떠올라요.", "지구본은 평면 지도보다 솔직해요.", "제 옷, 계절에 잘 맞나요?", "조용할 땐 졸음이 와요.", "아직 안 졸려요. 진짜예요.", "버튼 누르는 소리가 좋아요.", "새로운 모드도 궁금하지 않아요?", "불가침 조약은 서로 지켜야 조약이죠.", "해군을 잊으면 섬나라가 웃어요.", "산맥은 천연 방패예요.", "강을 건널 땐 한 번 더 생각해요.", "내정이 튼튼해야 원정도 가요.", "욕심은 적당히, 영토는 알뜰히.", "역전은 언제나 가능해요.", "한 턴만 더…라는 말, 조심하세요.", "제가 응원할게요. 조용히, 그리고 둥글게."];
- const bySky={rain:['비가 와요. 우산 챙겼어요?','빗소리 들으며 한 판 어때요?','길이 미끄러우니 조심해요.'],snow:['눈이 와요! 밖을 한번 봐요.','눈 오는 날엔 따뜻하게 입어요.','눈사람도 저처럼 둥글어요.'],storm:['천둥이 쳐요. 깜짝이야!','이런 날은 실내 작전이 최고예요.'],fog:['안개가 꼈어요. 국경이 안 보여요.','앞이 뿌예요. 조심히 다녀요.'],cloud:['하늘에 구름이 꼈네요.'],clear:['날씨가 괜찮네요.','맑은 날엔 잠깐 산책도 좋아요.','햇볕 아래 지도 색이 더 선명해 보여요.']};
- const h2=h<6?['아직 새벽이에요. 안 자요?']:h<11?['좋은 아침이에요!','아침은 챙겨 먹었어요?']:h<17?['나른한 낮이네요.']:h<22?['좋은 저녁이에요.','저녁 맛있게 먹었어요?']:['밤이 깊었어요. 너무 늦게까지는 말고요.'];
- const moreChat=[
- '이 지도에서 가장 작은 섬은 어디일까요?','지도 위의 점 하나에도 이름이 있겠죠.',
- '경도 180도를 넘으면 날짜가 바뀐대요.','북쪽을 위로 놓는 건 오래된 약속이에요.',
- '국경을 그릴 때 강을 따라가 보는 건 어때요?','색이 비슷한 나라는 구별하기 어렵네요.',
- '새 수도를 정한다면 어떤 이름을 붙일까요?','바다 건너 동맹에게 안부를 전해요.',
- '오늘의 지도 색은 무슨 색인가요?','지형을 살피면 길이 보일지도 몰라요.',
- '보급로가 길어지면 준비할 것도 늘어요.','전선이 조용할 때도 계획은 계속돼요.',
- '작은 항구가 중요한 길목이 되기도 해요.','모든 땅에는 저마다 이야기가 있어요.',
- '지도 확대 버튼을 누르면 새 풍경이 보여요.','깃발을 디자인한다면 별을 넣을래요.',
- '산맥을 돌아가는 길도 생각해 봐요.','강 하나가 여러 도시를 이어 주네요.',
- '오늘은 평화로운 조약부터 시작할까요?','외교 창을 열면 새로운 선택지가 있어요.',
- '새 판을 시작하기 전에 저장부터 해요.','창작마당에는 어떤 지도가 있을까요?',
- '지도 이름을 짧게 지으면 기억하기 좋아요.','오늘은 섬나라가 되어 볼까요?',
- '대륙 한가운데에서 시작하는 것도 흥미로워요.','땅을 칠하다 보면 시간 가는 줄 몰라요.',
- '제가 찾던 나침반은 화면 안에 있었네요.','제일 좋아하는 지도 색을 골라 봐요.',
- '경계선 하나에도 고민이 필요해요.','지도를 거꾸로 보면 새롭게 보일까요?',
- '오늘의 작은 목표를 하나 정해 볼까요?','한 칸씩 나아가도 멋진 지도가 완성돼요.',
- '도시 이름을 지을 때는 발음도 생각해요.','한 번쯤 중립국으로 살아 보고 싶어요.',
- '대륙과 섬을 구분하는 기준은 생각보다 복잡해요.','적도 근처는 대체로 따뜻해요.',
- '극지방에서는 계절에 따라 해가 오래 떠 있어요.','세계에는 여러 시간대가 있어요.',
- '지도 투영법에 따라 땅의 모양이 달라 보여요.','바다의 깊이도 지도에 담을 수 있어요.',
- '섬들을 잇는 항로를 상상해 봐요.','오늘은 어떤 나라를 만들어 볼까요?',
- '제 눈은 지도 범례도 잘 읽어요.','잠깐 쉬면서 다음 수를 생각해요.',
- '이웃 나라와 국기 색이 겹치면 재미있겠어요.','새 동맹에는 멋진 이름이 필요해요.',
- '역사 사건을 살펴보고 시작할까요?','디시전에는 저마다 필요한 조건이 있어요.',
- '중점을 고를 때 다음 목표도 살펴봐요.','오늘의 지도 여행을 시작할 준비가 됐어요.',
- '저도 언젠가 지구본을 한 바퀴 더 돌고 싶어요.','제 안테나는 없지만 지도는 잘 봐요.',
- '지도를 저장하면 다음에 이어 할 수 있어요.','오늘은 예상 밖의 이야기가 생길까요?',
- '따뜻한 차와 지도 한 장이면 충분해요.','제 머릿속에는 작은 경도선이 빙글 돌아요.',
- '서쪽으로 계속 가면 어디에 닿을까요?','북극과 남극은 둘 다 추운 편이에요.',
- '지도 제작자는 색을 고르는 일도 중요해요.','잠깐 눈을 쉬고 다시 출발해요.',
- '작은 국가는 작은 국경선도 소중해요.','오늘은 깃발 구경만 해도 즐거워요.',
- '지도에 남긴 흔적이 차곡차곡 쌓이네요.','다음 선택은 천천히 해도 괜찮아요.',
- '안개 낀 지도라면 나침반이 더 필요하겠죠?','비 오는 항구를 상상해 봐요.',
- '눈 덮인 산맥은 하얀 선처럼 보일까요?','지도 위의 색을 하나씩 구경해요.'
- ];
- const pool=isSpecial?[words,...(extra[md]||[]),...(seol?['새해 복 많이 받으세요!','세배는 하셨어요?','윷놀이 한 판 어때요?']:chu?['송편은 드셨어요?','보름달에게 소원을 빌어 봐요.','넉넉한 한가위 되세요.']:[])]:[...chat,...moreChat,...h2];
- let bag=[],skyNow='',sayAt=performance.now()+9000,waiting=!isSpecial;
- const talk=()=>{if(document.querySelector('#mnBot.mute'))return;/* 자는 동안에는 말하지 않는다 */if(!bag.length)bag=pool.slice().sort(()=>Math.random()-.5);const w=!isSpecial&&bySky[skyNow]&&Math.random()<.15?bySky[skyNow]:null;let v=w?w[Math.random()*w.length|0]:bag.pop();if(v===words)v=bag.pop()||v;words=v;sayAt=performance.now()+9000;renderSpeech()};
- function renderSpeech(){const p=document.querySelector('#mnBot p');if(!p)return;p.hidden=false;M.classList.add('talk');swapSpeech(p,words||pool[0]||'안녕하세요!')}
-  /* 말풍선: 투명해진 사이에 글자를 바꾸고, 살짝 튀어오르며 다시 나타난다 */
-  function swapSpeech(p,text){
-   if(!p.textContent||!p.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){p.textContent=text;return}
-   if(!p.pwOut&&p.textContent===text)return;
-   p.pwNext=text;if(p.pwOut)return;
-   p.style.transformOrigin=innerWidth<=940?'left center':'20px 100%';
-   const gone={opacity:0,scale:'.85',translate:'0 6px'},shown={opacity:1,scale:'1',translate:'0 0'};
-   p.pwOut=p.animate([shown,gone],{duration:220,easing:'ease-in',fill:'forwards'});
-   p.pwOut.onfinish=()=>{p.textContent=p.pwNext;p.pwOut.cancel();p.pwOut=null;
-    p.animate([gone,{opacity:1,scale:'1.05',translate:'0 -3px',offset:.65},shown],{duration:380,easing:'ease-out'})};
-  }
- if(!isSpecial)talk();
- window.mnSky=k=>{if(k===skyNow)return;const stale=(bySky[skyNow]||[]).includes(words);skyNow=k;if(document.querySelector('#mnBot.mute')||isSpecial)return;if(bySky[k]){words=bySky[k][0];sayAt=performance.now()+9000;renderSpeech()}else if(stale)talk()};
- const bot=document.createElement('div');bot.id='mnBot';
-/* 로고 속 지구본 + 눈 */
-bot.innerHTML='<p aria-live="polite"></p><button type="button" aria-label="아틀(Atl) 건드리기"><svg viewBox="14 14 72 72" width="64" height="64" style="display:block;overflow:visible"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="33"/><path class="md" d=""/><path d="M17 50h66M22 33h56M22 67h56"/></g><g class="ey" fill="#fff"><ellipse cx="42" cy="58" rx="2.4" ry="5"/><ellipse cx="58" cy="58" rx="2.4" ry="5"/></g></svg></button>';
-const p=bot.firstChild;M.append(st,bot);renderSpeech();if(window.pwRealSky)window.mnSky(window.pwRealSky);
- const speechTimer=setInterval(()=>{if(!M.isConnected||M.classList.contains('out'))return clearInterval(speechTimer);if(document.querySelector('#mnBot.mute'))return;if(!isSpecial)talk();else{let v=pool[(Math.random()*pool.length)|0];if(v===words&&pool.length>1)v=pool[(pool.indexOf(v)+1)%pool.length];words=v;renderSpeech()}},9000);
-const s=bot.querySelector('svg'),ey=s.querySelector('.ey');
-const dur={nod:1300,peek:2200,tilt:1900,hover:2600,scan:2600,turn:1600,doze:600000,roll:1800,look:2000,squish:1000,wink:700,shake:900,surprise:900,bounce:700,up:600,down:600,shiver:1800,snack:6000,pet:1600,joy:2200,love:2400,sad:2800,angry:2000,squint:1400},idle=['nod','peek','tilt','hover','scan','turn','doze','roll','look','squish','wink','snack','snack','joy','love','sad','angry','squint'];
-let act='',t0=0,prev='',next=performance.now()+2000;
-const start=k=>{if(act==='doze'){if(k!=='wake')return;k='surprise'}if(k==='doze'&&tripBusy)return;/* 화면 밖에 다녀오는 중에는 잠들지 않는다 */act=k;t0=performance.now();bot.classList.toggle('mute',k==='doze')};
-const rand=()=>{const L=idle.filter(k=>k!==prev);start(prev=L[Math.random()*L.length|0])};
-/* 플레이어가 한 일에도 살짝 반응한다 (마우스를 올리는 것에는 반응하지 않음) */
-const on=(target,type,fn)=>{const h=ev=>{if(!M.isConnected)return target.removeEventListener(type,h,true);fn(ev)};target.addEventListener(type,h,true)};
-on(document,'click',ev=>{if(!bot.contains(ev.target)&&ev.target.closest&&ev.target.closest('button,summary,[role=button]'))start('joy')});
-/* 잠든(잠들려는) 봇은 봇을 직접 누르거나 시간이 지나야만 깬다 */
-on(document,'keydown',()=>start('wink'));on(document,'change',()=>start('shake'));
-on(document,'wheel',ev=>start(ev.deltaY>0?'down':'up'));
-on(document,'visibilitychange',()=>{if(!document.hidden)start('surprise')});
-bot.lastChild.onclick=()=>{
-  // 클릭할 때마다 모든 행동과 소품 가져오기 중 하나를 고른다.
-  const choices=[...Object.keys(dur),...(tripBusy?[]:['fetchObject'])].filter(k=>k!==act);
-  const chosen=choices[Math.random()*choices.length|0];
-  if(act==='doze'){act='';bot.classList.remove('mute')}
-  if(chosen==='fetchObject')fetchObject();
-  else{if(chosen==='snack'){serve();snacking=1}start(chosen)}
-  talk();
- };
-/* 쓰다듬기: 봇 위에서 마우스를 이리저리 문지르면 웃는다 */
- const btn=bot.lastChild;btn.style.touchAction='none';btn.style.position='relative';
- // 아틀과 말풍선을 함께 이동시키고, 돌아올 때 작은 소품을 보여 준다.
- const prop=document.createElement('span');prop.setAttribute('aria-hidden','true');
- prop.style.cssText='position:absolute;right:-5px;bottom:1px;width:27px;height:27px;pointer-events:none;display:none;filter:drop-shadow(0 2px 2px #0008)';
- /* 들고 있는 물건은 봇과 같은 크기의 받침에 담아, 봇의 동작을 함께 따라 하게 한다 */
- const holder=document.createElement('span');
- holder.style.cssText='position:absolute;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:0';
- btn.style.zIndex='0';holder.append(prop);btn.append(holder);
- let stowing=false;/* 주머니에 넣는 동안에는 물건을 제자리에 고정한다 */
- const objects=[
-  '<path d="M3 9l11-6 11 6-11 6z" fill="#d2dce1"/><path d="M3 9v12l11 6V15z" fill="#879da9"/><path d="M14 15l11-6v12l-11 6z" fill="#546b79"/>',
-  '<ellipse cx="14" cy="7" rx="10" ry="4" fill="#e2d3a7"/><path d="M4 7v14c0 5 20 5 20 0V7c-2 5-18 5-20 0" fill="#9d895a"/><path d="M4 7c2 5 18 5 20 0" fill="none" stroke="#f3e7c5"/>',
-  '<path d="M14 2L3 20l11 6 11-6z" fill="#9cb4bf"/><path d="M14 2v24l11-6z" fill="#526b79"/><path d="M3 20l11 6 11-6-11 3z" fill="#718b98"/>',
-  '<defs><radialGradient id="atlPropBall" cx="30%" cy="25%"><stop stop-color="#e9dfbb"/><stop offset="1" stop-color="#82714c"/></radialGradient></defs><circle cx="14" cy="14" r="11" fill="url(#atlPropBall)"/>'
- ];
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- let tripBusy=false;
- async function fetchObject(){
-  if(!M.isConnected||M.classList.contains('out')||document.hidden||tripBusy||act==='doze'||!bot.animate)return;/* 자는 동안에는 화면 밖으로 나가지 않는다 */
-  tripBusy=true;
-  try{
-   const distance=Math.ceil(bot.getBoundingClientRect().right+20);
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const duration=reduced?300:Math.min(1800,650+distance*3);
-   start('turn');
-   const off=bot.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-distance}px,0,0)`}],{duration,easing:'cubic-bezier(.45,0,.8,1)',fill:'forwards'});
-   await off.finished;
-   await wait(reduced?300:900);
-   prop.innerHTML='<svg viewBox="0 0 28 28" width="28" height="28">'+objects[Math.random()*objects.length|0]+'</svg>';
-   prop.style.display='block';
-   const back=bot.animate([{transform:`translate3d(${-distance}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration,easing:'cubic-bezier(.15,0,.35,1)',fill:'forwards'});
-   off.cancel();await back.finished;back.cancel();start('peek');
-    await wait(14000);
-    if(!M.isConnected||M.classList.contains('out'))return;
-    /* 들고 있던 물건 치우기: 화면 밖에 두고 오거나, 주머니에 넣는다 */
-    if(Math.random()<.5){
-     start('turn');
-     const leave=bot.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-distance}px,0,0)`}],{duration,easing:'cubic-bezier(.45,0,.8,1)',fill:'forwards'});
-     await leave.finished;
-     prop.style.display='none';
-     await wait(reduced?300:900);
-     const home=bot.animate([{transform:`translate3d(${-distance}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration,easing:'cubic-bezier(.15,0,.35,1)',fill:'forwards'});
-     leave.cancel();await home.finished;home.cancel();start('nod');
-    }else{await pocketObject(reduced);stowing=false}
-    prop.innerHTML='';prop.style.display='none';
-   }catch(e){stowing=false;bot.getAnimations().forEach(animation=>animation.cancel());prop.style.display='none';pocket.style.display='none'}
-  finally{tripBusy=false}
- }
-  async function pocketObject(reduced){
-   const t=ms=>reduced?1:ms,run=(el,frames,ms,easing)=>el.animate(frames,{duration:t(ms),easing,fill:'forwards'});
-   pocket.style.display='block';
-   const show=run(pocket,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.12)',offset:.7},{opacity:1,transform:'scale(1)'}],320,'ease-out');
-   await show.finished;
-   stowing=true;
-   start('down');
-   /* 물건을 주머니 입구 위로 들어 올린 뒤 아래로 밀어 넣는다 (입구 아래는 잘려서 안 보인다) */
-   const above='translate(-23.5px,-18px)';
-   const lift=run(prop,[{transform:'translate(0,0)',clipPath:'inset(-8px -8px -8px -8px)'},{transform:'translate(-10px,-26px) rotate(-12deg)',offset:.55},{transform:above,clipPath:'inset(-8px -8px 0px -8px)'}],650,'ease-in-out');
-   await lift.finished;
-   const slip=run(prop,[{transform:above,clipPath:'inset(-8px -8px 0px -8px)'},{transform:'translate(-23.5px,9px)',clipPath:'inset(-8px -8px 27px -8px)'}],520,'cubic-bezier(.5,0,.8,.6)');
-   await slip.finished;
-   prop.style.display='none';lift.cancel();slip.cancel();
-   await run(pocket,[{transform:'scale(1)'},{transform:'scale(1.18,.82)'},{transform:'scale(.94,1.08)'},{transform:'scale(1)'}],360,'ease-out').finished;
-   start('joy');
-   await wait(t(600));
-   await run(pocket,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],260,'ease-in').finished;
-   pocket.getAnimations().forEach(a=>a.cancel());pocket.style.display='none';
-  }
-  const pocket=document.createElement('span');pocket.setAttribute('aria-hidden','true');
-  pocket.style.cssText='position:absolute;left:17px;top:45px;width:30px;height:17px;pointer-events:none;display:none';
-  pocket.innerHTML='<svg viewBox="0 0 30 17" width="30" height="17" style="display:block;overflow:visible"><path d="M1 0H29V9Q29 16 15 16T1 9Z" fill="#c9ad5c" stroke="#6b5a2a" stroke-width="1"/><path d="M3.5 3H26.5V8.5Q26 13.5 15 13.5T3.5 8.5Z" fill="none" stroke="#fff4cf" stroke-width="1" stroke-dasharray="2 2"/></svg>';
-  btn.append(pocket);
-  function scheduleTrip(delay){setTimeout(async()=>{
-  if(!M.isConnected||M.classList.contains('out'))return;
-  await fetchObject();scheduleTrip(35000+Math.random()*45000);
- },delay)}
- scheduleTrip(12000);
-let rub=0,px=0,py=0,pt=0,petted=-1e9;
-btn.addEventListener('pointermove',ev=>{const n=performance.now();if(n-pt>300)rub=0;else rub+=Math.hypot(ev.clientX-px,ev.clientY-py);px=ev.clientX;py=ev.clientY;pt=n;
- if(rub<90||act==='doze')return;petted=n;if(act==='pet')t0=n-Math.min(n-t0,700);else start('pet')});
-const eyes=ey.children,md_=s.querySelector('.md');
-/* 계절 옷과 간식 */
-const season=m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
-const layer=h=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=h;s.append(g);return g};
-const wear=layer([
- '<g class="mv" data-a="33" data-x="66.5" data-r="30"><g fill="#ffb7cc"><circle cx="66" cy="16" r="5"/><circle cx="74" cy="21" r="5"/><circle cx="71" cy="30" r="5"/><circle cx="62" cy="30" r="5"/><circle cx="59" cy="21" r="5"/></g><circle cx="66.5" cy="23.5" r="4" fill="#ffd94a"/></g>',
- '<path d="M32 22Q34 4 50 4T68 22Z" fill="#e8c46a"/><ellipse cx="50" cy="22" rx="33" ry="5" fill="#e8c46a"/><path d="M33 17h34v4H33z" fill="#2f7fd0"/><path class="st" data-k="band" stroke="#fff" stroke-width="2"/>',
- '<path class="bt" d="M26 24Q30 5 54 8T76 24Q52 16 26 24Z" fill="#9a4a2a"/><path class="tip" d="M52 9l3-6" stroke="#9a4a2a" stroke-width="3"/><path d="M24 70Q50 84 76 70L73 79Q50 91 27 79Z" fill="#c9781f"/><path class="st" data-k="scarf" stroke="#f0d77a" stroke-width="3"/><g class="mv" data-a="35" data-x="66" data-r="27"><path d="M61 80l10-3 4 16-10 2Z" fill="#c9781f"/></g>',
- '<path d="M27 27Q30 3 50 3T73 27Z" fill="#d6453c"/><rect x="25" y="23" width="50" height="8" rx="4" fill="#f4efdc"/><circle cx="50" cy="3" r="6" fill="#f4efdc"/><path class="st" data-k="brim" stroke="#c9bfa0" stroke-width="2"/><path d="M23 69Q50 85 77 69L74 79Q50 93 26 79Z" fill="#2f8f5b"/><path class="st" data-k="scarf" stroke="#f4efdc" stroke-width="3"/><g class="mv" data-a="39" data-x="67" data-r="27"><path d="M62 80l11-3 4 18-10 2Z" fill="#2f8f5b"/></g>'][season]);
-/* 공이 돌 때 모자와 목도리의 무늬·장식도 함께 돈다 */
-/* 뒤로 돌아간 장식은 공 뒤쪽 층으로 옮겨 흐리게 보인다 (갑자기 사라지지 않게) */
-const back=layer('');s.prepend(back);
-const movers=[...wear.querySelectorAll('.mv')],beret=wear.querySelector('.bt'),tip=wear.querySelector('.tip');
-const dress=deg=>{const rad=Math.PI/180;
- back.style.display=wear.style.display;
- movers.forEach(g=>{const {a,x,r}=g.dataset,q=(+a+deg)*rad,c=Math.cos(q),to=c>0?wear:back;if(g.parentNode!==to)to.append(g);g.setAttribute('opacity',c>0?1:.45);/* 끝자락은 목도리 곡선을 따라 오르내린다 */const dy=r==27?7*(c-Math.cos(a*rad)):0;g.setAttribute('transform',`translate(${50+r*Math.sin(q)} ${dy}) scale(${Math.max(.35,Math.abs(c))/Math.cos(a*rad)} 1) translate(${-x} 0)`)});
- /* 베레모: 기울어진 쪽이 도는 방향을 따라 반대편으로 넘어간다 */
- if(beret){const k=Math.cos(deg*rad),t=51+3*k;beret.setAttribute('d',`M26 24Q${t-24} ${8-3*k} ${t} 8T76 24Q${51+k} 16 26 24Z`);tip.setAttribute('d',`M${51+k} 9l${3*k}-6`)}
- wear.querySelectorAll('.st').forEach(e=>{const k=e.dataset.k;e.setAttribute('d',[0,45,90,135,180,225,270,315].map(a=>{const q=(a+deg)*rad,c=Math.cos(q),S=Math.sin(q);if(c<=.1)return'';
-  return k==='scarf'?`M${50+24*S} ${69.5+7.5*c}L${50+22*S} ${78.5+7*c}`:k==='brim'?`M${50+23*S} 24v6`:`M${50+15*S} 17v4`}).join(''))})};
-dress(0);
-const foods=[
- ['<path d="M0 16L14-6" stroke="#caa56a" stroke-width="2"/><circle cx="4" cy="10" r="5" fill="#9fd07a"/><circle cx="9" cy="2" r="5" fill="#fff"/><circle cx="14" cy="-6" r="5" fill="#ffb7cc"/>','<path d="M0 0h14l-2 17H2Z" fill="#f59ab0"/><path d="M8 0l5-10" stroke="#fff" stroke-width="2"/>'],
- ['<path d="M1 4h12L7 20Z" fill="#d89a4a"/><circle cx="7" cy="1" r="8" fill="#ffd3e0"/>','<path d="M0-2h14l-2 20H2Z" fill="#ffb02e"/><path d="M8-2l5-10" stroke="#fff" stroke-width="2"/><circle cx="1" cy="-2" r="5" fill="#ffe566"/>'],
- ['<ellipse cx="7" cy="8" rx="11" ry="7" fill="#8e3f5a" transform="rotate(-25 7 8)"/><ellipse cx="14" cy="4" rx="4" ry="5" fill="#ffd25a"/>','<path d="M0 2h14v14H0z" fill="#a86a3d"/><path d="M14 5q7 4 0 8" fill="none" stroke="#a86a3d" stroke-width="3"/>'],
- ['<ellipse cx="7" cy="8" rx="10" ry="9" fill="#f4e2b8"/><path d="M-2 8h18" stroke="#b7773c" stroke-width="3"/>','<path d="M0 2h14v15H0z" fill="#d6453c"/><path d="M14 5q7 4 0 9" fill="none" stroke="#d6453c" stroke-width="3"/><path d="M4-2q-4-4 0-8M10-2q-4-4 0-8" fill="none" stroke="#fff" stroke-width="1.5"/>']][season];
-const food=layer('');let drinking=false;
- const serve=()=>{const i=Math.random()*2|0;drinking=(season===2||season===3)&&i===1;food.innerHTML=foods[i]};
-food.style.display='none';
-let snacking=0;
-/* 눈 표정과 잠자기 소품 */
-const mood=layer(''),bed=layer('<g fill="#fff" font-family="sans-serif" font-weight="700"><text>z</text><text>z</text><text>Z</text></g>'),zs=bed.querySelectorAll('text');
-const both=f=>f(42,-1)+f(58,1),line=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-/* 표정: 원래 눈의 일부를 가려서 만든다 */
-const defs=layer('<mask id="mnCut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path fill="#000"/></mask>'),cut=defs.querySelector('path');
-ey.setAttribute('mask','url(#mnCut)');
-const oval=(x,y)=>`M${x-6} ${y}a6 5.5 0 1 0 12 0a6 5.5 0 1 0 -12 0Z`,ramp=u=>Math.min(1,u*6,(1-u)*6);
-const cuts={joy:u=>both(x=>oval(x,70-4.5*ramp(u))),
- love:u=>both(x=>oval(x,70-5.5*ramp(u))),
- sad:u=>both((x,k)=>`M${x-5} 45H${x+5}V${53+ramp(u)*(2.5+k*2.5)}L${x-5} ${53+ramp(u)*(2.5-k*2.5)}Z`),
- angry:u=>both((x,k)=>`M${x-5} 45H${x+5}V${53+ramp(u)*(2.5-k*2.5)}L${x-5} ${53+ramp(u)*(2.5+k*2.5)}Z`),
- squint:u=>both(x=>oval(x,70-4.5*ramp(u))+oval(x,46+4.5*ramp(u)))};
-cuts.pet=cuts.joy;
-const looks={sad:u=>`<circle cx="37" cy="${63+(u*2%1)*12}" r="2" fill="#9fd8ff"/>`,
- sleep:()=>line(both(x=>`M${x-5} 57q5 6 10 0`))};
-if(season===3){wear.style.display='none';start('shiver')}else{serve();start('snack');snacking=1}
-/* 물건은 정면에서 45도 오른쪽에 들려 있고, 봇이 돌면 같은 각도로 몸 둘레를 돈다. 뒤로 가면 작고 흐리게 보인다 */
-const carry=(body,deg)=>{
- if(stowing){holder.style.transform=prop.style.transform='';holder.style.zIndex=0;prop.style.opacity='';return}
- const rad=Math.PI/180,a=45*rad,q=a+deg*rad,R=23.5/Math.sin(a),depth=Math.cos(q)-Math.cos(a);
- const size=1+.16*depth,wide=Math.max(.35,Math.abs(Math.cos(deg*rad)));
- holder.style.transform=body;holder.style.zIndex=Math.cos(q)>0?0:-1;
- prop.style.opacity=Math.cos(q)>0?'':'.45';
- prop.style.transform=`translate(${R*Math.sin(q)-23.5}px,${7*depth}px) scale(${size*wide},${size})`};
-const frame=now=>{if(!M.isConnected)return;requestAnimationFrame(frame);
- if(!act&&now>next)rand();
-
- if(act!=='shiver'&&wear.style.display){wear.style.display='';serve();start('snack');snacking=1}
- if(act==='snack'){if(!snacking){serve();snacking=1}}else snacking=0;
- let u=act?(now-t0)/dur[act]:0;if(u>=1){act='';u=0;next=now+2500+Math.random()*3500}
- const s_=Math.sin(u*Math.PI),e=u*u*(3-2*u),w=Math.sin(u*Math.PI*6)*s_;
- let X=0,Y=Math.sin(now/850)*1.7,ry=0,pitch=0,rz=0,sx=1,sy=1,ex=0,eyy=0,l=now%3900<120?.12:1,r=l;
- if(act==='nod'){pitch=22*Math.sin(u*Math.PI*2)*s_;Y+=s_*2}
- if(act==='peek'){ry=32*s_;pitch=-9*s_;X+=s_*3}
- if(act==='tilt'){rz=12*s_;ry=-15*s_;pitch=6*s_}
- if(act==='hover'){Y-=5*s_;pitch=-12*s_;rz=-4*s_}
- if(act==='scan'){ry=38*Math.sin(u*Math.PI*2)*s_;pitch=-5*s_}
- if(act==='turn')ry=e*360;
- if(act==='roll'){X=s_*34;ry=e*360;rz=s_*14}
- let face=cuts[act]?act:'',zz=0;
- if(act==='pet'){rz=Math.sin(now/180)*7*Math.min(1,s_*3);sy=1-s_*.05;sx=1+s_*.05}
- if(act==='joy'){Y-=Math.abs(w)*9}
- if(act==='love'){sx=sy=1+Math.abs(w)*.12}
- if(act==='sad'){Y+=s_*6;sy=1-s_*.08}
- if(act==='angry')X=Math.sin(now/30)*1.8*s_;
- if(act==='squint'){sx=1+s_*.15;sy=1-s_*.15}
- bot.classList.toggle('mute',act==='doze');/* 잠들기 시작하면 깰 때까지 말풍선을 숨긴다 */
-  if(act==='doze'){/* 하품하며 그대로 스르르 잠든다 */
-  const tm=now-t0,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},yawn=Math.sin(Math.min(1,tm/2200)*Math.PI),d=sm((tm-1100)/2200),br=Math.sin(now/700)*d;
-  l=r=1-.9*sm(tm/1300);if(tm>1300)face='sleep';
-  Y=Y*(1-d)+7*d;rz=-10*d;sy=1+yawn*.18-d*.06-br*.05;sx=1-yawn*.08+br*.05;
-  zz=d;
- }
- if(act==='look'){ex=Math.sin(u*Math.PI*2)*8;ry=Math.sin(u*Math.PI*2)*30}
- if(act==='squish'){sx=1+w*.25;sy=1-w*.25}
- if(act==='wink')r=1-s_*.9;
- if(act==='shake')ry=w*45;
- if(act==='surprise'){Y-=s_*14;l=r=1+s_*.5}
- if(act==='bounce'){Y-=s_*12;sx=1-w*.12;sy=1+w*.12}
- if(act==='up')eyy=-s_*6;if(act==='down')eyy=s_*6;
- if(act==='shiver'){X=Math.sin(now/22)*2.5;sx=.94;sy=.97;l=r=.35}
- food.style.display=act==='snack'?'':'none';
- if(act==='snack'){/* 두 입: 가져가서 → 문 채로 눈 감고 → 떼기 */
-  const q=(u*2)%1,ease=v=>v*v*(3-2*v),k=q<.25?ease(q/.25):q<.75?1:ease((1-q)/.25),chew=q>.3&&q<.72?Math.sin((q-.3)*Math.PI*12):0;
-  if(drinking){
-   // 컵 크기는 유지하고 입 쪽으로 들어 올릴 때만 살짝 기울인다.
-   food.setAttribute('transform',`translate(${74-k*30} ${60+k*5}) rotate(${-9*k} 7 8)`);
-  }else food.setAttribute('transform',`translate(${74-k*31} ${60+k*7+chew*.8}) scale(${1-(u>.5?.15:0)-(u>.87?.15:0)})`);
-  if(k>.9){l=r=drinking?.35:.1;sy=drinking?1:1-Math.abs(chew)*.04}}
- const depth=act==='hover'?s_*9:act==='peek'?s_*4:0;
- s.style.transform=`perspective(220px) translate3d(${X}px,${Y}px,${depth}px) rotateX(${pitch}deg) rotateZ(${rz}deg) scale(${sx},${sy})`;
- ey.setAttribute('transform',`translate(${ex} ${eyy})`);
- carry(s.style.transform,ry);
-
- bed.style.display=zz?'':'none';mood.innerHTML=looks[face]?looks[face](u):'';ey.style.display=face==='sleep'?'none':'';cut.setAttribute('d',cuts[face]?cuts[face](u):'');
- if(zz)zs.forEach((z,i)=>{const q=(now/2200+i/3)%1;z.setAttribute('x',74+q*14);z.setAttribute('y',30-q*34);z.setAttribute('font-size',8+i*3);z.setAttribute('opacity',Math.sin(q*Math.PI)*zz)});
- dress(ry);
- /* 원래 지구본 선과 눈의 회전을 유지한다. */
- const rad=Math.PI/180;
- md_.setAttribute('d',[-27,27,153,207].map(a=>{const p_=(a+ry)*rad,x_=Math.sin(p_);return Math.cos(p_)>0?`M50 17A${Math.max(.1,33*Math.abs(x_))} 33 0 0 ${x_>0?1:0} 50 83`:''}).join(''));
- [l,r].forEach((k,n)=>{const p_=((n?14.5:-14.5)+ry)*rad,c_=Math.cos(p_),el_=eyes[n];el_.setAttribute('ry',5*k);el_.setAttribute('cx',50+32*Math.sin(p_));el_.setAttribute('rx',2.48*Math.max(0,c_))})};
- requestAnimationFrame(frame)}
- look();
-})();
-</script>
-<script>
-(()=>{
- if(!window.mnDemo)return;
- const menu=document.getElementById('mnM');if(!menu)return;
- function ensureSpeech(){
-  if(!menu.isConnected||menu.classList.contains('out')||document.querySelector('#mnBot'))return;
-  const days={101:'해가 바뀌었어요! 올해는 원하는 땅을 모두 색칠하길 바랄게요.',214:'오늘은 초콜릿을 주고받는 날! 이웃 나라에도 마음을 전해 볼까요?',301:'삼일절이에요. 그날의 만세 소리를 함께 기억해요.',314:'화이트데이예요. 받은 마음에 달콤하게 답하는 날이죠.',401:'만우절이에요! 저 사실 B예요. …들켰나요?',405:'식목일이에요. 나무 한 그루 심기 좋은 날이네요.',505:'어린이날! 오늘만큼은 신나게 놀아요.',508:'어버이날이에요. 고맙다는 한마디, 잊지 마세요.',606:'현충일이에요. 나라를 지킨 분들을 조용히 기려요.',815:'광복절이에요! 빛을 되찾은 날을 함께 기뻐해요.',1003:'개천절이에요. 하늘이 처음 열린 날을 기념해요.',1009:'한글날! ㄱ부터 ㅎ까지, 오늘의 주인공이에요.',1031:'핼러윈이에요. 사탕을 안 주면 국경에 낙서할 거예요!',1111:'빼빼로데이예요. 길쭉한 건 저도 자신 있어요.',1224:'크리스마스이브예요. 두근두근한 밤 보내요.',1225:'메리 크리스마스! 오늘은 전쟁도 잠깐 쉬어요.',1231:'올해의 마지막 날이에요. 한 해 동안 수고 많았어요!'};
-  const chat=["저는 아틀(Atl)이에요. 지도 여행을 도와드릴게요!","지구는 둥글고 저도 둥글어요.", "오늘은 어느 땅을 칠해 볼까요?", "지도는 볼수록 재밌어요.", "국경선은 왜 이렇게 꼬불꼬불할까요?", "저는 적도가 허리띠인 줄 알았어요.", "섬 하나쯤은 제 거였으면 좋겠어요.", "외교는 말 한마디부터예요.", "전쟁 전에 보급부터 확인하세요.", "동맹은 많을수록 든든해요.", "뒤통수 조심! 이웃 나라가 보고 있어요.", "작은 나라라고 얕보면 큰코다쳐요.", "수도는 소중히 지켜 주세요.", "한 번에 두 전선은 힘들어요.", "평화도 훌륭한 전략이에요.", "오늘의 목표: 프로빈스 하나 더!", "지도에 새 색이 생기면 설레요.", "창작마당 구경 가 봤어요?", "직접 만든 맵에는 애정이 생겨요.", "친구랑 하면 배신도 두 배로 재밌어요.", "괴뢰국 이름, 멋지게 지어 주세요.", "역사는 플레이어 마음대로!", "세이브는 습관이에요.", "천천히 해도 돼요. 땅은 안 도망가요.", "아마도요.", "음… 방금 뭐라고 하려 했더라?", "심심해서 경도를 세고 있었어요.", "북극은 춥대요. 저는 안 가 봤어요.", "남극 펭귄과 조약 맺고 싶어요.", "바다가 지구의 대부분이래요. 수영 배울까 봐요.", "제 눈 사이 거리는 비밀이에요.", "빙글! 하고 도는 게 특기예요.", "쓰다듬어 주면 기분이 좋아요.", "콕 누르면 다른 말을 해 드려요.", "저는 밥 대신 좌표를 먹… 지는 않아요.", "간식은 언제나 옳아요.", "물 한 잔 마시고 할까요?", "어깨 한 번 쭉 펴 봐요.", "눈도 가끔 쉬게 해 주세요.", "오늘 하루는 어땠어요?", "와 줘서 반가워요!", "당신의 전략, 기대하고 있어요.", "지는 판에서도 배우는 게 있어요.", "이번 판은 느낌이 좋아요.", "주사위는 없지만 운은 믿어요.", "나침반을 잃어버렸어요. 북쪽이 어디죠?", "지도를 접다가 실패한 적 있어요?", "A에서 Z까지, 제 첫 글자는 Atlas의 A.", "세계 일주는 3초면 돼요. 빙글!", "위도가 높으면 괜히 으쓱해요.", "사막에도 눈이 온 적이 있대요.", "러시아는 시간대가 아주 많대요.", "아프리카는 생각보다 훨씬 커요.", "그린란드는 지도에서 커 보이는 편이에요.", "호주는 나라이자 대륙이라고 불려요.", "일본에는 섬이 만 개도 넘는대요.", "캐나다에는 호수가 정말 많대요.", "나일강은 북쪽으로 흘러요.", "에베레스트는 아직도 조금씩 자란대요.", "태평양은 가장 넓은 바다예요.", "바티칸은 아주 작은 나라예요.", "이스탄불은 두 대륙에 걸쳐 있어요.", "아이슬란드는 두 지각판 위에 있대요.", "지구는 하루에 한 바퀴 돌아요. 저보다 느긋하죠.", "달은 해마다 조금씩 멀어지고 있대요.", "별빛은 옛날에 출발한 빛이에요.", "커피 냄새를 맡아 보고 싶어요. 코가 없지만요.", "오늘 점심은 정했어요?", "귤을 까면 지도 투영법이 떠올라요.", "지구본은 평면 지도보다 솔직해요.", "제 옷, 계절에 잘 맞나요?", "조용할 땐 졸음이 와요.", "아직 안 졸려요. 진짜예요.", "버튼 누르는 소리가 좋아요.", "새로운 모드도 궁금하지 않아요?", "불가침 조약은 서로 지켜야 조약이죠.", "해군을 잊으면 섬나라가 웃어요.", "산맥은 천연 방패예요.", "강을 건널 땐 한 번 더 생각해요.", "내정이 튼튼해야 원정도 가요.", "욕심은 적당히, 영토는 알뜰히.", "역전은 언제나 가능해요.", "한 턴만 더…라는 말, 조심하세요.", "제가 응원할게요. 조용히, 그리고 둥글게."];
-  const q=new URLSearchParams(location.search).get('date'),d=q?new Date(q.length>10?q:q+'T12:00'):new Date(),now=isNaN(d)?new Date():d;
-  const y=now.getFullYear(),m=now.getMonth()+1,day=now.getDate();
-  const lunar=list=>{const v=list[y-2026];return v?Math.abs(Math.round((new Date(y,m-1,day)-new Date(y,Math.floor(v/100)-1,v%100))/864e5)):999};
-  const special=lunar([217,207,127,213,203,123,211,131,219,208])<=1?'설날이에요! 새해 복 많이 받으세요.':lunar([925,915,1003,922,912,1001,919,908,927,916])<=1?'한가위예요. 넉넉한 하루 보내요.':days[m*100+day];
-  const style=document.createElement('style');style.textContent=`#mnBot{position:fixed;left:12px;bottom:52px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}#mnBot p{display:block!important;visibility:visible!important;opacity:1!important;margin:0;padding:8px 11px;max-width:180px;background:#f4efdc;color:#222;border-radius:10px;font-size:13px;line-height:1.5;position:relative}#mnBot p:after{content:'';position:absolute;top:100%;left:20px;border:7px solid transparent;border-top-color:#f4efdc;border-bottom:0}#mnBot button{pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;width:64px;height:64px}@media(max-width:940px){#mnBot{top:8px;right:12px;left:auto;bottom:auto;flex-direction:row-reverse;align-items:center}#mnBot p:after{left:auto;right:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#f4efdc;border-left:0}#mnM .mnW{margin-top:92px}}`;menu.append(style);
-  const bot=document.createElement('div');bot.id='mnBot';
-  bot.innerHTML='<p aria-live="polite"></p><button type="button" aria-label="아틀(Atl) 건드리기"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="white" stroke-width="2"><circle cx="32" cy="32" r="27"/><ellipse cx="32" cy="32" rx="13" ry="27"/><path d="M6 32h52M10 18h44M10 46h44"/><g fill="white" stroke="none"><ellipse cx="25" cy="38" rx="2" ry="4"/><ellipse cx="39" cy="38" rx="2" ry="4"/></g></svg></button>';
-  const p=bot.firstChild;const say=()=>{p.textContent=special||chat[Math.floor(Math.random()*chat.length)]};say();bot.lastChild.onclick=say;menu.append(bot);
-  const timer=setInterval(()=>{if(!menu.isConnected||menu.classList.contains('out'))return clearInterval(timer);say()},9000);
- }
- ensureSpeech();
 })();
 </script>
 <div id="load">지도 분석 중… (프로빈스·주 인식, 몇 초 걸려요)</div>
@@ -945,7 +429,7 @@ const frame=now=>{if(!M.isConnected)return;requestAnimationFrame(frame);
 <div class="row"><button id="und" title="실행 취소 (Ctrl+Z)" disabled>↶ 취소</button><button id="red" title="다시 실행 (Ctrl+Y)" disabled>↷ 다시</button><small class="kb">Ctrl+Z / Ctrl+Y</small></div><div class="row"><button class="pri" id="tpl">⊕ 1936년 템플릿</button><button id="tplc" title="영토와 국가는 그대로 두고 1936년 템플릿의 도시만 배치합니다">▥ 1936 도시만</button><button id="clr">⌫ 전체 지우기</button></div><label style="font-size:12px"><input type="checkbox" id="tplk"> 한국을 독립국으로 시작 (대체 역사)</label>
 <label style="display:block;font-size:12px"><input type="checkbox" id="pupc"> ◐ 괴뢰국 영토를 종주국 색으로 표시</label>
 <div class="row"><button id="rnd">⚄ AI 국가 5개 추가</button></div><div class="row"><button id="csv" style="flex:1">▼ 저장 / 불러오기 <small>(Ctrl+S 빠른 저장)</small></button></div>
-<div class="row"><small>난이도</small><select id="dif"></select><small>AI 호전성</small><select id="agg"></select></div><small id="dift" style="display:block;opacity:.8;line-height:1.4"></small><label style="font-size:12px"><input type="checkbox" id="hst"> 역사적 AI (1936년 맵의 주요 전쟁을 실제 시기에 진행 · 끄면 비역사: 실제 역사의 일부와 무산됐던 내전·정변·전쟁이 무작위로 섞여 발생)</label><button id="spec" style="width:100%;margin-top:6px">◉ 관전 모드 (모든 국가 AI)</button><button class="pri" id="go" style="width:100%;margin-top:6px">▶ 이 국가로 게임 시작</button><button id="mmb" style="width:100%;margin-top:6px">⌂ 메인 메뉴로 돌아가기</button>
+<div class="row"><small>난이도</small><select id="dif"></select><small>AI 호전성</small><select id="agg"></select></div><small id="dift" style="display:block;opacity:.8;line-height:1.4"></small><label style="font-size:12px"><input type="checkbox" id="hst"> 역사적 AI (1936년 맵의 주요 전쟁을 실제 시기에 진행 · 끄면 비역사: 실제 역사의 일부와 무산됐던 내전·정변·전쟁이 무작위로 섞여 발생)</label><button id="spec" style="width:100%;margin-top:6px">◉ 관전 모드 (모든 국가 AI)</button><button class="pri" id="go" style="width:100%;margin-top:6px">▶ 이 국가로 게임 시작</button>
 <p id="crh" style="font-size:12px;opacity:.7">좌클릭/드래그: 칠하기·지우기 · <b>우클릭: 그 국가 설정 모드로 전환</b> · 화면 가장자리에 마우스를 대면 이동 · 휠: 부드러운 확대/축소 (하얀 영역 = 칠해질 범위)</p><div id="gver"></div></div>
 <div id="game" hidden>
 <div id="top"><div id="flag" title="국가 정보 (클릭)"></div><b id="hn" style="font-size:16px"></b><div id="tinf"><span id="hi"></span><span id="hs"></span><span id="hp"></span><span id="hm"></span><span id="hv"></span><span id="hw"></span><span id="hwt" title="세계 긴장도"></span></div><span class="gap" style="flex:1"></span><span id="hd" style="font-size:15px"></span><span id="sp"></span><button id="undg" title="명령 취소 (Ctrl+Z)" disabled style="padding:3px 7px">↶</button><button id="redg" title="다시 실행 (Ctrl+Y)" disabled style="padding:3px 7px">↷</button><button id="mnb" title="메뉴 (Esc)">☰</button></div>
@@ -2965,14 +2449,9 @@ $('pm2').onclick=()=>{svFromPm=true;showMenu('sv')};
 $('pm3').onclick=()=>{quickSave()};
 $('pm4').onclick=async()=>{if(await quickLoad())hideMenu()};
 /* 게임 종료: 마지막 상태를 다 저장한 뒤 새로고침 → 첫 화면에서 「이어 하기」 창이 뜬다 */
-async function toMain(b){if(b.disabled)return;b.disabled=true;let ok=drEmpty();/* 빈 지도는 보관할 것이 없다 */
- try{if(!ok&&drDb){DR.on=0;ok=await drPut(drDb,drBuild())}}catch(e){console.error(e)}
- if(!ok){DR.on=1;b.disabled=false;msg('⚠ 지금 상태를 보관하지 못해 메인 메뉴로 가지 않았어요 — ▼ 저장 / 불러오기에서 파일로 내보내 두세요');return}
- DR.on=0;DR.d=0;DR.gd=date.getTime();
- /* 주소의 #play 와 방 코드를 지워야 새로고침 때 메인 메뉴가 뜬다 */
- const u=new URL(location.href);u.hash='';u.searchParams.delete('room');try{history.replaceState(null,'',u)}catch(e){location.hash=''}
- location.reload()}
-$('pmq').onclick=()=>toMain($('pmq'));$('mmb').onclick=()=>toMain($('mmb'));
+$('pmq').onclick=async()=>{const b=$('pmq');if(b.disabled)return;b.disabled=true;let ok=false;try{if(drDb&&!drEmpty()){DR.on=0;ok=await drPut(drDb,drBuild())}}catch(e){console.error(e)}
+ if(!ok){DR.on=1;b.disabled=false;msg('⚠ 지금 상태를 보관하지 못해 종료를 멈췄어요 — ▼ 저장 / 불러오기에서 파일로 내보내 두세요');return}
+ DR.d=0;DR.gd=date.getTime();location.reload()};
 $('svx').onclick=svBack;$('shade').onclick=()=>{if(mst==='sv')svBack();else hideMenu()};
 $('svau').onchange=e=>{prefs.auto=e.target.value;savePrefs()};
 
@@ -8000,18 +7479,13 @@ async function fetchFav(){await admChk();const u=pub(),j=await favGet(u);if(pub(
 async function favSet(m){const on=!FAV[m.id];await api('PUT','/fav/'+encodeURIComponent(pub())+'/'+encodeURIComponent(m.id),'print=silent',on?{'.sv':'timestamp'}:null,1);if(on){FAV[m.id]=Date.now();if(!FL.some(x=>x.id===m.id))FL=[m,...FL]}else{delete FAV[m.id];FL=FL.filter(x=>x.id!==m.id)}msg(on?'★ 즐겨찾기에 담았어요':'☆ 즐겨찾기에서 뺐어요')}
 async function prfLoad(){const u=pub();MP=await api('GET','/prf/'+encodeURIComponent(u)).then(fixP,()=>null)}
 async function prfSave(){if(!MP){await prfLoad();if(!MP)throw new Error('프로필을 불러오지 못했어요 — 창작 마당 규칙을 새것으로 바꿨는지 확인해 주세요')}const p={b:cleanB(bv===null?MP.b:bv),f:sf===null?MP.f:sf};await api('PUT','/prf/'+encodeURIComponent(pub()),'print=silent',p,1);MP=p;bv=sf=null;msg('♙ 프로필을 저장했어요')}
-async function pfOpen(u){await admChk();const e_=encodeURIComponent(u),g=n=>api('GET','/'+n+'/'+e_).catch(()=>null),[z,w,p,j]=await Promise.all([g('usr'),g('nam'),api('GET','/prf/'+e_).then(fixP,()=>null),api('GET','/list','orderBy="o"&equalTo="'+u+'"')]);const maps=rows(j),x=usr(z);UM.set(u,x);if(cleanN(w))NM.set(u,cleanN(w));let favs=null,fe=0;if(u===pub()||p&&p.f){try{favs=await mapsOf(await favGet(u))}catch(err_){fe=1}}await favLoad();await getSt();C=await api('GET','/cnt')||{};for(const c of IC.values())c.t=0;mnu='';rv=null;const fr=u!==pub()&&x?await frState(u).catch(()=>null):null;const fl=x?await frGet('/frd/'+e_).then(j=>Object.keys(obj(j)),()=>null):null;if(fl){await Promise.all(fl.slice(0,12).map(frName));if(US)await frPing().catch(()=>{})}const all=pf&&pf.u===u&&pf.all;if(all&&fl)await Promise.all(fl.map(frName));pf={u,x,p,maps,favs,fe,fr,fl,all,a:maps[0]?maps[0].a:'이름 없음'}}
+async function pfOpen(u){await admChk();const e_=encodeURIComponent(u),g=n=>api('GET','/'+n+'/'+e_).catch(()=>null),[z,w,p,j]=await Promise.all([g('usr'),g('nam'),api('GET','/prf/'+e_).then(fixP,()=>null),api('GET','/list','orderBy="o"&equalTo="'+u+'"')]);const maps=rows(j),x=usr(z);UM.set(u,x);if(cleanN(w))NM.set(u,cleanN(w));let favs=null,fe=0;if(u===pub()||p&&p.f){try{favs=await mapsOf(await favGet(u))}catch(err_){fe=1}}await favLoad();await getSt();C=await api('GET','/cnt')||{};for(const c of IC.values())c.t=0;mnu='';rv=null;const fr=u!==pub()&&x?await frState(u).catch(()=>null):null;pf={u,x,p,maps,favs,fe,fr,a:maps[0]?maps[0].a:'이름 없음'}}
 async function pfMap(id){const m=[...pf.maps,...pf.favs||[]].find(y=>y.id===id);if(!m)return;if(!L.length)await fetchAll();if(!L.some(y=>y.id===id))L=[m,...L];pf=null;tab='all';q='';sel=id}
 const pfCards=(R,none)=>R.length?`<div class="wpfg">${R.map(m=>`<button class="wc" data-pm="${wsEsc(m.id)}">${m.th?`<img src="${thV(m.th)}" alt="">`:'<i></i>'}<b>${wsEsc(m.t)}</b><small class="wst">▶ ${+C[m.id]||0} · ${rTx(m.id)}</small></button>`).join('')}</div>`:`<p class="wn">${none}</p>`;
-const flTile=v=>{const h=UM.get(v)&&UM.get(v).h||'',n=nm_(v);return`<button class="flT" data-pf="${wsEsc(v)}" data-q="${wsEsc((n+' @'+h).toLowerCase())}">${icH(v,n,'b')}<b>${wsEsc(n)}</b><small>${h?'@'+wsEsc(h):''}</small></button>`};
-function flStrip(){const{u,x,fl}=pf;if(!x)return'';if(!fl)return'<p class="wn">친구 목록을 불러올 수 없어요</p>';const both=u===pub()?0:fl.filter(v=>FR.f.includes(v)).length;
- return`<div class="flB"><button class="flH" data-a="flO">♟ 친구 ${fl.length}명 ›</button>${both?`<small>함께 아는 친구 ${both}명</small>`:''}<div class="flR">${fl.length?fl.slice(0,12).map(flTile).join(''):'<span class="wn">아직 친구가 없어요</span>'}</div></div>`}
-function flFull(){const{u,fl,a}=pf,my=u===pub();return`<div class="wrh"><button data-a="flX">‹ 돌아가기</button><b>♟ ${my?'내':wsEsc(nmOf(u,a))+'님의'} 친구 ${fl.length}명</b></div><div class="wu wpfw"><div class="wf wpf"><input type="search" id="flQ" placeholder="⌕ 닉네임이나 핸들로 찾기"><div class="flG">${fl.map(v=>`<div>${flTile(v)}${my?`<div class="wr">${frBtn('chat',v,'❝ 채팅',1)}${frBtn('cut',v,'친구 끊기')}</div>`:`<small>${v===pub()?'나':FR.f.includes(v)?'내 친구':''}</small>`}</div>`).join('')||'<p class="wn">아직 친구가 없어요</p>'}</div></div></div>`}
-function pfH(){const{u,x,p,maps,favs,fe,a,fr}=pf,my=u===pub(),n=nmOf(u,a);if(pf.all&&pf.fl)return flFull();
+function pfH(){const{u,x,p,maps,favs,fe,a,fr}=pf,my=u===pub(),n=nmOf(u,a);
  return`<div class="wrh"><button data-a="pfX">‹ 뒤로</button><b>♙ ${my?'내 프로필':'프로필'}</b></div><div class="wu wpfw"><div class="wf wpf"><div class="wpfh">${icH(u,n,'b')}<div><h4>${wsEsc(n)} ${bdg(u)}</h4><span>${x?'@'+wsEsc(x.h)+' ('+x.n+')':''}</span><small>${x&&x.t?fd(x.t)+'에 등록':''}</small></div></div>
  ${my||fr===null?'':frPf(u,fr)}
- ${flStrip()}
-  <p class="wpfb">${p&&p.b?wsEsc(p.b):`<i>${p?'아직 자기소개가 없어요':'자기소개를 불러올 수 없어요'}</i>`}</p>${my?'<div class="wr"><button data-a="pfE">✎ 프로필 꾸미기</button></div>':p&&p.b&&mayDel(u)?'<div class="wr"><button data-a="pfD">⌫ 이 사람 자기소개 지우기</button></div>':''}
+ <p class="wpfb">${p&&p.b?wsEsc(p.b):`<i>${p?'아직 자기소개가 없어요':'자기소개를 불러올 수 없어요'}</i>`}</p>${my?'<div class="wr"><button data-a="pfE">✎ 프로필 꾸미기</button></div>':p&&p.b&&mayDel(u)?'<div class="wr"><button data-a="pfD">⌫ 이 사람 자기소개 지우기</button></div>':''}
  <h4>▤ 올린 맵 ${maps.length}개</h4>${pfCards(maps,'공개한 맵이 없어요')}
  ${favs?`<h4>★ 즐겨찾기 ${favs.length}개 ${my&&!(p&&p.f)?'<small>(나에게만 보여요)</small>':''}</h4>${pfCards(favs,'즐겨찾기한 맵이 없어요')}`:fe?'<p class="wn">즐겨찾기를 불러오지 못했어요</p>':''}</div></div>`}
 const pfEd=()=>`<hr><label>자기소개 <small>(500자까지, 누구나 볼 수 있어요)</small><textarea id="wsB" rows="5" maxlength="500" placeholder="나를 소개해 주세요. 실명이나 연락처는 적지 마세요.">${wsEsc(bv===null?MP&&MP.b||'':bv)}</textarea></label><label class="wk"><input type="checkbox" id="wsF"${(sf===null?MP&&MP.f:sf)?' checked':''}> ★ 내 프로필에 즐겨찾기한 맵 보여 주기</label>${MP?'':'<small>⚠ 프로필을 불러오지 못했어요. 창작 마당 규칙을 새것으로 바꿔야 할 수 있어요.</small>'}<div class="wr"><button data-pf="${wsEsc(pub())}">♙ 내 프로필 보기</button><button class="mg" data-a="pfS">▼ 프로필 저장</button></div>`;
@@ -8065,17 +7539,7 @@ setInterval(()=>{if(!e.hidden&&US&&AC&&AC.h&&!busy)frPing().catch(()=>{})},30000
 const cur=()=>L.find(x=>x.id===sel)||mine.find(x=>x.id===sel)||pv.find(x=>x.id===sel)||FL.find(x=>x.id===sel);
 function card(m){return`<div class="wcx"><button class="wc${m.id===sel?' on':''}" data-id="${wsEsc(m.id)}">${m.th?`<img src="${thV(m.th)}" alt="">`:'<i></i>'}<b>${wsEsc(m.t)}</b><small class="wby"><span class="wgo" data-pf="${wsEsc(m.o)}" title="프로필 보기">${icH(m.o,m.a)}${who(m.o,m.a)}</span>${bdg(m.o,1)}<i class="wpl">· ▶ ${+C[m.id]||0}</i></small><small class="wst">${FAV[m.id]?'★ 즐겨찾기 · ':''}${m.pv?'▣ 비공개 · ':''}${rTx(m.id)}</small></button>${dots('m:'+m.id,m.o)}</div>`}
 function shown(){const s=q.trim().toLowerCase(),R=(tab==='mine'?mine:tab==='priv'?pv:tab==='fav'?FL:L).filter(m=>!s||(m.t+' '+nmOf(m.o,m.a)+' '+hdTx(m.o)+' '+m.d+' '+m.g).toLowerCase().includes(s));return sort==='star'?R.sort((a,b)=>rate(b.id).a-rate(a.id).a||rate(b.id).n-rate(a.id).n||b.u-a.u):sort==='hot'?R.sort((a,b)=>(+C[b.id]||0)-(+C[a.id]||0)||b.u-a.u):R.sort((a,b)=>b.u-a.u)}
-/* ---------- 플레이어 검색: 표시 이름이나 @핸들로 찾아 누르면 프로필이 열린다 ----------
-   가입한 사람 목록(usr·nam)을 받아 찾는다. 규칙이 목록 읽기를 막으면, 핸들을 정확히 적은 사람과 이미 화면에서 본 사람 가운데서 찾는다 */
-let psAt=0,psJ=null,psAll=false,psT=0;const psH=new Set();
-const psSync=()=>{if(G('#wsg')&&q.trim()){grid();icLoad()}};
-async function psLoad(){try{const[U,N]=await Promise.all(['usr','nam'].map(k=>api('GET','/'+k,'',undefined,1)));for(const[u,v]of Object.entries(U||{})){const x=usr(v);if(x)UM.set(u,x)}for(const[u,w]of Object.entries(N||{}))if(typeof w==='string'&&cleanN(w))NM.set(u,cleanN(w));psAll=true}catch(x){psAll=false}psAt=Date.now()}
-function psFind(){if(!url()||!US||!q.trim())return;if(!psJ&&Date.now()-psAt>6e4){psJ=psLoad().then(()=>{psJ=null;psFind();psSync()});return}if(psJ||psAll)return;
- clearTimeout(psT);psT=setTimeout(async()=>{const h=cutH(q.trim());if(!okH(h)||psH.has(h))return;psH.add(h);try{const u=await api('GET','/hdl/'+h,'',undefined,1);if(typeof u==='string'){await frName(u);psSync()}}catch(x){psH.delete(h)}},400)}
-function psHtml(){const s=q.trim().toLowerCase();if(!s)return'';psFind();const at=s[0]==='@',k=at?s.slice(1):s;if(!k)return'';
- const R=[...UM].filter(([u,x])=>x&&(x.h.includes(k)||!at&&nmOf(u,'').toLowerCase().includes(k))).sort((a,b)=>(b[1].h===k)-(a[1].h===k)||a[1].h.localeCompare(b[1].h));
- return`<div class="wps"><b>♟ 플레이어${R.length?' '+R.length+'명':''}</b>${R.length?`<div class="flR">${R.slice(0,30).map(([u])=>flTile(u)).join('')}</div>`:`<p class="wn">${psJ?'플레이어를 찾는 중…':psAll?'찾는 플레이어가 없어요':'일치하는 플레이어가 없어요. @핸들을 정확히 적어 보세요.'}</p>`}</div>`}
-function grid(){const g=G('#wsg');if(!g)return;const R=shown();g.innerHTML=psHtml()+(R.map(card).join('')||`<p class="wn">${busy?'':q?'찾는 맵이 없어요':tab==='fav'?'즐겨찾기한 맵이 없어요.<br>맵을 고르고 [☆ 즐겨찾기]를 눌러 보세요.':tab==='priv'?'보관된 맵이 없어요.<br>내 맵에서 [▣ 비공개로 보관]을 누르면 여기로 와요.':tab==='mine'?'공개한 맵이 없어요.<br>[↑ 올리기]에서 지금 만든 맵을 올려 보세요.':'아직 올라온 맵이 없어요.<br>첫 번째 맵을 올려 보세요!'}</p>`)+(tab==='all'&&more&&!q?'<button class="wm" data-a="more">더 보기</button>':'')}
+function grid(){const g=G('#wsg');if(!g)return;const R=shown();g.innerHTML=(R.map(card).join('')||`<p class="wn">${busy?'':q?'찾는 맵이 없어요':tab==='fav'?'즐겨찾기한 맵이 없어요.<br>맵을 고르고 [☆ 즐겨찾기]를 눌러 보세요.':tab==='priv'?'보관된 맵이 없어요.<br>내 맵에서 [▣ 비공개로 보관]을 누르면 여기로 와요.':tab==='mine'?'공개한 맵이 없어요.<br>[↑ 올리기]에서 지금 만든 맵을 올려 보세요.':'아직 올라온 맵이 없어요.<br>첫 번째 맵을 올려 보세요!'}</p>`)+(tab==='all'&&more&&!q?'<button class="wm" data-a="more">더 보기</button>':'')}
 function detail(){const m=cur();if(!m)return'<div class="wd"><p class="wn">맵을 고르면 설명이 나와요</p></div>';const my=m.o===pub();
  return`<div class="wd">${m.th?`<img src="${thV(m.th)}" alt="">`:''}<div class="wdh"><h4>${wsEsc(m.t)}</h4>${dots('d:'+m.id,m.o)}</div><div class="wby"><button class="wgo" data-pf="${wsEsc(m.o)}" title="프로필 보기">${icH(m.o,m.a,'m')}<span>만든 사람 <b>${who(m.o,m.a)}</b> ›</span></button>${bdg(m.o)}</div><small>나라 ${m.n}개 · ▶ ${+C[m.id]||0}회${m.g?' · #'+wsEsc(m.g):''}<br>올린 날 ${fd(m.c)}${m.v>1?' · 고친 날 '+fd(m.u):''}${m.pv?'<br>▣ 비공개 — 나만 볼 수 있어요':''}</small><button class="wrv" data-a="rv">❝ 댓글 보기 · 쓰기 <b>${rTx(m.id)}</b> ›</button><p>${wsEsc(m.d)||'<i>설명이 없어요</i>'}</p>
  ${my?`<div class="wr"><button data-a="edit">✎ 제목·설명 고치기</button><button data-a="remap">▦ 지도 고치기</button>${m.pv?'<button data-a="show">⊕ 다시 공개하기</button>':'<button data-a="hide">▣ 비공개로 보관</button>'}</div>`:''}<div class="wr">${m.pv?'':`<button data-a="fav" aria-pressed="${!!FAV[m.id]}">${FAV[m.id]?'★ 즐겨찾기 해제':'☆ 즐겨찾기'}</button>`}<button class="mg" data-a="play">▶ 플레이</button></div></div>`}
@@ -8096,7 +7560,7 @@ function draw1(){if(e.hidden)return;const gate=url()&&!US;e.classList.toggle('ga
  const vk=tab+(rv?'v'+rv.m.id:'')+(pf?'p'+pf.u:'')+(chat?'c'+chat.u:''),sk=vk===lastV?['.wu','.wrb>.wf','.wrb>.wp'].map(q=>[q,(G(q)||{}).scrollTop||0]):[];lastV=vk;
  const sc=G('#wsg')?G('#wsg').scrollTop:0,on=url(),B=[['all','⊕ 둘러보기'],['mine','▤ 내 맵'],['priv','▣ 보관됨'],['fav','★ 즐겨찾기'],['fr',frTab()],['up',(form?form.id:ME.ed&&own(ME.ed))?'✎ 고치기':'↑ 올리기'],['key','♙ 내 계정'+(NT.length?' <em class="wnb">'+NT.length+'</em>':'')],['req','☼ 요청'],...(adm?[['adm',sup?'♛ 관리':'⛨ 신고·요청']]:[])].filter(b=>!rqG()||b[0]==='req'),need=needH();
  e.innerHTML=`<div class="mw"><div class="mt">${rqG()?'☼ 요청 보내기':'⊕ 창작 마당'}</div><button class="mx" title="닫기" data-a="x">✕</button>${on&&!need?`<div class="wt">${B.map(b=>`<button data-tab="${b[0]}" class="${tab===b[0]?'on':''}">${b[1]}</button>`).join('')}</div>`:''}
- ${err?`<div class="we">⚠ ${wsEsc(err)}</div>`:''}${!on?connH():need?setH():US&&(!AC||AC.u!==pub())?`<div class="wu"><p class="wn">${busy?'':'계정 정보를 불러오지 못했어요.<br><button data-a="re">↻ 다시 불러오기</button>'}</p></div>`:chat?chatH():pf?pfH():tab==='fr'?frH():tab==='req'?rqH():tab==='adm'&&adm?adH():tab==='up'?upH():tab==='key'?keyH():rv?rvH():`<div class="ws1"><div class="wl"><div class="wq"><input type="search" id="wsQ" placeholder="⌕ 맵·플레이어 검색 (제목·이름·@핸들)" autocomplete="off" value="${wsEsc(q)}"><select id="wsS"><option value="new"${sort==='new'?' selected':''}>최신순</option><option value="hot"${sort==='hot'?' selected':''}>인기순</option><option value="star"${sort==='star'?' selected':''}>평점순</option></select><button data-a="re" title="새로고침">↻</button></div><div id="wsg"></div></div>${detail()}</div>`}
+ ${err?`<div class="we">⚠ ${wsEsc(err)}</div>`:''}${!on?connH():need?setH():US&&(!AC||AC.u!==pub())?`<div class="wu"><p class="wn">${busy?'':'계정 정보를 불러오지 못했어요.<br><button data-a="re">↻ 다시 불러오기</button>'}</p></div>`:chat?chatH():pf?pfH():tab==='fr'?frH():tab==='req'?rqH():tab==='adm'&&adm?adH():tab==='up'?upH():tab==='key'?keyH():rv?rvH():`<div class="ws1"><div class="wl"><div class="wq"><input type="search" id="wsQ" placeholder="⌕ 제목·이름·@핸들 검색" autocomplete="off" value="${wsEsc(q)}"><select id="wsS"><option value="new"${sort==='new'?' selected':''}>최신순</option><option value="hot"${sort==='hot'?' selected':''}>인기순</option><option value="star"${sort==='star'?' selected':''}>평점순</option></select><button data-a="re" title="새로고침">↻</button></div><div id="wsg"></div></div>${detail()}</div>`}
  ${akH()}${busy?`<div class="wb"><span>${wsEsc(busy)}</span></div>`:''}</div>`;tipOff();grid();if(G('#wsg'))G('#wsg').scrollTop=sc;for(const[q,y]of sk)if(y&&G(q))G(q).scrollTop=y;
  if(G('#wsQ')){G('#wsQ').oninput=v=>{q=v.target.value;grid();icLoad()};G('#wsS').onchange=v=>{sort=v.target.value;grid();icLoad()}}
  for(const[i,k]of[['#wsT','t'],['#wsD','d'],['#wsG','g']])if(G(i))G(i).oninput=v=>{form[k]=v.target.value;if(!form.id){ME.f={t:form.t,d:form.d,g:form.g};keep()}};if(G('#wsN')){G('#wsN').oninput=v=>{nv=v.target.value};G('#wsN').onkeydown=v=>{if(v.key==='Enter'&&!v.isComposing){v.preventDefault();(G('[data-a=nick]')||G('[data-a=hset]')).click()}}}if(G('#wsH')){const t=G('#wsH');t.oninput=v=>{const x=cutH(t.value);if(!v.isComposing&&t.value!==x)t.value=x;hv=x};t.addEventListener('compositionend',()=>{t.value=hv=cutH(t.value)});t.onkeydown=v=>{if(v.key==='Enter'&&!v.isComposing){v.preventDefault();G('[data-a=hset]').click()}}}if(G('#wsFh'))G('#wsFh').oninput=v=>{fh=v.target.value};if(G('#wsCi'))G('#wsCi').oninput=v=>{chat.x=v.target.value};if(G('#wsCl'))G('#wsCl').scrollTop=1e9;if(G('#wsB'))G('#wsB').oninput=v=>{bv=v.target.value};if(G('#wsF'))G('#wsF').onchange=v=>{sf=v.target.checked};if(G('#wsAs'))G('#wsAs').onchange=v=>{AK.s=v.target.value};if(G('#wsAx'))G('#wsAx').oninput=v=>{AK.x=v.target.value};if(G('#wsAh'))G('#wsAh').oninput=v=>{ah=v.target.value};if(G('#wsI'))G('#wsI').onchange=v=>{const f=v.target.files[0];if(f)icSet(f)};icLoad();if(G('#wsP'))G('#wsP').oninput=v=>{rv.rx=v.target.value};if(G('#wsR'))G('#wsR').oninput=v=>{rv.x=v.target.value};if(G('#wsC'))G('#wsC').onchange=v=>{form.ct=v.target.checked?1:0};if(G('#wsM'))G('#wsM').onchange=v=>{form.map=v.target.checked?1:0}}
@@ -8128,7 +7592,7 @@ const ntc=(P,u,k,q,x,w)=>{if(u&&u!==pub())P['ntc/'+u+'/'+nid()]={k,q,x:S(x,60),w
 async function mapTr(i,w){const m=await api('GET','/list/'+i);if(!m)throw new Error('이미 없어진 맵이에요');const P={['tr/m/'+i]:{m,by:pub(),t:SV,w:S(w,200)},['list/'+i]:null,['rpt/'+i]:null};ntc(P,m.o,'del','m',m.t,w);await api('PATCH','/','print=silent',P,1);if(sel===i)sel='';L=L.filter(x=>x.id!==i);RM.delete(i);if(rv&&rv.m.id===i)rv=null;if(tab==='adm')await adLoad();msg('⌫ 맵을 휴지통으로 옮겼어요')}
 async function cmTr(q,p,w){const i=rv.m.id,s=ND[q]+'/'+i+'/'+p,v=await api('GET','/'+s,'',undefined,1);if(!v)throw new Error('이미 없어진 댓글이에요');const P={['tr/c/'+i+'/'+q+'_'+p]:{q,p,v,by:pub(),t:SV,w:S(w,200)},[s]:null,['rpt/'+i+'/'+q+'_'+p]:null};if(q==='r')P['star/'+i+'/'+p]=null;ntc(P,q==='r'?p:v.o,'del',q,v.x||rv.m.t,w);await api('PATCH','/','print=silent',P,1);await rvLoad();msg('⌫ 댓글을 휴지통으로 옮겼어요')}
 /* ---------- 관리 창 ---------- */
-let AD={m:[],c:[],r:[],a:[],q:[],o:[]},as='',ah='',RU=null;
+let AD={m:[],c:[],r:[],a:[],q:[],o:[]},as='',ah='';
 const mapOf=async i=>{const m=fix(i,await api('GET','/list/'+encodeURIComponent(i)));if(m)RM.set(i,m);else RM.delete(i);return m};
 async function adLoad(){await admChk();if(!adm){tab='all';throw new Error('관리자만 볼 수 있어요')}const[t,p]=await Promise.all([sup?api('GET','/tr','',undefined,1):null,api('GET','/rpt','',undefined,1)]),X={};
  AD.m=Object.entries(t&&t.m||{}).map(([i,x])=>({i,m:fix(i,x.m),raw:x.m,by:S(x.by,60),t:+x.t||0,w:S(x.w,200)})).filter(x=>x.m).sort((a,b)=>b.t-a.t);for(const x of AD.m)X[x.i]=x.m.t;
@@ -8136,7 +7600,6 @@ async function adLoad(){await admChk();if(!adm){tab='all';throw new Error('관�
  AD.c=Object.entries(t&&t.c||{}).flatMap(([i,C])=>Object.entries(C||{}).map(([k,x])=>({i,k,q:S(x.q,1),p:S(x.p,60),v:x.v||{},u:S(x.q==='r'?x.p:x.v&&x.v.o,60),by:S(x.by,60),t:+x.t||0,w:S(x.w,200),mt:X[i]||'',md:AD.m.some(y=>y.i===i)}))).sort((a,b)=>b.t-a.t);
  AD.r=(await Promise.all(Object.entries(p||{}).flatMap(([i,K])=>Object.entries(K||{}).map(async([k,U])=>{const m=RM.get(i),q=k[0],id=k.slice(2),W=Object.entries(U||{}).map(([u,x])=>({u,w:S(x.w,200),t:+x.u||0}));let v=null;if(m&&k!=='m')v=await api('GET','/'+ND[q]+'/'+i+'/'+encodeURIComponent(id),'',undefined,1).catch(()=>null);if(!m||k!=='m'&&!v){/* 이미 없어진 것의 신고는 치운다 */api('PUT','/rpt/'+i+'/'+k,'print=silent',null,1).catch(()=>{});return null}return{i,k,m,v,u:k==='m'?m.o:q==='r'?id:S(v.o,60),W,t:Math.max(...W.map(x=>x.t))}})))).filter(Boolean).sort((a,b)=>b.W.length-a.W.length||b.t-a.t);
  AD.q=[];AD.o=[];if(adm)await rqAdL();
- RU=null;/* 규칙은 메인 메뉴에서 바로 적용한다 (탭 알림 없음) */
  AD.a=Object.keys(RO).filter(u=>RO[u]==='s'||RO[u]==='m').sort((a,b)=>RO[a]===RO[b]?0:RO[a]==='s'?-1:1);if(!sup){if(as!=='q')as='r'}else if(!as)as='m'}
 async function mapBack(i){const x=AD.m.find(x=>x.i===i);if(!x)return;const P={['list/'+i]:x.raw,['tr/m/'+i]:null};ntc(P,x.m.o,'back','m',x.m.t,'');await api('PATCH','/','print=silent',P,1);await adLoad();msg('↩ 맵을 되살렸어요 — 평점과 댓글도 그대로예요')}
 async function mapGone(i){const x=AD.m.find(x=>x.i===i);if(!x)return;const P={};for(const k of['data','cnt','own','rev','star','cmt','rep','pin','tr/m','tr/c'])P[k+'/'+i]=null;ntc(P,x.m.o,'gone','m',x.m.t,x.w);await api('PATCH','/','print=silent',P,1);await adLoad();msg('⌫ 맵을 완전히 삭제했어요')}
@@ -8196,8 +7659,7 @@ function adH(){ucOn();const T=sup?[['m','▦ 지운 맵 '+AD.m.length],['c','❝
  else if(as==='b'&&sup)h=tpH();else if(as==='q'&&adm)h=rqAd(by);
   else if(as==='a'&&sup)h=`<label>관리자로 올릴 사람의 핸들<span class="wat"><i>@</i><input id="wsAh" maxlength="21" autocomplete="off" autocapitalize="none" spellcheck="false" value="${wsEsc(ah)}"></span></label><div class="wr"><button class="mg" data-a="rolF">♛ 중급으로 올리기</button>${isOwn?'<button class="mg" data-a="rolFS">♛ 상급으로 올리기</button>':''}</div><hr>`+AD.a.map(u=>`<div class="wri"><div class="wrt">${by(u,'')}<small>${RO[u]==='s'?'상급 관리자':'중급 관리자'}</small>${isOwn&&u!==pub()?`<button data-ad="${RO[u]==='m'?'rlS':'rlM'}:${wsEsc(u)}">${RO[u]==='m'?'상급으로':'중급으로'}</button>`:''}${RO[u]==='m'||isOwn&&u!==pub()?`<button data-ad="ax:${wsEsc(u)}">내리기</button>`:''}</div></div>`).join('')+'<p class="wdi"><b>중급 관리자</b>: 맵·댓글을 휴지통으로 옮기기, 댓글 고정, 아이콘 지우기, 신고 보기 (상급 관리자의 것은 지울 수 없음)<br><b>상급 관리자</b>: 여기에 더해 휴지통 최종 판정, 관리자 올리고 내리기, 기본 1936년 맵과 모드 맵 고치기</p>';
  else h=AD.r.map(x=>{const k=wsEsc(x.i+'/'+x.k),i=wsEsc(x.i);return`<div class="wri"><div class="wrt"><em class="wnb">${x.W.length}</em><b>${x.k==='m'?'▦ 맵':'❝ 댓글'}</b>${by(x.u,x.k==='m'?x.m.a:S(x.v.a,16))}</div><p>${x.k==='m'?wsEsc(x.m.t):wsEsc(S(x.v.x,300))||'<i>글 없이 평점만</i>'}</p>${x.k==='m'?'':`<small class="wdi">▦ ${wsEsc(x.m.t)}</small>`}${x.W.slice(0,5).map(w=>`<small class="wdi">⚑ ${who(w.u,'이름 없음')}: ${wsEsc(w.w)}</small>`).join('')}<div class="wr"><button data-ad="${x.k==='m'?'rm':'rc'}:${i}">◉ ${x.k==='m'?'맵 보기':'댓글로 가기'}</button><button data-ad="ro:${k}">✔ 문제없음</button>${mayDel(x.u)?`<button class="wdr" data-ad="rd:${k}">⌫ 휴지통으로</button>`:''}</div></div>`}).join('')||'<p class="wn">들어온 신고가 없어요</p>';
- const ru=sup&&RU&&RU.x?`<div class="wri"><div class="wrt"><b>⚠ Firebase 규칙 업데이트 필요</b><small>${fd(RU.t)}</small></div><p>규칙을 복사해 Firebase 콘솔 → Realtime Database → 규칙에 붙여넣고 게시한 뒤 「적용 완료」를 눌러 주세요.</p><div class="wr"><button class="mg" data-a="ruC">⧉ 규칙 복사</button><button data-a="ruD">✔ 적용 완료</button></div></div>`:'';
- return`<div id="wuc">${ucTx()}</div>${ru}<div class="wt wt2">${T.map(b=>`<button data-as="${b[0]}" class="${as===b[0]?'on':''}">${b[1]}</button>`).join('')}${sup?'<button data-a="verO">❧ 버전 변경</button>':''}<button data-a="re" title="새로고침">↻</button></div><div class="wu wad1"><div class="wf">${h}</div></div>`}
+ return`<div id="wuc">${ucTx()}</div><div class="wt wt2">${T.map(b=>`<button data-as="${b[0]}" class="${as===b[0]?'on':''}">${b[1]}</button>`).join('')}${sup?'<button data-a="verO">❧ 버전 변경</button>':''}<button data-a="re" title="새로고침">↻</button></div><div class="wu wad1"><div class="wf">${h}</div></div>`}
 /* ---------- 기본 1936년 맵 · 모드 맵 바꾸기 ----------
    tplv/이름={u 바꾼 때,n 나라 수,by 계정} 은 모두가 읽는 작은 표, tpl/이름=압축한 맵. 올린 것이 없으면 게임에 들어 있는 맵을 쓴다. 쓰는 것은 상급 관리자만 (서버 규칙) */
 const TPK='pw_tpv';let TP={},tpAt=0,tpJ=null,TPE='',tpSkip=0;const tpF=j=>{const o={};if(j&&typeof j==='object')for(const k in j)if(/^[a-z0-9]{2,12}$/.test(k)&&j[k]&&+j[k].u)o[k]={u:+j[k].u,n:+j[k].n||0,by:S(j[k].by,40)};return o},tpL=()=>MODS.filter(m=>!m.cur),tpN=id=>id==='base'?'기본 1936년 맵':(tpL().find(m=>m.id===id)||{n:id}).n;
@@ -8258,7 +7720,6 @@ window.wsDemo=async()=>{const L=rows(await api('GET','/list','orderBy="u"&limitT
 async function load(m,ed){const t=antT(await unpack(await api('GET','/data/'+encodeURIComponent(m.id),'',undefined,1))),bak=mdSnap(),r=mdBack(t);if(r){mdBack(bak);throw new Error(r)}if(few()&&!JSON.parse(t).nct){setCities(ctMix(cityL()));ui();draw()}
  if(ed){delete CFG.wl;ME.ed=m.id;ME.em=1;keep();form=null;shut();msg('▦ 「'+m.t+'」 — 지도를 고친 뒤 ⊕ 창작 마당 → ✎ 고치기에서 저장하세요')}
  else{edEnd();shut();/* 남의 맵은 플레이만 할 수 있다: 저장에도 표시가 남아 만들기 화면으로 열리지 않는다 */if(m.o!==pub())CFG.wl={i:S(m.id,40),t:S(m.t,40)};else delete CFG.wl;mdPick(bak,m.t,()=>{if(m.pv||played.has(m.id))return;played.add(m.id);api('PUT','/cnt/'+encodeURIComponent(m.id),'',{'.sv':{increment:1}}).catch(()=>{})})}}
-e.addEventListener('input',ev=>{if(ev.target.id!=='flQ')return;const q_=ev.target.value.trim().toLowerCase();for(const c of e.querySelectorAll('.flG>div'))c.hidden=!c.firstElementChild.dataset.q.includes(q_)});
 e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(mnu){mnu='';draw1();return}if(ev.target===e&&tab!=='up'&&!busy)shut();return}if(busy)return;const g_=ev.target.closest('[data-pf]');if(g_&&!AK){const u=g_.dataset.pf;tipOff();if(u&&u!=='-')job('프로필을 불러오는 중…',()=>pfOpen(u));return}if(b.dataset.fo&&!AK){const[act,...z]=b.dataset.fo.split(':'),u=z.join(':');if(act==='chat')job('대화를 여는 중…',()=>chatOpen(u));else if(act==='cut')ask('친구 끊기','친구를 끊을까요? 두 사람의 대화도 함께 지워져요.','끊기',()=>job('처리하는 중…',()=>frDo('cut',u)),0,1);else job('처리하는 중…',()=>frDo(act,u));return}const a=b.dataset.a,m=cur();if(b.dataset.ak){const k=AK;if(!k)return;if(b.dataset.ak==='n'){AK=null;draw1();return}if(k.w&&!k.s){msg('이유를 골라 주세요');return}AK=null;k.f(k.w?k.s+(k.x.trim()?' — '+k.x.trim():''):'');return}if(AK)return;if(b.dataset.ad){adAct(b.dataset.ad);return}if(b.dataset.as){as=b.dataset.as;err='';draw1();return}
  if(b.dataset.rq){const k=b.dataset.rq;mnu='';ask('⚑ 신고하기','어떤 점이 문제인가요? 누가 신고했는지는 관리자에게만 보여요.','신고하기',w=>job('신고하는 중…',()=>repSend(k,w)),1);return}
  if(b.dataset.mn){mnu=mnu===b.dataset.mn?'':b.dataset.mn;draw1();return}if(b.dataset.pin){const k=b.dataset.pin;mnu='';job('바꾸는 중…',()=>pinSet(k));return}if(b.dataset.op){const k=b.dataset.op;rv.O.has(k)?rv.O.delete(k):rv.O.add(k);mnu='';draw1();return}
@@ -8269,7 +7730,7 @@ e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(mn
  if(b.dataset.st){rv.s=+b.dataset.st;err='';draw1();return}if(b.dataset.rf){rv.f=+b.dataset.rf;rv.n=60;draw1();return}
  if(b.dataset.pm){const i=b.dataset.pm;job('맵을 여는 중…',()=>pfMap(i));return}
  if(b.dataset.id){sel=b.dataset.id;draw1();const d=G('.wd');if(d&&d.offsetTop>50&&innerWidth<=760)d.scrollIntoView({block:'nearest'});return}
- if(a==='x')shut();else if(a==='flO')job('친구 목록을 불러오는 중…',async()=>{await Promise.all(pf.fl.map(frName));pf.all=1});else if(a==='flX'){pf.all=0;draw1()}else if(a==='frAdd')job('요청을 보내는 중…',frByHandle);else if(a==='chatX')go('fr');else if(a==='chatS')chatSend();else if(a==='pfX'){pf=null;go(tab)}else if(a==='pfE')go('key');else if(a==='pfS')job('프로필을 저장하는 중…',prfSave);else if(a==='pfD'){const u=pf.u;ask('⌫ 자기소개 지우기','이 사람의 자기소개를 지울까요? 되살릴 수 없어요.','지우기',()=>job('지우는 중…',async()=>{await api('PUT','/prf/'+encodeURIComponent(u),'print=silent',null,1);await pfOpen(u)}),0,1)}else if(a==='fav'&&m)job('바꾸는 중…',()=>favSet(m));else if(a==='tonick'){back='up';go('key')}else if(a==='hset'){const nw=needH();job('핸들을 정하는 중…',hdSave).then(()=>{if(nw&&!needH())go(tab)})}else if(a==='verO'){vrO=1;vrT=null;err='';draw1();const i=$('wsVr');if(i){i.focus();i.select();i.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();document.querySelector('[data-a=verS]').click()}}}}else if(a==='verX'){vrO=0;vrT=null;err='';draw1()}else if(a==='verS'){vrT=$('wsVr').value;job('버전을 바꾸는 중…',verSet)}else if(a==='ruC'){navigator.clipboard.writeText(RU.x).then(()=>msg('⧉ 규칙을 복사했어요'),()=>msg('복사하지 못했어요 — 브라우저의 클립보드 권한을 확인해 주세요'))}else if(a==='ruD'){if(confirm('Firebase 콘솔에서 게시까지 마쳤나요?'))job('처리 중…',async()=>{const n=await api('GET','/rulenew','',undefined,1);if(n&&n.t!==RU.t){RU=n;throw new Error('그사이 새 규칙이 올라왔어요 — 다시 복사해 주세요')}await api('DELETE','/rulenew','print=silent',undefined,1);RU=null})}else if(a==='rolF')job('찾는 중…',rolFind);else if(a==='rolFS')job('찾는 중…',()=>rolFind('s'));else if(a==='ntX')job('지우는 중…',async()=>{await api('PUT','/ntc/'+pub(),'print=silent',null,1);NT=[]});else if(a==='nick')job('표시 이름을 바꾸는 중…',saveNick);else if(a==='re')go(tab);else if(a==='more')job('불러오는 중…',()=>fetchAll(1));
+ if(a==='x')shut();else if(a==='frAdd')job('요청을 보내는 중…',frByHandle);else if(a==='chatX')go('fr');else if(a==='chatS')chatSend();else if(a==='pfX'){pf=null;go(tab)}else if(a==='pfE')go('key');else if(a==='pfS')job('프로필을 저장하는 중…',prfSave);else if(a==='pfD'){const u=pf.u;ask('⌫ 자기소개 지우기','이 사람의 자기소개를 지울까요? 되살릴 수 없어요.','지우기',()=>job('지우는 중…',async()=>{await api('PUT','/prf/'+encodeURIComponent(u),'print=silent',null,1);await pfOpen(u)}),0,1)}else if(a==='fav'&&m)job('바꾸는 중…',()=>favSet(m));else if(a==='tonick'){back='up';go('key')}else if(a==='hset'){const nw=needH();job('핸들을 정하는 중…',hdSave).then(()=>{if(nw&&!needH())go(tab)})}else if(a==='verO'){vrO=1;vrT=null;err='';draw1();const i=$('wsVr');if(i){i.focus();i.select();i.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();document.querySelector('[data-a=verS]').click()}}}}else if(a==='verX'){vrO=0;vrT=null;err='';draw1()}else if(a==='verS'){vrT=$('wsVr').value;job('버전을 바꾸는 중…',verSet)}else if(a==='rolF')job('찾는 중…',rolFind);else if(a==='rolFS')job('찾는 중…',()=>rolFind('s'));else if(a==='ntX')job('지우는 중…',async()=>{await api('PUT','/ntc/'+pub(),'print=silent',null,1);NT=[]});else if(a==='nick')job('표시 이름을 바꾸는 중…',saveNick);else if(a==='re')go(tab);else if(a==='more')job('불러오는 중…',()=>fetchAll(1));
  else if(a==='play'&&m)job('맵을 받는 중…',()=>load(m));else if(a==='remap'&&m)job('맵을 받는 중…',()=>load(m,1));
  else if(a==='edit'&&m)job('준비하는 중…',async()=>{if(!own(m.id))await fetchMine();form={...blank(m.id),map:0};tab='up'});
  else if(a==='icF')G('#wsI').click();else if(a==='icV')icPaste();else if(a==='icX')icDel(pub());
@@ -8680,7 +8141,7 @@ function ntChD(){const e=$('ntcl');if(!e||!NX||ntw.hidden)return;const h=NX.chat
 function ntChip(){const t=$('ntc');if(!t)return;t.hidden=!NX;if(!NX)return;t.textContent='♟ '+[...NX.P.values()].filter(p=>p.on).length+(NX.un?' ❝'+NX.un:'');t.classList.toggle('un',NX.un>0)}
 function ntBar(){const e=$('ntbar');if(!e)return;const t=!NX?'':NX.r==='g'&&NX.re?'⏚ 다시 연결하는 중… ('+Math.max(1,NX.rn||1)+'/8)':NX.st==='g'?NX.r==='h'?NX.hold?'‖ '+ntPs():'':NX.ps&&!pcOn?'‖ '+NX.ps:'':'';e.hidden=!t;if(e.textContent!==t)e.textContent=t;ntChip()}
 /* 초대 링크로 열었을 때 */
-addEventListener('load',()=>{const c=/[?&]room=([A-Za-z0-9]{6})\b/.exec(location.search);if(!c)return;ntJc=c[1].toUpperCase();const t=setInterval(()=>{if(!window.WSX||!mc||$('cr').hidden)return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}ntOpen().then(()=>{if(ntMeV&&ntMeV.h&&!NX)ntTry(()=>ntJoin(ntJc,''))})},400)});
+addEventListener('load',()=>{const c=/[?&]room=([A-Za-z0-9]{6})\b/.exec(location.search);if(!c)return;ntJc=c[1].toUpperCase();const t=setInterval(()=>{if(!window.WSX||!mc||$('cr').hidden)return;clearInterval(t);history.replaceState(null,'',location.pathname);ntOpen().then(()=>{if(ntMeV&&ntMeV.h&&!NX)ntTry(()=>ntJoin(ntJc,''))})},400)});
 /* ---------- 협정 함께 보기 (33.2) ----------
    협정을 이끄는 사람(pc.w)의 화면을 모두에게 보낸다. 같은 전쟁에서 싸운 사람은 자기 자리(hu)에서 직접 요구하고, 나머지는 보기만 한다(vw). */
 {const c=document.createElement('style');c.textContent='.pvr1 #pcR2{display:none!important}body.mob.pcm #ntc{top:44%}.pvro #pcR2 button,.pvro #pcR2 .row,.pvro #pcR2 .pcb>small{display:none!important}.pvhu [data-pc=small],.pvhu #pcR2 .row:has([data-pc=small]),.pvhu .pcdm:not([data-v=rep]){display:none!important}.pvro .pcu{cursor:default}#pcF .pvt{font-size:14px;line-height:1.5;text-align:center;max-width:86vw}';document.head.appendChild(c)}
@@ -8894,7 +8355,7 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
   ['frt','♜ 요새',[fort,nx(fort)]],
   ['shp','❖ 프로빈스 · 주 만들기',['[data-st=list]',img,nx(img),'[data-t=split]',shp,nx(shp)]],
   ['evt','◁ 이벤트 · 디시전 · 중점',[...evI,'[data-fm=list]']],
-  ['go','⚙ 게임 설정 · 시작',['#sdb','#dif','#dift','#hst','#spec','#go','#mmb']]];
+  ['go','⚙ 게임 설정 · 시작',['#sdb','#dif','#dift','#hst','#spec','#go']]];
  const L=G.map(([k,t,I])=>[k,t,I.map(x=>typeof x==='string'?R(x):x).filter(Boolean)]),S=[];
  for(const[k,t,I]of L){const s=document.createElement('section');s.className='csec';s.dataset.k=k;const h=document.createElement('h3');h.className='csh';h.textContent=t;s.append(h,...I);S.push(s)}
  const end=[$('crh'),$('gver')].filter(Boolean),rest=[...cr.children].filter(e=>e.id!=='crt'&&!end.includes(e));
@@ -8920,35 +8381,22 @@ addEventListener('keyup',e=>KD.delete(e.code),true);addEventListener('blur',()=>
 #cr .csec>#d3e,#cr .csec>#rqb{width:100%;margin-top:6px}
 </style>
 
-<style>#wsw .flB{margin:10px 0;padding:8px 10px;border:1px solid #6b6556}#wsw .wps{grid-column:1/-1;min-width:0;padding:8px 10px;border:1px solid #6b6556}#wsw .wps .wn{margin:6px 0 0}#wsw .flH{font-weight:700}#wsw .flR{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
-#wsw .flT{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 84px;min-width:0;background:none;border:0;padding:4px}#wsw .flT>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wsw .flT small{opacity:.7}
-#wsw .flT .wic,#wsw .flT .wic img{width:56px;height:56px;border-radius:50%!important;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#wsw .flG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#wsw .flG>div{display:flex;flex-direction:column;align-items:center;gap:4px}#wsw .flG>div[hidden]{display:none}#wsw .flG .flT{flex:none;width:100%}</style>
-<script type="application/json" id="ghlog">[{"n": "V 0.6.8 Alpha", "b": "새 버전 업로드 기능 긴급 수정. 기타 등등.", "t": 1798813861000, "d": "2027. 1. 1.", "h": "50acc9ed0f82876fa3f84cd95f500fdbfe2f074f"}, {"n": "V 0.6.7 Alpha", "b": "친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\nSix Seven", "t": 1798803019000, "d": "2027. 1. 1.", "h": "50b50af37ffd1ce2cd5fb79f8d108a18944f480d"}, {"n": "Update README.md", "b": ".", "t": 1798799265000, "d": "2027. 1. 1.", "h": "ecc25bf7d241ff0d792f5db2aa1ef505e0569bed"}, {"n": "README.md", "b": "Korean.", "t": 1798798124000, "d": "2027. 1. 1.", "h": "71d833b526da9679a5fab86254da5dbe9df6872f"}, {"n": "V 0.5.6 Alpha", "b": "업데이트 간편화 기능 추가. 기타 등등.", "t": 1798798046000, "d": "2027. 1. 1.", "h": "055173a83257572241811a2ba5758dc5f6201329"}, {"n": "V 0.5.5 Alpha", "b": "UI가 화면 밖으로 나가버리는 현상 수정. 기타 등등.", "t": 1798770126000, "d": "2027. 1. 1.", "h": "e828390659411e145f3de5fd2f4982ec69ffae71"}, {"n": "V 0.5.4 Alpha", "b": "프로필 기능 추가. 창작 마당 맵 즐겨 찾기 기능 추가. 기타 등등.", "t": 1798768057000, "d": "2027. 1. 1.", "h": "9aff8a05d43925ab6a98af377eadc3f7128d8cf0"}, {"n": "V 0.5.3 Alpha", "b": "게임 임시 로고 아이콘 생성. 초창기 아틀라스 프로젝트 버전을 0.0.0으로 추가. 기타 등등.", "t": 1798766923000, "d": "2027. 1. 1.", "h": "78f3cd89d30bf1ec19d9d97fa7d06a307a1fb2fe"}, {"n": "V 0.5.2 Alpha", "b": "이전 버전 플레이 기능 수정. 기타 등등.", "t": 1798761797000, "d": "2027. 1. 1.", "h": "178479ad759c75f4e384e08f2a2b3e84524709b4"}, {"n": "V 0.5.1 Alpha", "b": "이전 버전 플레이 기능 약간 수정. 기타 등등.", "t": 1798758310000, "d": "2027. 1. 1.", "h": "49d0548f8f9f16810e42d074a3dd27e4d436cde3"}, {"n": "V 0.5.0 Alpha", "b": "이전 버전 플레이 기능 수정 및, 단체 맵 수정 기능 수정. 기타 등등.", "t": 1798756454000, "d": "2027. 1. 1.", "h": "3db9156f540e1fde6326c1191491c92c1c9a8a00"}, {"n": "V 0.4.9 Alpha", "b": "이전 버전 임시 플레이 기능 추가. 기타 등등.", "t": 1798751125000, "d": "2027. 1. 1.", "h": "6a73d1d252a6e71e314dc5464ae71e86eaa8fe56"}, {"n": "V 0.4.8 Alpha", "b": "V 0.4.5 Alpha, V 0.4.6 Alpha, V 0.4.7 Alpha, 버전 표시 오류 수정. 기타 등등.", "t": 1798742284000, "d": "2027. 1. 1.", "h": "82a805b57213fb1d652c37f60913c725f18c7867"}, {"n": "V 0.4.7 Alpha", "b": "V 0.4.5 Alpha와, V 0.4.6 Alpha에서의 버전 표시 기능 수정. 기타 등등.", "t": 1798738837000, "d": "2027. 1. 1.", "h": "f2928ac3494e37f40b78f0b4d04e0e009b63ce24"}, {"n": "V 0.4.6 Alpha", "b": "V 0.4.5 Alpha 수정. 기타 등등.", "t": 1798736695000, "d": "2027. 1. 1.", "h": "3b4a6d740c6f5e4b66c3661ae42221cc8096ff58"}, {"n": "V 0.4.5 Alpha", "b": "메인 메뉴 기능 추가. 기타 등등.", "t": 1798735866000, "d": "2027. 1. 1.", "h": "eec98b4225f5a18877c9e205b0893d1a0ace7737"}, {"n": "V 0.4.4 Alpha", "b": "V 0.4.3 Alpha 수정. 기타 등등.", "t": 1798728858000, "d": "2026. 12. 31.", "h": "fa79d669a5daa77acf2384bfd655bb33494d1021"}, {"n": "V 0.4.3 Alpha", "b": "맵 공동 제작 기능 추가. 기타 등등.", "t": 1798728458000, "d": "2026. 12. 31.", "h": "b1a87918c0e371a7dcb521ee1c18ca87f6a5cae0"}, {"n": "V 0.4.2 Alpha", "b": "관리자 기능 개선. 기타 등등.", "t": 1798725231000, "d": "2026. 12. 31.", "h": "13195430cd0b5c90bdb428db8a97d0550753018d"}, {"n": "V 0.4.1 Alpha", "b": "중점 생성 기능 개선. 툴팁 기능 추가. 수정 창에서 가상 역사 제작 기능 추가. 영유권 주장 영토 색 안 바뀌던 오류 수정. 기타 등등.", "t": 1798713918000, "d": "2026. 12. 31.", "h": "7c361295ffa3b3e6fc1d07fbd497b81410c4e039"}, {"n": "V 0.4.0 Alpha", "b": "자국의 영토에 자국이 영유권을 주장할 수 있게 수정. 기존 수정 창의 UI를 약간 수정. 기타 등등.", "t": 1798643974000, "d": "2026. 12. 31.", "h": "02b98569b80979be364d9f81320b8c2fd273cd4c"}, {"n": "V 0.3.9 Alpha", "b": "프로빈스 및, 주 수정 후 오류에 대한 경고 기능 추가. 국가 AI 개편. 기타 등등.", "t": 1798637042000, "d": "2026. 12. 30.", "h": "afb2cac271a551f6b4c5a87a1ff0ce4ca3e7e203"}, {"n": "V 0.3.8 Alpha", "b": "메뉴에 게임 종료 버튼 추가. 비역사 AI 개선. 기타 등등.", "t": 1798629404000, "d": "2026. 12. 30.", "h": "95fee31608dbf15e2a932bdb994c9169d038d5d9"}, {"n": "V 0.3.7 Alpha", "b": "버전 확인 기능 개편. 기타 등등.", "t": 1798625152000, "d": "2026. 12. 30.", "h": "891a31a51618e6041eb2207b9ffb4124c98bcd4c"}, {"n": "README.md", "b": "", "t": 1798624539000, "d": "2026. 12. 30.", "h": "1427b328ff6ef8d3538b763dad71f9357d7ac457"}, {"n": "V 0.3.6 Alpha", "b": "숨겨진 도시 기능과 전에 플레이 했던 맵에 있던 국가가 이후 플레이 하는 맵에서 재 등장하는 오류 수정. 기타 등등.", "t": 1798623642000, "d": "2026. 12. 30.", "h": "aba52d99fdae19dda410110ee124a0e7860d820c"}, {"n": "V 0.3.5 Alpha", "b": "V 0.3.4 Alpha 수정. 기타 등등.", "t": 1798557158000, "d": "2026. 12. 30.", "h": "dfc613211be5a4d731f3cce72cf584c608fb9c64"}, {"n": "V 0.3.4 Alpha", "b": "V 0.3.3 Alpha 수정 및, AI 기능 개편. 기타 등등.", "t": 1798556322000, "d": "2026. 12. 29.", "h": "07b68fc280d6763b9ff6f94d659f5165637f1536"}, {"n": "V 0.3.3 Alpha", "b": "괴뢰국의 국가 영토 색이 종주국 국가 영토 색으로 표시되게 할 수 있는 기능 추가. 전쟁 기능 개편. 기타 등등.", "t": 1798555973000, "d": "2026. 12. 29.", "h": "ad882d12759c610d3e66c66eb8362b2814371150"}, {"n": "V 0.3.2 Alpha", "b": "1936년 맵 기본 디시전 수정 기능 추가. 기타 등등.", "t": 1798376215000, "d": "2026. 12. 27.", "h": "512aaadda665b60faed61b6921fda1c91f2dbbbc"}, {"n": "V 0.3.1 Alpha", "b": "협정 기능 수정. 기타 등등.", "t": 1798367610000, "d": "2026. 12. 27.", "h": "3960d4144e00d2237e2adb2acb66edc04e0993a1"}, {"n": "V 0.3.0 Alpha", "b": "V 0.2.9 Alpha 수정. 기타 등등.", "t": 1798297068000, "d": "2026. 12. 26.", "h": "c639a01c2bebbe8c85bfe0ce20c6f3b681f62686"}, {"n": "V 0.2.9", "b": "수정 창 개선. 기타 등등.", "t": 1798281728000, "d": "2026. 12. 26.", "h": "2dc26098a8cbbe7fc23ca1e9b8ffff04fefc5307"}, {"n": "V 0.2.7 Alpha", "b": "V 0.2.6 Alpha 수정. 기타 등등.", "t": 1798279204000, "d": "2026. 12. 26.", "h": "ed79b3e5739694ef9583f1d76b3659ee46416536"}, {"n": "V 0.2.6 Alpha", "b": "아이디어 제공 기능 추가. 기타 등등.", "t": 1798273528000, "d": "2026. 12. 26.", "h": "22d1f6853343d55da47e21ed93195f377d8b7aa3"}, {"n": "V 0.2.5 Alpha", "b": "프리캠 기능과, 지형 기능 추가. 기타 등등.", "t": 1798235401000, "d": "2026. 12. 26.", "h": "5525edc58c6dcd08d0775e78b9fe45bd70511406"}, {"n": "V 0.2.4 Alpha", "b": "창작 마당 맵 강탈 오류 수정 및, 모드 맵 수정 기능 추가.", "t": 1798233722000, "d": "2026. 12. 26.", "h": "5a752a88936985c5a680997d8e75768895adfb56"}, {"n": "V 0.2.3 Alpha", "b": "구글 계정에 로그인 된 사람은 사용하는 기기에 저장된 것들이 서로 공유되는 기능 추가. 기타 등등.", "t": 1798224382000, "d": "2026. 12. 26.", "h": "83d4e98a02c8de4738b27b2e507a450646eb9a44"}, {"n": "V 0.2.2 Alpha", "b": "슈퍼 이벤트 등장 사운드 수정과 이미지 첨부 후, 프로빈스를 더 쉽게 추가할 수 있는 기능 추가. 기타 등등.", "t": 1798215020000, "d": "2026. 12. 26.", "h": "5f4c55298344bc5cb3068a05d43111965b816d90"}, {"n": "V 0.2.1 Alpha", "b": "플레이어가 플레이 중인 국가 이전할 수 있는 기능 추가", "t": 1798208711000, "d": "2026. 12. 25.", "h": "20e99402c4f86b2327b1897021315ceccaf38d58"}, {"n": "V 0.2.0 Alpha", "b": "중점 기능 일부 수정. 기타 등등.", "t": 1798207495000, "d": "2026. 12. 25.", "h": "8644ada3d5fb0e745c78507729cc24c1269d47cc"}, {"n": "V 0.1.9 Alpha", "b": "중점 기능 개선 및, 추가. 기타 등등.", "t": 1798187017000, "d": "2026. 12. 25.", "h": "ba7b72a29b6e0b03b5b36146474f8a5ad8221dd1"}, {"n": "V 0.1.8 Alpha", "b": "끄는 버튼이 딴 UI와 겹치는 현상을 수정.", "t": 1798177030000, "d": "2026. 12. 25.", "h": "d5e5c86e3cf54b09b378ed57c300de48c4ca41a6"}, {"n": "V 0.1.7 Alpha", "b": "남극 추가 개선 및 기타 등등.", "t": 1798176430000, "d": "2026. 12. 25.", "h": "f1475f2c1337cc2586905874497b6670efd23378"}, {"n": "V 0.1.6 Alpha", "b": "구글 로그인할 때, 닉네임 변경과 핸들 변경 창이 반복적으로 뜨는 오류 수정.", "t": 1798143953000, "d": "2026. 12. 25.", "h": "ac697387f6361634c5fa41426c91036e3f2d9ae9"}, {"n": "V 0.1.5 Alpha", "b": "남극 추가", "t": 1798142803000, "d": "2026. 12. 25.", "h": "ce1925d310b02aa86f6da68a740507abcb56ddcf"}, {"n": "V 0.1.4 Alpha", "b": "멀티 플레이 중간에 플레이어가 참가 가능하게 수정 및, 협정 일부 수정. 그리고 기타 등등.", "t": 1798140461000, "d": "2026. 12. 25.", "h": "a02d28282cf1786fe386ef8d3f421edc03d464cb"}, {"n": "V 0.1.3", "b": "내전 관련 오류 수정 및, 핸들 변경 기간 수정. 그 외 기타 수정 및 추가.", "t": 1798134020000, "d": "2026. 12. 25.", "h": "41bf17abbfefa136454c9544ec2decd88f988304"}, {"n": "V 0.1.2 Alpha", "b": "프로빈스 통합 기능 및, 프로빈스 생김새 수정 기능 추가.", "t": 1798130430000, "d": "2026. 12. 25.", "h": "ba997d4b45587213d048a9c4af827ecf9c988e14"}, {"n": "V 0.1.1 Alpha", "b": "지도 그림 설정 기능과 주 경계선, 프로빈스 경계선 두께 설정 기능과 기타 기능 추가 및, 기타 기능 수정.", "t": 1798127490000, "d": "2026. 12. 25.", "h": "404bdfa995c7739fc3c6a328e6687b0e48aaf1c9"}, {"n": "V 0.1.0 Alpha", "b": "관리자 권한 수정 및, 일부 최적화 적용.", "t": 1798125186000, "d": "2026. 12. 25.", "h": "627c16aaf9ff535c21b2e68ab3fed6b4cdf28c39"}, {"n": "V 0.0.9 Alpha", "b": "커스텀 이벤트 기능과 커스텀 디시전 기능. 그리고 기타 기능 추가.", "t": 1798122639000, "d": "2026. 12. 24.", "h": "7ac05c423a39abd5027fa56d6eb6eab79035bf3c"}, {"n": "V 0.0.8 Alpha", "b": "답글 기능과  임시 관리자 인증 표시 기능 추가.", "t": 1798100548000, "d": "2026. 12. 24.", "h": "5af0098c80c0535a8f974fee89fc1118dee24b8e"}, {"n": "V 0.0.7 Alpha", "b": "V 0.0.6 Alpha 버그 수정.", "t": 1798099504000, "d": "2026. 12. 24.", "h": "b39c08532f12df94d8fd59a22fd61eef35cc0dea"}, {"n": "V 0.0.6 Alpha", "b": "V 0.0.5 Alpha 수정", "t": 1798096124000, "d": "2026. 12. 24.", "h": "2db001be527701b18954c9d38206ccb46dfcb415"}, {"n": "V 0.0.5 Alpha", "b": "창작마당 기능 수정 및, 임시 관리자 기능 추가.", "t": 1798094654000, "d": "2026. 12. 24.", "h": "1cea1d8f18671cffc46f0284d462cba06de8e5c0"}, {"n": "V 0.0.4 Alpha", "b": "창작 마당 로그인 화면 수정", "t": 1798082061000, "d": "2026. 12. 24.", "h": "fbeb0709cf40f9445e715d762dd18680d5eb2bf3"}, {"n": "V 0.0.3 Alpha", "b": "창적 마당에 먑울 올릴 때, 닉네임을 각각의 올린 맵마다 다르게 할 수 없게 수정.", "t": 1798081779000, "d": "2026. 12. 24.", "h": "2ffef841f0a70e817fe4c72bcad6ed52b31ffd91"}, {"n": "V 0.0.2 Alpha", "b": "Google Login", "t": 1798078732000, "d": "2026. 12. 24.", "h": "bf5c683e573c7b3d95520b8b3dc801342140c164"}, {"n": "Delete index (1).html", "b": "", "t": 1798078621000, "d": "2026. 12. 24.", "h": "2ead9d787a2bcf273d9ad5b2184a37240cbcde7c"}, {"n": "V 0.0.2 Alpha", "b": "Google Login", "t": 1798078341000, "d": "2026. 12. 24.", "h": "0d1be9e84b3e83710efbc79e6cb20d99ef417644"}, {"n": "V 0.0.1 Alpha", "b": "Can play this Now.", "t": 1798076616000, "d": "2026. 12. 24.", "h": "f5f330732d2900a600033b863d8260b1a6d22a9e"}, {"n": "Initial commit", "b": "", "t": 1798076506000, "d": "2026. 12. 24.", "h": "6b2eb17e56b891f568aa82c7a9100c1d66e09126"}]</script>
+<script type="application/json" id="ghlog">[{"n": "V 0.4.8 Alpha", "b": "V 0.4.5 Alpha, V 0.4.6 Alpha, V 0.4.7 Alpha, 버전 표시 오류 수정. 기타 등등.", "t": 1798742284000, "d": "2027. 1. 1.", "h": "82a805b57213fb1d652c37f60913c725f18c7867"}, {"n": "V 0.4.7 Alpha", "b": "V 0.4.5 Alpha와, V 0.4.6 Alpha에서의 버전 표시 기능 수정. 기타 등등.", "t": 1798738837000, "d": "2027. 1. 1.", "h": "f2928ac3494e37f40b78f0b4d04e0e009b63ce24"}, {"n": "V 0.4.6 Alpha", "b": "V 0.4.5 Alpha 수정. 기타 등등.", "t": 1798736695000, "d": "2027. 1. 1.", "h": "3b4a6d740c6f5e4b66c3661ae42221cc8096ff58"}, {"n": "V 0.4.5 Alpha", "b": "메인 메뉴 기능 추가. 기타 등등.", "t": 1798735866000, "d": "2027. 1. 1.", "h": "eec98b4225f5a18877c9e205b0893d1a0ace7737"}, {"n": "V 0.4.4 Alpha", "b": "V 0.4.3 Alpha 수정. 기타 등등.", "t": 1798728858000, "d": "2026. 12. 31.", "h": "fa79d669a5daa77acf2384bfd655bb33494d1021"}, {"n": "V 0.4.3 Alpha", "b": "맵 공동 제작 기능 추가. 기타 등등.", "t": 1798728458000, "d": "2026. 12. 31.", "h": "b1a87918c0e371a7dcb521ee1c18ca87f6a5cae0"}, {"n": "V 0.4.2 Alpha", "b": "관리자 기능 개선. 기타 등등.", "t": 1798725231000, "d": "2026. 12. 31.", "h": "13195430cd0b5c90bdb428db8a97d0550753018d"}, {"n": "V 0.4.1 Alpha", "b": "중점 생성 기능 개선. 툴팁 기능 추가. 수정 창에서 가상 역사 제작 기능 추가. 영유권 주장 영토 색 안 바뀌던 오류 수정. 기타 등등.", "t": 1798713918000, "d": "2026. 12. 31.", "h": "7c361295ffa3b3e6fc1d07fbd497b81410c4e039"}, {"n": "V 0.4.0 Alpha", "b": "자국의 영토에 자국이 영유권을 주장할 수 있게 수정. 기존 수정 창의 UI를 약간 수정. 기타 등등.", "t": 1798643974000, "d": "2026. 12. 31.", "h": "02b98569b80979be364d9f81320b8c2fd273cd4c"}, {"n": "V 0.3.9 Alpha", "b": "프로빈스 및, 주 수정 후 오류에 대한 경고 기능 추가. 국가 AI 개편. 기타 등등.", "t": 1798637042000, "d": "2026. 12. 30.", "h": "afb2cac271a551f6b4c5a87a1ff0ce4ca3e7e203"}, {"n": "V 0.3.8 Alpha", "b": "메뉴에 게임 종료 버튼 추가. 비역사 AI 개선. 기타 등등.", "t": 1798629404000, "d": "2026. 12. 30.", "h": "95fee31608dbf15e2a932bdb994c9169d038d5d9"}, {"n": "V 0.3.7 Alpha", "b": "버전 확인 기능 개편. 기타 등등.", "t": 1798625152000, "d": "2026. 12. 30.", "h": "891a31a51618e6041eb2207b9ffb4124c98bcd4c"}, {"n": "README.md", "b": "", "t": 1798624539000, "d": "2026. 12. 30.", "h": "1427b328ff6ef8d3538b763dad71f9357d7ac457"}, {"n": "V 0.3.6 Alpha", "b": "숨겨진 도시 기능과 전에 플레이 했던 맵에 있던 국가가 이후 플레이 하는 맵에서 재 등장하는 오류 수정. 기타 등등.", "t": 1798623642000, "d": "2026. 12. 30.", "h": "aba52d99fdae19dda410110ee124a0e7860d820c"}, {"n": "V 0.3.5 Alpha", "b": "V 0.3.4 Alpha 수정. 기타 등등.", "t": 1798557158000, "d": "2026. 12. 30.", "h": "dfc613211be5a4d731f3cce72cf584c608fb9c64"}, {"n": "V 0.3.4 Alpha", "b": "V 0.3.3 Alpha 수정 및, AI 기능 개편. 기타 등등.", "t": 1798556322000, "d": "2026. 12. 29.", "h": "07b68fc280d6763b9ff6f94d659f5165637f1536"}, {"n": "V 0.3.3 Alpha", "b": "괴뢰국의 국가 영토 색이 종주국 국가 영토 색으로 표시되게 할 수 있는 기능 추가. 전쟁 기능 개편. 기타 등등.", "t": 1798555973000, "d": "2026. 12. 29.", "h": "ad882d12759c610d3e66c66eb8362b2814371150"}, {"n": "V 0.3.2 Alpha", "b": "1936년 맵 기본 디시전 수정 기능 추가. 기타 등등.", "t": 1798376215000, "d": "2026. 12. 27.", "h": "512aaadda665b60faed61b6921fda1c91f2dbbbc"}, {"n": "V 0.3.1 Alpha", "b": "협정 기능 수정. 기타 등등.", "t": 1798367610000, "d": "2026. 12. 27.", "h": "3960d4144e00d2237e2adb2acb66edc04e0993a1"}, {"n": "V 0.3.0 Alpha", "b": "V 0.2.9 Alpha 수정. 기타 등등.", "t": 1798297068000, "d": "2026. 12. 26.", "h": "c639a01c2bebbe8c85bfe0ce20c6f3b681f62686"}, {"n": "V 0.2.9", "b": "수정 창 개선. 기타 등등.", "t": 1798281728000, "d": "2026. 12. 26.", "h": "2dc26098a8cbbe7fc23ca1e9b8ffff04fefc5307"}, {"n": "V 0.2.7 Alpha", "b": "V 0.2.6 Alpha 수정. 기타 등등.", "t": 1798279204000, "d": "2026. 12. 26.", "h": "ed79b3e5739694ef9583f1d76b3659ee46416536"}, {"n": "V 0.2.6 Alpha", "b": "아이디어 제공 기능 추가. 기타 등등.", "t": 1798273528000, "d": "2026. 12. 26.", "h": "22d1f6853343d55da47e21ed93195f377d8b7aa3"}, {"n": "V 0.2.5 Alpha", "b": "프리캠 기능과, 지형 기능 추가. 기타 등등.", "t": 1798235401000, "d": "2026. 12. 26.", "h": "5525edc58c6dcd08d0775e78b9fe45bd70511406"}, {"n": "V 0.2.4 Alpha", "b": "창작 마당 맵 강탈 오류 수정 및, 모드 맵 수정 기능 추가.", "t": 1798233722000, "d": "2026. 12. 26.", "h": "5a752a88936985c5a680997d8e75768895adfb56"}, {"n": "V 0.2.3 Alpha", "b": "구글 계정에 로그인 된 사람은 사용하는 기기에 저장된 것들이 서로 공유되는 기능 추가. 기타 등등.", "t": 1798224382000, "d": "2026. 12. 26.", "h": "83d4e98a02c8de4738b27b2e507a450646eb9a44"}, {"n": "V 0.2.2 Alpha", "b": "슈퍼 이벤트 등장 사운드 수정과 이미지 첨부 후, 프로빈스를 더 쉽게 추가할 수 있는 기능 추가. 기타 등등.", "t": 1798215020000, "d": "2026. 12. 26.", "h": "5f4c55298344bc5cb3068a05d43111965b816d90"}, {"n": "V 0.2.1 Alpha", "b": "플레이어가 플레이 중인 국가 이전할 수 있는 기능 추가", "t": 1798208711000, "d": "2026. 12. 25.", "h": "20e99402c4f86b2327b1897021315ceccaf38d58"}, {"n": "V 0.2.0 Alpha", "b": "중점 기능 일부 수정. 기타 등등.", "t": 1798207495000, "d": "2026. 12. 25.", "h": "8644ada3d5fb0e745c78507729cc24c1269d47cc"}, {"n": "V 0.1.9 Alpha", "b": "중점 기능 개선 및, 추가. 기타 등등.", "t": 1798187017000, "d": "2026. 12. 25.", "h": "ba7b72a29b6e0b03b5b36146474f8a5ad8221dd1"}, {"n": "V 0.1.8 Alpha", "b": "끄는 버튼이 딴 UI와 겹치는 현상을 수정.", "t": 1798177030000, "d": "2026. 12. 25.", "h": "d5e5c86e3cf54b09b378ed57c300de48c4ca41a6"}, {"n": "V 0.1.7 Alpha", "b": "남극 추가 개선 및 기타 등등.", "t": 1798176430000, "d": "2026. 12. 25.", "h": "f1475f2c1337cc2586905874497b6670efd23378"}, {"n": "V 0.1.6 Alpha", "b": "구글 로그인할 때, 닉네임 변경과 핸들 변경 창이 반복적으로 뜨는 오류 수정.", "t": 1798143953000, "d": "2026. 12. 25.", "h": "ac697387f6361634c5fa41426c91036e3f2d9ae9"}, {"n": "V 0.1.5 Alpha", "b": "남극 추가", "t": 1798142803000, "d": "2026. 12. 25.", "h": "ce1925d310b02aa86f6da68a740507abcb56ddcf"}, {"n": "V 0.1.4 Alpha", "b": "멀티 플레이 중간에 플레이어가 참가 가능하게 수정 및, 협정 일부 수정. 그리고 기타 등등.", "t": 1798140461000, "d": "2026. 12. 25.", "h": "a02d28282cf1786fe386ef8d3f421edc03d464cb"}, {"n": "V 0.1.3", "b": "내전 관련 오류 수정 및, 핸들 변경 기간 수정. 그 외 기타 수정 및 추가.", "t": 1798134020000, "d": "2026. 12. 25.", "h": "41bf17abbfefa136454c9544ec2decd88f988304"}, {"n": "V 0.1.2 Alpha", "b": "프로빈스 통합 기능 및, 프로빈스 생김새 수정 기능 추가.", "t": 1798130430000, "d": "2026. 12. 25.", "h": "ba997d4b45587213d048a9c4af827ecf9c988e14"}, {"n": "V 0.1.1 Alpha", "b": "지도 그림 설정 기능과 주 경계선, 프로빈스 경계선 두께 설정 기능과 기타 기능 추가 및, 기타 기능 수정.", "t": 1798127490000, "d": "2026. 12. 25.", "h": "404bdfa995c7739fc3c6a328e6687b0e48aaf1c9"}, {"n": "V 0.1.0 Alpha", "b": "관리자 권한 수정 및, 일부 최적화 적용.", "t": 1798125186000, "d": "2026. 12. 25.", "h": "627c16aaf9ff535c21b2e68ab3fed6b4cdf28c39"}, {"n": "V 0.0.9 Alpha", "b": "커스텀 이벤트 기능과 커스텀 디시전 기능. 그리고 기타 기능 추가.", "t": 1798122639000, "d": "2026. 12. 24.", "h": "7ac05c423a39abd5027fa56d6eb6eab79035bf3c"}, {"n": "V 0.0.8 Alpha", "b": "답글 기능과  임시 관리자 인증 표시 기능 추가.", "t": 1798100548000, "d": "2026. 12. 24.", "h": "5af0098c80c0535a8f974fee89fc1118dee24b8e"}, {"n": "V 0.0.7 Alpha", "b": "V 0.0.6 Alpha 버그 수정.", "t": 1798099504000, "d": "2026. 12. 24.", "h": "b39c08532f12df94d8fd59a22fd61eef35cc0dea"}, {"n": "V 0.0.6 Alpha", "b": "V 0.0.5 Alpha 수정", "t": 1798096124000, "d": "2026. 12. 24.", "h": "2db001be527701b18954c9d38206ccb46dfcb415"}, {"n": "V 0.0.5 Alpha", "b": "창작마당 기능 수정 및, 임시 관리자 기능 추가.", "t": 1798094654000, "d": "2026. 12. 24.", "h": "1cea1d8f18671cffc46f0284d462cba06de8e5c0"}, {"n": "V 0.0.4 Alpha", "b": "창작 마당 로그인 화면 수정", "t": 1798082061000, "d": "2026. 12. 24.", "h": "fbeb0709cf40f9445e715d762dd18680d5eb2bf3"}, {"n": "V 0.0.3 Alpha", "b": "창적 마당에 먑울 올릴 때, 닉네임을 각각의 올린 맵마다 다르게 할 수 없게 수정.", "t": 1798081779000, "d": "2026. 12. 24.", "h": "2ffef841f0a70e817fe4c72bcad6ed52b31ffd91"}, {"n": "V 0.0.2 Alpha", "b": "Google Login", "t": 1798078732000, "d": "2026. 12. 24.", "h": "bf5c683e573c7b3d95520b8b3dc801342140c164"}, {"n": "V 0.0.2 Alpha", "b": "Google Login", "t": 1798078341000, "d": "2026. 12. 24.", "h": "0d1be9e84b3e83710efbc79e6cb20d99ef417644"}, {"n": "V 0.0.1 Alpha", "b": "Can play this Now.", "t": 1798076616000, "d": "2026. 12. 24.", "h": "f5f330732d2900a600033b863d8260b1a6d22a9e"}]</script>
 <script>
 /* GitHub 커밋 제목 = 버전 이름, 커밋 설명 = 버전 설명 */
 (()=>{const API='https://api.github.com/repos/aksmwidn/Atlas---Province-Game/commits?author=aksmwidn&per_page=100',KEY='pw_gh2';
 let C={t:0,L:[]};try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.L))C=x}catch(e){}
 try{const E=JSON.parse(document.getElementById('ghlog').textContent);if(E.length&&!(C.L[0]&&C.L[0].t>=E[0].t))C={t:0,L:E}}catch(e){}
 const HIDE=['Delete index (1).html','Initial commit'],RENAME={'V 0.1.3':'V 0.1.3 Alpha','V 0.2.9':'V 0.2.9 Alpha'};
-/* 0.6.7~0.6.9 는 0.5.7~0.5.9 로 표시한다. 진짜 0.6.0 이 올라온 뒤의 0.6.x 는 그대로 둔다 */
-const renum=()=>{const cut=Math.min(Infinity,...[...C.L,...U].filter(c=>/^V?\s*0\.6\.0(?!\d)/i.test(c.n.trim())).map(c=>c.t)),f=c=>c.t<cut?{...c,n:c.n.trim().replace(/^(V?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2')}:c;C.L=C.L.map(f);U=U.map(f)};
-const show=()=>{renum();C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!/\breadme\b/i.test(c.n)&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));{const seen=new Set();C.L=C.L.filter(c=>{const k=c.n.trim().toLowerCase();if(!/^v\s*\d/.test(k))return true;if(seen.has(k))return false;seen.add(k);return true})}if(!C.L.length&&!U.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+(all().find(x=>/^V\s*\d/i.test(x.n))||all()[0]).n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
-let U=[],uErr='';try{const x=JSON.parse(localStorage.getItem('pw_vl'));if(Array.isArray(x))U=x}catch(e){}
-const same=(a,b)=>{a=a.trim().toLowerCase();b=b.trim().toLowerCase();return a===b||a.startsWith(b+' ')},noteOf=c=>/^v\s*0\.5\.9(?!\d)/i.test(c.n.trim())?'친구 기능 추가 및, 개선. 버전 업로드 개선. 기타 등등.':GH.test(c.n.trim())&&c.h?c.b:(U.filter(u=>u.b&&same(c.n,u.n)).sort((a,b)=>b.t-a.t)[0]||c).b;window.pwVers=()=>all().map(c=>c.n);window.pwView=()=>all().map(c=>({n:c.n,d:c.d||'',b:noteOf(c)||''}));const GH=/^v\s*0\.5\.7(?!\d)/i;/* 이 버전은 GitHub에 저장된 것만 쓴다 */
-const all=()=>{const key=x=>x.trim().toLowerCase(),seen=C.L.map(c=>key(c.n)),gh=C.L.some(c=>GH.test(c.n.trim()));return[...C.L,...U.filter(u=>!(gh&&GH.test(u.n.trim()))&&!seen.some(n=>n===key(u.n)||n.startsWith(key(u.n)+' '))&&!U.some(w=>w!==u&&key(w.n)===key(u.n)&&w.t>u.t))].sort((a,b)=>b.t-a.t)};
-const getU=()=>fetch('https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app/verlog.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{U=Object.values(j||{}).filter(x=>x&&x.n&&!/\breadme\b/i.test(x.n)).map(x=>({n:/^\d/.test(x.n)?'V '+x.n:String(x.n),b:String(x.b||''),t:+x.t||0,d:new Date(+x.t||0).toLocaleDateString('ko-KR')}));uErr='';try{localStorage.setItem('pw_vl',JSON.stringify(U))}catch(e){}show()}).catch(e=>console.info(uErr=String(e.message||e),'서버 버전 기록을 못 받았어요',e.message||e));
-window.pwLog=getU;
+const show=()=>{C.L=C.L.filter(c=>!HIDE.includes(c.n.trim())&&!String(c.h).startsWith('0d1be9e')/* 내용이 0.0.1 과 같은 중복 0.0.2 */).map(c=>({...c,n:RENAME[c.n.trim()]||c.n}));if(!C.L.length)return;if(!C.L.some(c=>c.h==='v000')){C.L.push({h:'v000',n:'V 0.0.0 Pre-alpha',b:'알파 버전 출시 전의 버전입니다! WASD 이동과 저장/불러오기 기능, 그리고 기타 기능들이 대부분 없습니다.',d:'2026. 12. 20.',t:Date.parse('2026-12-20T00:00:00+09:00')})}window.ghT='❧ '+C.L[0].n+' · 설명 보기';const g=document.getElementById('gver');if(g){g.textContent=window.ghT;g.style.cursor='pointer'}const m=document.getElementById('mnV');if(m)m.textContent=window.ghT};
 const el=(tag,text,css)=>{const e=document.createElement(tag);e.textContent=text;if(css)e.style.cssText=css;return e};
 function open(){const bg=el('div','','position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px'),win=el('div',''),box=el('div',''),list=el('div','');
 win.className='mnW';win.style.cssText='width:min(520px,94vw);margin:24px 0 0';box.className='mnSb';list.className='mnVbox';
 const tf=el('div',''),tt=el('h1','버전 기록');tf.className='mnTf';tt.className='mnTt';
-if(uErr)list.append(el('div','서버 버전 기록을 못 받았어요 ('+uErr+'). 일부 버전이 빠져 있을 수 있어요.','margin-bottom:8px;color:#ffb4a0'));
-all().forEach((c,k)=>{const i=C.L.indexOf(c),d=el('details','');d.open=!k;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',noteOf(c)||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));const V=x=>/^V\s*\d/i.test(x.n);/* 가장 최근에 올라온 버전은 지금 버전이므로 옛 버전으로 플레이하지 않는다 */if(c===C.L.find(V))d.append(el('div','지금의 최신 버전이에요.','margin-top:8px;opacity:.7'));else if(c.h&&V(c)&&window.pwOld){const nx=C.L.slice(0,i).reverse().find(V);d.append(window.pwOld(c,nx?nx.t:Date.now(),C.L.slice(i)))}list.append(d)});
+C.L.forEach((c,i)=>{const d=el('details','');d.open=!i;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',c.b||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));const V=x=>/^V\s*\d/i.test(x.n);if(c.h&&V(c)&&window.pwOld){const nx=C.L.slice(0,i).reverse().find(V);d.append(window.pwOld(c,nx?nx.t:Date.now(),C.L.slice(i)))}list.append(d)});
 const x=el('button','닫기','margin-top:10px');x.onclick=()=>bg.remove();bg.onclick=e=>{if(e.target===bg)bg.remove()};box.append(list,x);win.append(tf,tt,box);bg.append(win);document.body.append(bg)}
-document.addEventListener('click',e=>{if(all().length&&e.target.closest&&e.target.closest('#gver,#mnV'))getU().then(open)});
+document.addEventListener('click',e=>{if(C.L.length&&e.target.closest&&e.target.closest('#gver,#mnV'))open()});
 show();
-getU();
 addEventListener('load',()=>{show();if(Date.now()-C.t<6e5&&C.L.length)return;(async()=>{let a=[];for(let n=1;n<=20;n++){const r=await fetch(API+'&page='+n);if(!r.ok)throw r.status;const j=await r.json();a=a.concat(j);if(j.length<100)break}return a})().then(j=>{C={t:Date.now(),L:j.map(c=>{const m=String(c.commit.message).split('\n');return{h:c.sha,n:m[0],t:Date.parse(c.commit.author.date),b:m.slice(1).join('\n').trim(),d:new Date(c.commit.author.date).toLocaleDateString('ko-KR')}})};try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}show()}).catch(e=>console.info('실시간 버전 기록을 못 받아 파일에 저장된 기록을 씁니다',e.message||e))})})();
 </script>
 <script>
@@ -9349,19 +8797,6 @@ function guard(END,DB,LOG){
   return p==='/cnt.json'?real(u):out(null)};
  addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)parent.postMessage('pw-f11','*')}},true);
  }
-/* 옛 버전 안의 버전 표시와 버전 기록은 지금 게임의 것과 똑같이 보여 준다 */
-function verView(LIST,NAME){
- const label='❧ '+NAME+' · 설명 보기';
- const fix=()=>{for(const id of['gver','mnV']){const e=document.getElementById(id);if(e&&e.textContent!==label){e.textContent=label;e.style.cursor='pointer'}}};
- new MutationObserver(fix).observe(document,{subtree:true,childList:true,characterData:true});
- const el=(t,x,css)=>{const e=document.createElement(t);e.textContent=x;if(css)e.style.cssText=css;return e};
- addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('#gver,#mnV')))return;ev.preventDefault();ev.stopImmediatePropagation();
-  const bg=el('div','','position:fixed;inset:0;z-index:2147483647;visibility:visible;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px');
-  const box=el('div','','width:min(520px,94vw);max-height:85vh;overflow:auto;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4;font:13px sans-serif;text-align:left');
-  box.append(el('h2','버전 기록','margin:0 0 10px;font-size:18px'));
-  LIST.forEach(c=>{const d=el('details','','margin:6px 0');d.open=c.n===NAME;d.append(el('summary',c.n+(c.d?'  ('+c.d+')':'')),el('div',c.b||'설명이 없는 버전이에요.','white-space:pre-wrap;margin-top:6px'));box.append(d)});
-  const x=el('button','닫기','margin-top:10px');x.onclick=()=>bg.remove();box.append(x);bg.append(box);document.body.append(bg)},true);
-}
 let box=null,raf=null,q=[];
 function close(){if(!box)return;box.remove();box=null;window.requestAnimationFrame=raf;q.splice(0).forEach(f=>raf(f))}
 async function play(c,end,log){close();
@@ -9380,8 +8815,7 @@ async function play(c,end,log){close();
   h=h.replace("if(url()&&!US)draw1();else go(url()?tab:'all')","go('all')");h=h.replace('const gate=url()&&!US;','const gate=false;');
   /* 읽기에 로그인 검사를 하지 않음 (쓰기는 guard 가 모두 막음) */
   h=h.replace('async function api(m,path,q,body,au){',m=>m+'au=0;');
-  const js=v=>JSON.stringify(v).replace(/</g,'\\u003c'),view=window.pwView?pwView():[c];
-  const pre=`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;style-src 'unsafe-inline';img-src data: blob:;media-src data: blob:;font-src data: blob:;worker-src blob:;connect-src data: blob: ${DB}"><script>(${guard})(${end},'${DB}',${JSON.stringify(log||[c]).replace(/</g,'\\u003c')})<\/script><script>(${verView})(${js(view)},${js(c.n)})<\/script>${h.includes(DB)?'':'<style>#wsb{display:none!important}</style>'}`;
+  const pre=`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;style-src 'unsafe-inline';img-src data: blob:;media-src data: blob:;font-src data: blob:;worker-src blob:;connect-src data: blob: ${DB}"><script>(${guard})(${end},'${DB}',${JSON.stringify(log||[c]).replace(/</g,'\\u003c')})<\/script>${h.includes(DB)?'':'<style>#wsb{display:none!important}</style>'}`;
   const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-forms');f.allow='fullscreen';f.style.cssText='flex:1;border:0;width:100%';
   f.srcdoc=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+pre):h.replace(/^\s*(<!doctype[^>]*>)?/i,m=>m+pre);
   info.replaceWith(f);f.onload=()=>f.focus()}
@@ -9418,50 +8852,17 @@ mo=new MutationObserver(later);mo.observe(document.body,{subtree:true,childList:
 for(const t of['resize','orientationchange','fullscreenchange','transitionend','animationend','focusout','load'])addEventListener(t,later,true);
 window.visualViewport&&visualViewport.addEventListener('resize',later);later()})();
 </script>
-<style>
-#mnM .mnSb{display:flex;flex-direction:column;align-items:stretch;gap:10px;height:auto;max-height:none;overflow:visible}
-#mnM .mnSb > *{flex-shrink:0}
-#mnM .mnSb #mnPl{margin:0}
-#mnM .row2{display:flex!important;flex-wrap:wrap;gap:8px;margin:0}
-#mnM .row2 button{flex:1;cursor:pointer}
-#mnM #mnFl{flex:0 0 46px}
-#mnM #mnFl[hidden],#mnM #mnAd[hidden],#mnM #mnAd button[hidden]{display:none!important}
-#mnM #mnAd{margin:0}
-#mnM #mnAd button{min-height:40px}
-#mnM #mnSettingsArea{margin:0}
-#mnM #mnSettingsArea[hidden]{display:none!important}
-#mnSt{width:100%;text-align:center;color:#d8cfb8}
-#mnSt:empty{display:none}
-#mnM{align-items:safe center}
-</style>
+<style>#mnM .row2{display:flex!important;flex-wrap:wrap;gap:8px}#mnM .row2 button{flex:1;cursor:pointer}#mnM #mnFl{flex:0 0 46px}#mnM #mnFl[hidden]{display:none}#mnSt{width:100%;text-align:center;color:#d8cfb8}</style>
 <script>
-(()=>{if(!window.mnDemo)return;const $=i=>document.getElementById(i),A=$('mnAc'),U=$('mnUp'),F=$('mnFl');if(!A)return;
+(()=>{if(!window.mnDemo)return;const $=i=>document.getElementById(i),A=$('mnAc'),U=$('mnUp'),F=$('mnFl'),I=$('mnFi');if(!A)return;
 const T=document.createElement('small');T.id='mnSt';A.parentNode.appendChild(T);const say=m=>T.textContent=m;
 const CFG={apiKey:'AIzaSyAjOFF6mnRwPnoMKHrwYFcFIGXhrd5aDpI',authDomain:'altas-project-bc867.firebaseapp.com',databaseURL:'https://altas-project-bc867-default-rtdb.asia-southeast1.firebasedatabase.app'},DB=CFG.databaseURL;let au=null;
 try{if(!window.firebase)for(const i of['wsfa','wsfb']){const k=document.createElement('script');k.textContent=$(i).textContent;document.head.appendChild(k)}
 if(!firebase.apps.length)firebase.initializeApp(CFG);au=firebase.auth()}catch(e){say('로그인 기능을 불러오지 못했어요')}
 const tok=async()=>au&&au.currentUser?'?auth='+await au.currentUser.getIdToken():'';
-/* 연결이 잠깐 끊겨 실패하면 두 번 더 시도한다 (같은 요청을 다시 보내도 결과가 같은 곳에만 쓴다) */
-const net=async(u,o)=>{for(let i=0;;i++){try{return await fetch(u,o)}catch(e){if(i>=2)throw e;await new Promise(ok=>setTimeout(ok,1500*(i+1)))}}};
-const api=async(m,p,b)=>{const r=await net(DB+p+'.json'+await tok(),{method:m,cache:'no-store',body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error(r.status===401||r.status===403?'서버 규칙에서 막혔어요':'서버 오류 '+r.status);return r.json()};
-const N=document.createElement('button');N.id='mnNote';N.textContent='✎ 업데이트 사항 올리기';N.hidden=true;
-/* 상급 관리자 버튼은 아래 줄에 따로 놓는다 */
-const AD=document.createElement('div');AD.className='row2';AD.id='mnAd';A.parentNode.after(AD);AD.append(F,N);AD.hidden=true;
-/* 설정 버튼은 계정 줄 바로 아래: 상급 관리자 줄에 밀리거나 가려지지 않게 */
-const SA=$('mnSettingsArea');A.parentNode.after(SA);
-au&&au.onAuthStateChanged(async u=>{
- A.textContent=u?(u.displayName||'내 계정')+' · 로그아웃':'계정 로그인';F.hidden=N.hidden=true;AD.hidden=true;
-  SA.hidden=!u?.providerData.some(p=>p.providerId==='google.com');if(SA.hidden&&$('mnSettings').open)$('mnSettings').close();if(!u)return;localStorage.setItem('pw_li',u.uid);
- try{await api('GET','/admin/check');if(au.currentUser?.uid===u.uid){F.hidden=N.hidden=false;AD.hidden=false}}catch(e){}});
-N.onclick=()=>{const bg=mk('div',document.body);bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;overflow:auto;padding:16px';
- const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
- const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t}),i=mk(tag,l,o);i.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return i};
- mk('b',box,{textContent:'업데이트 사항 올리기'});
- const sel=field('버전 고르기','select',{});for(const v of['',...(window.pwVers?pwVers():[])])mk('option',sel,{value:v,textContent:v||'직접 적기'});
- const ver=field('버전','input',{maxLength:30,placeholder:'예: V 0.4.9 Alpha'}),desc=field('업데이트 사항 (기존 버전을 고르면 설명이 이 글로 바뀌어요)','textarea',{maxLength:1000,rows:7}),go=mk('button',box,{textContent:'올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
- sel.onchange=()=>ver.value=sel.value.slice(0,30);x.onclick=()=>bg.remove();
- go.onclick=async()=>{const v=ver.value.replace(/\s+/g,' ').trim(),d=desc.value.trim();if(!v||!d)return out.textContent='버전과 업데이트 사항을 모두 적어 주세요';if(/readme/i.test(v))return out.textContent='ReadMe는 버전으로 올릴 수 없어요';
-  go.disabled=true;try{await api('PUT','/verlog/v'+Date.now(),{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&await pwLog();out.textContent='올렸어요. 설명은 게임 서버에 바로 적용돼요 (깃허브 파일은 안 바뀌어서 깃허브 검사는 돌지 않아요)';desc.value=''}catch(e){out.textContent='올리기 실패: '+e.message}go.disabled=false}};
+const api=async(m,p,b)=>{const r=await fetch(DB+p+'.json'+await tok(),{method:m,cache:'no-store',body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error(r.status===401||r.status===403?'서버 규칙에서 막혔어요':'서버 오류 '+r.status);return r.json()};
+au&&au.onAuthStateChanged(async u=>{A.textContent=u?(u.displayName||'내 계정')+' · 로그아웃':'계정 로그인';F.hidden=true;if(!u)return;localStorage.setItem('pw_li',u.uid);
+ try{await api('GET','/admin/check');F.hidden=false}catch(e){}});
 A.onclick=()=>{if(!/^https?:$/.test(location.protocol)){say('파일로 열면 로그인할 수 없어서 게임 사이트를 열어요');window.open('https://atlas-province-game.pages.dev/','_blank');return}
  if(!au)return;if(au.currentUser){au.signOut();return}
  au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say(e.code==='auth/unauthorized-domain'?'Firebase 승인된 도메인에 '+location.hostname+' 을 추가해 주세요':'로그인하지 못했어요 ('+e.code+')'))};
@@ -9474,241 +8875,117 @@ U.onclick=async()=>{busy(true);try{say('확인하는 중…');const m=await api(
  await new Promise((ok,no)=>{const r=indexedDB.open('pwupd',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=no;
   r.onsuccess=()=>{const x=r.result.transaction('f','readwrite');x.objectStore('f').put(html,'html');x.oncomplete=ok;x.onerror=x.onabort=no}});
  localStorage.setItem('pw_upd',m.t);location.reload()}catch(e){say('업데이트 실패: '+(e&&e.message||'저장 오류'))}finally{busy(false)}};
-const mk=(tag,p,o)=>{const e=Object.assign(document.createElement(tag),o);p&&p.appendChild(e);return e};
-const pack=async h=>{const z=await new Response(new Blob([h]).stream().pipeThrough(new CompressionStream('gzip'))).blob();return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(z)})};
-/* 다음 버전 = 지금까지 가장 높은 번호 + 1. 9 다음은 왼쪽 자리로 올림 (0.5.9 → 0.6.0) */
-const nextVer=(names,live)=>{const re=/^v?\s*(\d+)\.(\d+)\.(\d+)(.*)$/i,done=names.some(x=>/^v?\s*0\.6\.0(?!\d)/i.test(x.trim()));
- let l=String(live||'').trim();if(!done)l=l.replace(/^(v?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2');
- let top=null;for(const x of [...names,l]){const m=x.trim().match(re);if(!m)continue;const a=[+m[1],+m[2],+m[3]],k=a[0]*1e6+a[1]*1e3+a[2];if(!top||k>top.k)top={k,a,s:m[4]}}
- if(!top)return'';let [a,b,c]=top.a;if(++c>9){c=0;if(++b>9){b=0;a++}}return'V '+a+'.'+b+'.'+c+top.s};
-/* 깃허브에도 같은 index.html 을 커밋한다. 토큰은 코드에 넣지 않고 올릴 때 직접 입력한다 */
-const GHF='https://api.github.com/repos/aksmwidn/Atlas---Province-Game/contents/index.html';
-const ghReq=async(tok,o={})=>{const r=await (o.method?fetch:net)(GHF,{cache:'no-store',...o,headers:{Authorization:'Bearer '+tok,Accept:o.method?'application/vnd.github+json':'application/vnd.github.object+json'}});
- if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':r.status===403||r.status===404?'토큰에 이 저장소의 Contents 쓰기 권한이 있는지 확인해 주세요':r.status===409?'그사이에 깃허브 파일이 바뀌었어요':'깃허브 오류 '+r.status);return r.json()};
-const ghPush=async(tok,f,message)=>{const content=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
- const {sha}=await ghReq(tok);const r=await ghReq(tok,{method:'PUT',body:JSON.stringify({message,content,sha})});return r&&r.commit&&r.commit.sha};
-/* 깃허브에 올린 커밋의 검사 5개가 하나씩 끝나는 것을 올리기 창에 보여 준다 */
-const GHC=['Cloudflare Pages','Workers Builds: atlas---province-game','build','deploy','report-build-status'];
-let ghSeq=0;
-const ghWatch=async(tok,sha,after)=>{const seq=++ghSeq;document.getElementById('mnCk')?.remove();if(!sha)return;
- const el=(t,p,text,css)=>{const e=document.createElement(t);e.textContent=text||'';if(css)e.style.cssText=css;p.appendChild(e);return e};
- const w=document.createElement('div');w.id='mnCk';w.style.cssText='border:1px solid #6b6556;background:#0f1317;padding:8px 10px;font-size:12px;line-height:1.5';after.after(w);
- const head=el('b',w,'','display:block;margin-bottom:4px'),list=el('div',w),note=el('small',w,'','display:block;opacity:.75');
- const rows=new Map(),row=n=>{if(rows.has(n))return rows.get(n);const d=el('div',list,'','display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid #3a372e'),
-  i=el('span',d,'○','width:14px;flex:none'),t=el('span',d,n,'flex:1;min-width:0;overflow-wrap:anywhere'),s=el('span',d,'대기 중','flex:none;opacity:.8'),r={i,t,s,done:false,ok:false};rows.set(n,r);return r};
- GHC.forEach(row);
- const count=()=>{const all=[...rows.values()],d=all.filter(r=>r.done).length,f=all.filter(r=>r.done&&!r.ok).length;head.textContent='깃허브 적용 상황 ('+sha.slice(0,7)+') · '+d+' / '+all.length+' 완료'+(f?' · 실패 '+f:'');return{all:all.length,d,f}};
- count();w.scrollIntoView({block:'nearest'});
- const url='https://api.github.com/repos/aksmwidn/Atlas---Province-Game/commits/'+sha+'/check-runs?per_page=100';
- let auth=!!tok;const end=Date.now()+6e5;
- while(seq===ghSeq&&w.isConnected){
-  try{const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/vnd.github+json',...(auth?{Authorization:'Bearer '+tok}:{})}});
-   if(auth&&(r.status===401||r.status===403||r.status===404)){auth=false;continue}
-   if(!r.ok)throw new Error(r.status===403||r.status===429?'깃허브 요청 한도를 넘었어요':'깃허브 오류 '+r.status);
-   const runs=(await r.json()).check_runs||[];if(seq!==ghSeq||!w.isConnected)return;
-   /* 같은 이름이 다시 실행되면 가장 새 것을 본다 */
-   for(const c of runs.sort((a,b)=>a.id-b.id)){const x=row(c.name),done=c.status==='completed',ok=done&&['success','neutral','skipped'].includes(c.conclusion);
-    x.done=done;x.ok=ok;x.i.textContent=done?(ok?'✓':'✗'):'◐';x.i.style.color=done?(ok?'#7fce7f':'#ff8a80'):'#e0c766';
-    x.s.textContent=done?(ok?'적용 완료':c.conclusion==='cancelled'?'취소됨':'실패'):c.status==='in_progress'?'적용 중…':'대기 중';
-    if(c.html_url&&!x.t.querySelector('a')){x.t.textContent='';const a=el('a',x.t,c.name,'color:inherit');a.href=c.html_url;a.target='_blank';a.rel='noopener'}}
-   note.textContent='';const n=count();
-   if(n.d===n.all){note.textContent=n.f?'실패한 항목은 이름을 눌러 이유를 확인해 주세요.':n.all+'개 모두 적용됐어요.';return}
-  }catch(e){note.textContent='상태를 못 받았어요: '+e.message+' (다시 확인하는 중)'}
-  if(Date.now()>end){note.textContent='10분이 지나 확인을 멈췄어요. 깃허브에서 남은 항목을 확인해 주세요.';return}
-  await new Promise(ok=>setTimeout(ok,auth?3000:10000))}};
-/* 지금 최신 버전의 이름: 기록과 서버 중 가장 높은 번호 */
-const latestVer=(names,live)=>{const done=names.some(x=>/^v?\s*0\.6\.0(?!\d)/i.test(x.trim()));let l=String(live||'').trim();if(!done)l=l.replace(/^(v?\s*)0\.6\.([789])(?!\d)/i,'$10.5.$2');
- let top='',best=-1;for(const x of [...names,l]){const m=x.trim().match(/^v?\s*(\d+)\.(\d+)\.(\d+)/i);if(!m)continue;const k=+m[1]*1e6+ +m[2]*1e3+ +m[3];if(k>best){best=k;top=x.trim()}}return top};
-F.onclick=()=>{const bg=mk('div',document.body);bg.id='mnUl';bg.style.cssText='position:fixed;inset:0;z-index:2147483600;visibility:visible;background:#000c;display:flex;overflow:auto;padding:16px';
- const box=mk('div',bg);box.style.cssText='margin:auto;width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:#1a1915;border:1px solid #6b6556;color:#e8e4d4';
- const field=(t,tag,o)=>{const l=mk('label',box,{textContent:t});const e=mk(tag,l,o);e.style.cssText='display:block;width:100%;margin-top:4px;font:inherit;color:inherit;background:#0f1317;border:1px solid #6b6556;padding:6px';return e};
- mk('b',box,{textContent:'새 버전 올리기'});
- const file=field('게임 파일 (index.html)','input',{type:'file',accept:'.html'}),ver=field('버전 (자동)','input',{type:'text',readOnly:true,placeholder:'확인하는 중…'}),desc=field('버전 설명','textarea',{maxLength:1000,rows:5}),tk=field('깃허브 토큰 (올리기와 파일 교체에 꼭 필요해요)','input',{type:'password',autocomplete:'off'}),kl=mk('label',box),keep=mk('input',kl,{type:'checkbox'}),go=mk('button',box,{textContent:'게임 올리기'}),again=mk('button',box,{textContent:'깃허브에만 다시 올리기',hidden:true}),swap=mk('button',box,{textContent:'지금 최신 버전의 파일 교체 (번호와 설명은 그대로)'});
-  kl.append(' 이 기기에 토큰 저장 (공용 컴퓨터에서는 끄세요)');
-   /* 토큰 없이 올리려 할 때만 입력칸 바로 아래에 뜬다. 창을 새로 열면 다시 숨겨진 상태 */
-   const need=mk('small',box,{textContent:'깃허브 토큰을 입력해야 올릴 수 있어요',hidden:true});tk.parentNode.after(need);try{tk.value=localStorage.getItem('pw_ghtok')||''}catch(e){}keep.checked=!!tk.value;
-  const saveTok=()=>{try{keep.checked&&tk.value.trim()?localStorage.setItem('pw_ghtok',tk.value.trim()):localStorage.removeItem('pw_ghtok')}catch(e){}};keep.onchange=tk.onchange=saveTok;
-  let pend=null;
- const dl=mk('button',box,{textContent:'올라가 있는 버전 내려받기'});
-   mk('small',box,{textContent:'파일을 선택한 후, ‘지금 최신 버전의 파일 교체’ 버튼을 누르면 새로운 파일로 현재 버전이 교체됩니다.'}).style.opacity='.75';
-  dl.onclick=async()=>{lock(true);try{tell('권한 확인 중…');try{await api('GET','/admin/check')}catch(e){return tell('상급 관리자만 내려받을 수 있어요')}
-   const m=await api('GET','/upd/meta');if(!m)return tell('올라가 있는 버전이 없어요');
-   let b='';for(let i=0;i<m.n;i++){tell('내려받는 중 '+(i+1)+'/'+m.n);b+=await api('GET','/upd/data/'+m.t+'/'+i)}
-   const z=await(await fetch('data:application/gzip;base64,'+b)).blob(),h=await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-   const url=URL.createObjectURL(new Blob([h],{type:'text/html'})),a=mk('a',box,{href:url,download:'index.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   tell((m.v||'최신 버전')+' 파일을 내려받았어요')}catch(e){tell('내려받기 실패: '+e.message)}finally{lock(false)}};
-  /* 이전 버전: 깃허브에 남은 index.html 커밋에서 골라 받는다 (상급 관리자 전용) */
-  const oldv=field('이전 버전 (깃허브)','select',{}),og=mk('button',box,{textContent:'고른 이전 버전 내려받기',disabled:true});
-  const ghGet=async(u,accept)=>{const t=tk.value.trim(),r=await fetch(u,{cache:'no-store',headers:{Accept:accept,...(t?{Authorization:'Bearer '+t}:{})}});
-   if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':r.status===403?'깃허브 요청 한도를 넘었거나 권한이 없어요':r.status===404?'저장소를 찾지 못했어요 (비공개면 토큰을 적어 주세요)':'깃허브 오류 '+r.status);return r};
-  /* V 0.0.0 은 깃허브 커밋이 없어서 이 파일에 들어 있는 원본을 목록에 따로 넣는다 */
-   const add000=()=>{mk('option',oldv,{value:'v000',textContent:'V 0.0.0 Pre-alpha · 2026. 12. 20.'});og.disabled=false};
-   const loadOld=async()=>{og.disabled=true;oldv.textContent='';mk('option',oldv,{value:'',textContent:'불러오는 중…'});
-   try{const u=GHF.replace(/\/contents\/.*/,'/commits?path=index.html&per_page=100');let all=[];
-    for(let p=1;p<=5;p++){const a=await(await ghGet(u+'&page='+p,'application/vnd.github+json')).json();all=all.concat(a);if(a.length<100)break}
-    oldv.textContent='';for(const c of all)mk('option',oldv,{value:c.sha,textContent:c.commit.message.split('\n')[0].slice(0,50)+' · '+new Date(c.commit.committer.date).toLocaleString('ko-KR')+' · '+c.sha.slice(0,7)});
-    add000()}catch(e){oldv.textContent='';mk('option',oldv,{value:'',textContent:'목록을 못 받았어요: '+e.message});add000()}};
-  loadOld();tk.addEventListener('change',loadOld);
-  og.onclick=async()=>{const sha=oldv.value;if(!sha)return;lock(true);try{tell('권한 확인 중…');try{await api('GET','/admin/check')}catch(e){return tell('상급 관리자만 내려받을 수 있어요')}
-   tell('내려받는 중…');const h=sha==='v000'?await new Response(new Blob([Uint8Array.from(atob($('v000').textContent.trim()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).blob():await(await ghGet(GHF+'?ref='+sha,'application/vnd.github.raw+json')).blob();
-   const url=URL.createObjectURL(new Blob([h],{type:'text/html'})),a=mk('a',box,{href:url,download:'index.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   tell((sha==='v000'?'V 0.0.0':sha.slice(0,7))+' 버전의 파일을 내려받았어요')}catch(e){tell('내려받기 실패: '+e.message)}finally{lock(false)}};
-  mk('hr',box);mk('b',box,{textContent:'Firebase 규칙 올리기'});mk('small',box,{textContent:'깃허브처럼 비밀번호(데이터베이스 시크릿)를 넣으면 여기서 바로 적용해요. Firebase 콘솔 → 프로젝트 설정 → 서비스 계정 → 데이터베이스 비밀번호에서 복사해요.'});
- const rf=field('규칙 파일','input',{type:'file',accept:'.txt,.json'}),sk=field('Firebase 데이터베이스 비밀번호 (규칙 올리기에 꼭 필요해요)','input',{type:'password',autocomplete:'off'}),sl=mk('label',box),skeep=mk('input',sl,{type:'checkbox'}),rgo=mk('button',box,{textContent:'규칙 올리기'}),out=mk('small',box),x=mk('button',box,{textContent:'닫기'});
-    sl.append(' 이 기기에 비밀번호 저장 (공용 컴퓨터에서는 끄세요)');try{sk.value=localStorage.getItem('pw_fbkey')||''}catch(e){}skeep.checked=!!sk.value;
-   const saveKey=()=>{try{skeep.checked&&sk.value.trim()?localStorage.setItem('pw_fbkey',sk.value.trim()):localStorage.removeItem('pw_fbkey')}catch(e){}};skeep.onchange=sk.onchange=saveKey;
-  const tell=m=>{out.textContent=m;out.scrollIntoView({block:'nearest'})},lock=v=>{go.disabled=rgo.disabled=x.disabled=again.disabled=swap.disabled=dl.disabled=og.disabled=v;busy(v)};x.onclick=()=>bg.remove();
-   const refresh=async()=>{await pwLog();const m=await api('GET','/upd/meta');return ver.value=nextVer(pwVers(),m&&m.v)};
-  go.disabled=true;refresh().then(v=>{if(!v)return tell('이전 버전 번호를 찾지 못했어요');go.disabled=false},e=>tell('버전을 확인하지 못했어요. 창을 닫고 다시 열어 주세요 ('+e.message+')'));
-  const send=async replace=>{const f=file.files[0];let v=ver.value,d=desc.value.trim();
-  if(!f)return tell('index.html 파일을 골라 주세요');if(!/^index.*\.html$/i.test(f.name))return tell('index로 시작하는 .html 파일만 올릴 수 있어요');if(!replace&&!v)return tell('버전을 확인하는 중이에요');
-  lock(true);let step='현재 버전 확인';try{if(replace){await pwLog();const m=await api('GET','/upd/meta');v=latestVer(pwVers(),m&&m.v);if(!v)return tell('교체할 버전을 찾지 못했어요');d=((window.pwView?pwView():[]).find(c=>c.n.trim()===v)||{}).b||''}
-   else if(await refresh()!==v)return tell('그사이에 새 버전이 올라왔어요. 바뀐 번호를 확인하고 다시 눌러 주세요');const h=await f.text();if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return tell('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
-   const tok=tk.value.trim();
-    need.hidden=!!tok;if(!tok){out.textContent='';need.scrollIntoView({block:'nearest'});return}
-    step='깃허브 토큰 확인';tell('깃허브 토큰 확인 중…');try{await ghReq(tok);/* 쓰기 권한 확인: 어디에도 연결되지 않는 빈 blob 만 만든다 */
-     const r=await fetch(GHF.replace(/\/contents\/.*/,'/git/blobs'),{method:'POST',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:JSON.stringify({content:''})});
-     if(!r.ok)throw new Error(r.status===401?'토큰이 틀렸거나 만료됐어요':'토큰에 이 저장소의 Contents 쓰기 권한이 없어요')}catch(e){return tell('토큰을 확인하지 못해서 아무것도 올리지 않았어요: '+e.message)}saveTok();
-    if(!confirm((replace?v+' 버전의 파일을 이 파일로 교체할까요? 번호와 설명은 그대로예요.':v+' 버전을 모든 플레이어용 최신 버전으로 올릴까요?')))return;
-    step='게임 서버 확인';tell('압축하는 중…');
-   const old=await api('GET','/upd/meta'),fb=+(h.match(/window\.PW_BUILD=(\d+)/)||[])[1]||0;await pwLog();
-    const nm=s=>String(s||'').toLowerCase().replace(/^v\s*/,'').trim();
-    if(fb<Math.max(PW_BUILD,old&&old.b||0))return tell('지금 최신 버전보다 오래된 파일이에요. 최신 버전을 먼저 받아서 그 파일을 고쳐 올려 주세요');
-    if(!replace&&((old&&nm(old.v)===nm(v))||pwVers().some(x=>nm(x)===nm(v))))return tell('이미 있는 버전 이름이에요. 새 번호를 적어 주세요');
-    if(!replace&&old&&!confirm('지금 올라가 있는 버전은 '+old.v+' 이에요. 이 파일로 바꿀까요?'))return;
-    const b=await pack(h),t=Date.now();let n=0;
-     /* 한 번에 보내는 양이 크면 중간에 끊길 수 있어 1MB씩 보내고, 그래도 끊기면 더 잘게 나눠 처음부터 다시 보낸다 */
-     for(const C of[1e6,25e4]){n=Math.ceil(b.length/C);
-      try{for(let i=0;i<n;i++){step='게임 서버에 올리기 '+(i+1)+'/'+n;tell('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}break}
-      catch(e){if(!(e instanceof TypeError)||C===25e4)throw e;tell('연결이 끊겨서 더 작게 나눠 다시 올려요…')}}
-    step='게임 서버에 마무리 기록';await api('PUT','/upd/meta',{t,n,name:f.name,v,b:fb,k:t});if(old)await api('DELETE','/upd/data/'+old.t);
-   try{if(!replace)await api('PUT','/verlog/v'+t,{n:v,b:d,t:{'.sv':'timestamp'},by:au.currentUser.uid});window.pwLog&&pwLog();tell(v+(replace?' 버전의 파일을 교체했어요':' 버전을 올렸어요'));file.value=desc.value='';await refresh()}catch(e){tell('게임 파일은 올렸지만 버전 기록은 남기지 못했어요: '+e.message)}
-    again.hidden=true;pend=null;if(tok){pend={f,m:v+'\n\n'+d,v};await toGit(out.textContent)}
-  }catch(e){tell('올리기 실패 ('+step+' 단계): '+e.message)}finally{lock(false)}};
-  go.onclick=()=>send(false);swap.onclick=()=>send(true);
-  const toGit=async before=>{tell(before+' · 깃허브에 올리는 중…');try{const sha=await ghPush(tk.value.trim(),pend.f,pend.m);tell(before+' · 깃허브에도 올렸어요');pend=null;again.hidden=true;ghWatch(tk.value.trim(),sha,out)}catch(e){tell(before+' · 깃허브에는 올리지 못했어요: '+e.message);again.hidden=false}};
-  again.onclick=async()=>{if(!pend||!tk.value.trim())return tell('깃허브 토큰을 입력해 주세요');saveTok();lock(true);try{await toGit(pend.v+' 버전')}finally{lock(false)}};
- /* 규칙 바로 적용: 깃허브 토큰처럼 직접 넣은 데이터베이스 비밀번호로 /.settings/rules.json 에 올린다. 비밀번호는 코드에 넣지 않는다 */
-  const RULES=DB+'/.settings/rules.json';
-  const ruleReq=async(key,o)=>{const r=await fetch(RULES+'?auth='+encodeURIComponent(key),{cache:'no-store',...o}),b=await r.text();
-   if(!r.ok){let e=b;try{e=JSON.parse(b).error||b}catch(x){}throw new Error(r.status===401||r.status===403?'비밀번호가 틀렸거나 삭제됐어요':String(e).slice(0,200))}return b};
-  rgo.onclick=async()=>{const f=rf.files[0],key=sk.value.trim();if(!f)return tell('규칙 파일을 골라 주세요');if(!key)return tell('Firebase 데이터베이스 비밀번호를 입력해야 올릴 수 있어요');lock(true);
-   try{const t=await f.text();let r;try{r=JSON.parse(t).rules}catch(e){}
-    if(!r)return tell('Firebase 규칙 파일이 아니거나 문법이 틀렸어요');
-    tell('권한 확인 중…');try{await api('GET','/admin/check')}catch(e){return tell('상급 관리자만 규칙을 올릴 수 있어요')}
-    if((!r.upd||!r.verlog)&&!confirm('이 규칙에는 업데이트 기능에 필요한 항목이 빠져 있어요. 그래도 올릴까요?'))return;
-    tell('비밀번호 확인 · 현재 규칙 백업 중…');const old=await ruleReq(key);saveKey();
-    const url=URL.createObjectURL(new Blob([old],{type:'text/plain'})),a=mk('a',box,{href:url,download:'규칙_백업_'+Date.now()+'.txt'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    if(!confirm('현재 규칙을 백업 파일로 내려받았어요.\n'+f.name+' 을 Firebase에 바로 적용할까요? 기존 규칙 전체를 덮어써요.'))return tell('적용하지 않았어요');
-    tell('적용하는 중…');await ruleReq(key,{method:'PUT',body:t});
-    await api('DELETE','/rulenew').catch(()=>{});tell('Firebase에 규칙을 적용했어요')
-   }catch(e){tell('적용하지 못했어요: '+e.message)}finally{lock(false)}}};
+F.onclick=()=>I.click();
+I.onchange=async()=>{const f=I.files[0];I.value='';if(!f)return;busy(true);try{if(f.name.toLowerCase()!=='index.html')return say('index.html 파일만 올릴 수 있어요');const h=await f.text();
+ if(!h.includes('id="mnUp"')||!h.includes('window.PW_BUILD'))return say('업데이트 버튼이 들어 있는 게임 파일만 올릴 수 있어요');
+ if(!confirm(f.name+' 파일을 모든 플레이어용 최신 버전으로 올릴까요?'))return;say('압축하는 중…');
+ const z=await new Response(new Blob([h]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+ const b=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(z)});
+ const old=await api('GET','/upd/meta'),t=Date.now(),C=4e6,n=Math.ceil(b.length/C);
+ for(let i=0;i<n;i++){say('올리는 중 '+(i+1)+'/'+n);await api('PUT','/upd/data/'+t+'/'+i,b.slice(i*C,(i+1)*C))}
+ await api('PUT','/upd/meta',{t,n,name:f.name});if(old)await api('DELETE','/upd/data/'+old.t);say('올렸어요')
+}catch(e){say('올리기 실패: '+e.message)}finally{busy(false)}};
 })();
 </script>
 <script>
-/* 1936년 국가의 중점·디시전·역사 사건을 직접 만든 국가에 이식 (CFG.port) */
-(()=>{
-const NM={GER:'독일',ITA:'이탈리아',JAP:'일본',SOV:'소련',USA:'미국',ENG:'영국',FRA:'프랑스',CHI:'중화민국',PRC:'중국 공산당',POL:'폴란드',AUS:'오스트리아',CZE:'체코슬로바키아',HUN:'헝가리',ROM:'루마니아'};
-const IDE={GER:'fas',ITA:'fas',JAP:'fas',SOV:'com',PRC:'com',USA:'dem',ENG:'dem',FRA:'dem'};
-const KD={fac:'세력 결성',war:'선전포고',annex:'병합',gua:'독립 보장',pact:'불가침 조약',join:'세력 가입',solo:'침공',absorb:'흡수',front:'통일전선',cut:'영토 할양',dis:'분할',civil:'내전'};
-const LAND=['cut','dis','civil']; /* 1936 지도의 땅 번호를 쓰는 사건 */
-const nm=t=>(TPL2.N.find(x=>x.tag===t)||{}).n||NM[t]||t;
-const focs=t=>[...FOC.filter(f=>!f.cu&&f.tag&&f.tag.includes(t)),...NDEC.filter(x=>x.tag===t)];
-const evs=t=>HIST.filter(h=>h[2]===t);
-const sources=()=>[...new Set([...FOC.flatMap(f=>!f.cu&&f.tag||[]),...NDEC.map(x=>x.tag),...HIST.map(h=>h[2])])].filter(t=>/^[A-Z]{3}$/.test(t)).sort((a,b)=>nm(a).localeCompare(nm(b),'ko'));
-/* t 의 내용이 필요로 하는 다른 나라 → 어디에 필요한지 */
-function needs(t){const R=new Map(),add=(k,w)=>{if(k!==t&&/^[A-Z]{3}$/.test(k))(R.get(k)||R.set(k,new Set()).get(k)).add(w)};
- for(const h of evs(t))if(!LAND.includes(h[1]))for(const b of [].concat(h[3]||[]))if(typeof b==='string')add(b,h[0]+' '+KD[h[1]]);
- for(const f of focs(t))for(const m of [f.st,f.can,f.run,f.ai].map(String).join(' ').matchAll(/['"]([A-Z]{3})['"]/g))add(m[1],f.n);
- return R}
-const live=()=>cn.filter(c=>c&&c.count>0);
-const get=()=>CFG.port||(CFG.port={src:[],m:{},ide:1});
-const who=t=>{const v=get().m[t],c=v&&cn[v.id];return c&&c.count>0&&c.name===v.n?c:null};
-function problems(){const P=get(),L=[],used=new Map();
- for(const t in P.m){const c=who(t);if(!c)continue;if(used.has(c.id))L.push(c.name+'이(가) '+nm(used.get(c.id))+'와 '+nm(t)+' 역할을 함께 맡았습니다. 한 나라는 하나만 맡을 수 있습니다.');used.set(c.id,t)}
- for(const t of P.src){if(!who(t))L.push(nm(t)+'의 내용을 받을 나라를 고르세요.');
-  for(const [k,w] of needs(t))if(!who(k))L.push(nm(k)+' 역할이 없어 작동하지 않음: '+[...w].join(', '));
-  const land=evs(t).filter(h=>LAND.includes(h[1]));if(land.length)L.push(nm(t)+'의 다음 사건은 1936 지도 전용 땅이 필요해 빠집니다: '+land.map(h=>h[0]+' '+KD[h[1]]).join(', '))}
- return L}
-const sel=t=>'<select data-t="'+t+'" style="max-width:55%"><option value="">— 없음 —</option>'+live().map(c=>'<option value="'+c.id+'"'+(who(t)===c?' selected':'')+'>'+fmEsc(c.name)+'</option>').join('')+'</select>';
-const row=(t,x)=>'<div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0"><span>'+nm(t)+(x||'')+'</span>'+sel(t)+'</div>';
-function draw(){const P=get();let el=$('ptw');if(!el){el=document.createElement('div');el.id='ptw';el.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;padding:10px';document.body.appendChild(el)}
- const old=el.firstChild,sc=old?old.scrollTop:0,need=new Set(P.src.flatMap(t=>[...needs(t).keys()]).filter(k=>!P.src.includes(k))),w=problems();
- for(const k in P.m)if(!P.src.includes(k)&&!need.has(k))delete P.m[k];
- const cond=P.src.flatMap(t=>focs(t).filter(f=>f.cr||f.y).map(f=>'<li>'+f.n+': '+[f.y&&f.y[0]+'년 '+(f.y[1]||1)+'월부터',f.cr].filter(Boolean).join(', ')+'</li>'));
- el.innerHTML='<div style="background:#1c2128;color:#eee;border:1px solid #555;border-radius:8px;padding:14px;width:min(520px,100%);max-height:90vh;overflow:auto"><h3>1936년 역사 이식</h3><small>고른 나라의 중점·디시전·역사 사건을 내 국가가 이어받습니다.</small>'+
- '<div style="margin:8px 0"><select id="ptadd"><option value="">＋ 가져올 1936년 국가 고르기</option>'+sources().filter(t=>!P.src.includes(t)).map(t=>'<option value="'+t+'">'+nm(t)+'</option>').join('')+'</select></div>'+
- P.src.map(t=>row(t,' <button data-del="'+t+'">빼기</button><br><small>중점·디시전 '+focs(t).length+'개, 사건 '+evs(t).length+'개</small>')).join('')+
- (need.size?'<h4>함께 필요한 나라</h4>'+[...need].map(t=>row(t,' 역할')).join(''):'')+
- (w.length?'<div style="border:1px solid #d9a23b;border-radius:6px;padding:8px;margin:8px 0;color:#f3cd7a"><b>⚠ 확인해 주세요</b><ul>'+w.map(x=>'<li>'+fmEsc(x)+'</li>').join('')+'</ul></div>':'')+
- (cond.length?'<details><summary>게임 중 채워야 하는 조건</summary><ul>'+cond.join('')+'</ul></details>':'')+
- '<label><input type="checkbox" id="ptide"'+(P.ide?' checked':'')+'> 이념도 원본 나라에 맞추기</label><br><small>역사 사건은 AI가 맡은 나라에서만 자동으로 일어납니다. 플레이어 나라는 중점·디시전으로 직접 진행하세요.</small><div style="margin-top:10px"><button class="pri" id="ptok">'+(w.length?'경고가 있어도 닫기':'완료')+'</button> <button id="ptclr">이식 모두 해제</button></div></div>';
- el.firstChild.scrollTop=sc;
- el.onchange=e=>{const s=e.target;if(s.id==='ptadd'&&s.value)P.src.push(s.value);else if(s.id==='ptide')P.ide=s.checked?1:0;else if(s.dataset.t){const c=cn[+s.value];if(s.value)P.m[s.dataset.t]={id:c.id,n:c.name};else delete P.m[s.dataset.t]}draw()};
- el.onclick=e=>{const b=e.target;if(b.dataset.del){P.src=P.src.filter(t=>t!==b.dataset.del);delete P.m[b.dataset.del];draw()}else if(b.id==='ptok')el.remove();else if(b.id==='ptclr'){restore();delete CFG.port;el.remove()}}}
-function restore(){for(const c of cn)if(c&&c.ptOld!==undefined){c.tag=c.ptOld;delete c.ptOld}if(CFG.port)delete CFG.port.on}
-function apply(){const custom=!cn.some(c=>c&&(c.ptOld!==undefined?c.ptOld:c.tag));restore();const P=CFG.port;if(!P||!P.src.length)return true;
- const T=Object.keys(P.m).filter(who);
- if(new Set(T.map(t=>who(t).id)).size<T.length||!P.src.some(who)){draw();return false}
- const w=problems();if(w.length&&!confirm('1936년 역사 이식 경고\n\n'+w.join('\n')+'\n\n그래도 시작할까요? (취소하면 고칠 수 있습니다)')){draw();return false}
- for(const t of T){const c=who(t);if(P.ide&&P.src.includes(t)&&IDE[t]&&c.ide!==IDE[t]){const h=CFG.hist;CFG.hist=0;try{setIde(c,IDE[t])}finally{CFG.hist=h}c.ideSet=1}
-  for(const k of cn)if(k&&k!==c&&k.tag===t){k.ptOld=k.tag;k.tag=''}
-  c.ptOld=c.ptOld!==undefined?c.ptOld:c.tag||'';c.tag=t}
- if(custom)P.on=1;CFG.hist=1;$('hst').checked=true;CFG.hi=histIx();return true}
-/* 직접 만든 맵에서는 땅 번호가 박힌 사건과 1936 지도 전용 처리를 건너뛴다 */
-const hd=histDo;histDo=h=>{if(!(CFG.port&&CFG.port.on&&LAND.includes(h[1])))return hd(h)};
-const hx=histExtra;histExtra=()=>{if(!(CFG.port&&CFG.port.on))return hx()};
-const go=$('go'),g0=go.onclick;go.onclick=function(e){if(apply())return g0.call(this,e)};
-const b=document.createElement('button');b.id='ptb';b.textContent='♣ 1936년 역사 이식';b.style.cssText='width:100%;margin-top:6px';
-b.onclick=()=>{if(!live().length){msg('먼저 국가를 만들고 영토를 칠하세요');return}draw()};$('spec').before(b);
+/* 사진으로 판도 만들기 (AI 키 없음) */
+(()=>{if(window.mnDemo)return;localStorage.removeItem('pw_aikey');
+const el=(t,css,x)=>{const e=document.createElement(t);e.style.cssText=css||'';if(x!=null)e.textContent=x;return e};
+const B=el('button','position:fixed;left:8px;bottom:8px;z-index:9999;padding:8px 12px','🗺 판도 찾기');
+const D=el('div','position:fixed;left:8px;bottom:52px;z-index:9999;width:min(760px,calc(100vw - 40px));max-height:78vh;overflow:auto;padding:12px');
+D.className='p';D.hidden=true;
+D.innerHTML='<input placeholder="예: 1444년 판도를 만들어줘" style="width:45%;user-select:text;-webkit-user-select:text"> <button>지도 찾기</button> <button>내 사진 올리기</button><input type="file" accept="image/*" hidden><div style="margin:8px 0"></div><div></div>';
+const[Q,F,P,U,S,O]=D.children;document.body.append(D);const W0=document.getElementById('wsb');if(W0){W0.after(B);B.style.cssText='';B.style.cssText='display:block;width:100%;margin:6px 0;padding:8px'}else document.body.append(B);D.style.bottom='8px';
+D.addEventListener('keydown',e=>e.stopPropagation());B.onclick=()=>D.hidden=!D.hidden;
+setInterval(()=>{const off=mode!=='c'||!!NX;B.hidden=off;if(off)D.hidden=true},700);
+const HB='https://raw.githubusercontent.com/aourednik/historical-basemaps/master/',cache={};
+const get=async u=>{if(!cache[u]){const r=await fetch(u);if(!r.ok)throw new Error('서버 '+r.status);cache[u]=await r.json()}return cache[u]};
+const KW=[['2차',1938],['1차',1914],['냉전',1960],['나폴레옹',1815],['임진',1600],['대항해',1530],['몽골',1279],['십자군',1200],['삼국',500],['로마',100],['현대',2026],['지금',2026],['중세',1200],['고대',-200]];
+const KO={'Japan':'일본','Shogun Japan (Kamakura)':'일본','Great Khanate':'북원','Ming Empire':'명','Georgia':'조지아','White Horde':'백장 칸국','Blue Horde':'청장 칸국','English territory':'잉글랜드령','Sultanate of Delhi':'델리 술탄국','Mamluke Sultanate':'맘루크 술탄국','Timurid Emirates':'티무르 제국'};
+const NS=/hunter|cultures|peoples|farmers|herders|foragers|aboriginal|Bantu|Polynesians|Siberians|Khoisan|Thule|Dorset|Inuit|Maori|Ainus|city-states|chiefdoms/i;
+const parse=j=>j.features.flatMap(f=>{const n=f.properties.NAME,g=f.geometry;if(!n||!g||NS.test(n))return[];const P=g.type==='Polygon'?[g.coordinates]:g.coordinates;let a=999,b=999,c=-999,d=-999;for(const p of P)for(const[x,y]of p[0]){if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>d)d=y}return[{n,P,box:[a,b,c,d],s:(c-a)*(d-b)}]}).sort((a,b)=>a.s-b.s);
+const inside=(f,x,y)=>{const B=f.box;if(x<B[0]||y<B[1]||x>B[2]||y>B[3])return false;return f.P.some(P=>{let c=false;for(const r of P)for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if(b>y!==e>y&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c})};
+/* 게임 지도 좌표 → 실제 경위도 (아메리카는 북쪽으로 밀려 그려져 있어 따로 보정, 실제 해안선과 98% 일치) */
+const geo=(X,Y)=>{const[a,o,s]=X<1830?[2107.25,886,684.5]:X>3920&&Y>1250?[2119,930,683]:[2106.5,1050,683];return[(X-a)/11.71,Math.atan(Math.sinh(.8*(o-Y)/s))*71.62]};
+let PTS;const samples=()=>{if(PTS)return PTS;PTS=[];for(let j=2;j<H;j+=4)for(let i=2;i<W;i+=4){const p=lab[j*W+i];if(p>=0&&!sea[p])(PTS[p]||(PTS[p]=[])).push([i,j])}return PTS};
+const assign=F2=>{const P=samples(),own=new Map(),st=new Map(),m=new Map();
+ for(let p=0;p<N;p++){if(sea[p]||cy(p)>1580)continue;const a=P[p]||[[cx(p),cy(p)]],v={};let b;for(let k=0;k<a.length;k+=Math.max(1,a.length/9|0)){const[lo,la]=geo(...a[k]),f=F2.find(f=>inside(f,lo,la));if(f){v[f.n]=(v[f.n]||0)+1;if(!b||v[f.n]>v[b])b=f.n}}if(b){own.set(p,b);if(stOf[p]){let t=st.get(stOf[p]);if(!t)st.set(stOf[p],t=[]);t.push(p)}}}
+ /* 게임의 지역 경계와 교차 확인: 한 지역의 75% 이상이 같은 나라면 지역 전체를 맞춘다 */
+ for(const ps of st.values()){const c={};for(const p of ps)c[own.get(p)]=(c[own.get(p)]||0)+1;for(const n in c)if(c[n]>=ps.length*.75)for(const p of ps)own.set(p,n)}
+ for(const[p,n]of own){let a=m.get(n);if(!a)m.set(n,a=[]);a.push(p)}return[...m].sort((a,b)=>b[1].length-a[1].length).slice(0,250)};
+const rgb=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(.52-.3*Math.max(-1,Math.min(k-3,9-k,1))))})};
+async function korean(names){const out={};for(let i=0;i<names.length;i+=50){const part=names.slice(i,i+50);try{const q=(await(await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=langlinks&lllang=ko&lllimit=500&redirects=1&titles='+encodeURIComponent(part.join('|')))).json()).query,
+ hop=new Map([...(q.normalized||[]),...(q.redirects||[])].map(r=>[r.from,r.to])),ko=new Map(Object.values(q.pages).map(p=>[p.title,p.langlinks?.[0]?.['*']]));
+ for(const n of part){let t=n;for(let k=0;k<3&&hop.has(t);k++)t=hop.get(t);if(ko.get(t))out[n]=ko.get(t).replace(/ \(.*\)$/,'')}}catch(e){}}return out}
+F.onclick=async()=>{const s=Q.value,m=s.match(/(기원전|BC)?\s*(\d{3,4})/i),y=m?(m[1]?-m[2]:+m[2]):KW.find(k=>s.includes(k[0]))?.[1];
+ if(y===undefined){S.textContent='연도나 시대를 적어 주세요 (예: 1444년)';return}
+ F.disabled=true;S.textContent='자료를 찾는 중…';O.replaceChildren();
+ try{const all=(await get(HB+'index.json')).years,map=async f=>parse(await get(HB+'geojson/'+f)),C=[];
+  if(y>=2000){const j=await get('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson');
+   C.push({t:'현대 국경 (Natural Earth + 게임 지역 교차 확인)',y,F:parse({features:j.features.map(f=>({geometry:f.geometry,properties:{NAME:f.properties.NAME_KO||f.properties.ADMIN}}))})})}
+  if(y>1400&&y<1492){const a=await map('world_1400.geojson'),b=await map('world_1492.geojson'),k=f=>f.n==='Great Khanate';
+   C.push({t:y+'년 추천 (1400+1492 자료 혼합)',y,F:[...a.filter(f=>!k(f)),...b.filter(f=>f.n==='Ming Empire'||f.n==='Korea'),...a.filter(k)]})}
+  for(const x of y>=2000?[]:[...all].sort((a,b)=>Math.abs(a.year-y)-Math.abs(b.year-y)).slice(0,3))C.push({t:x.year+'년 지도'+(x.year===y?'':' ('+Math.abs(x.year-y)+'년 차이)'),y:x.year,F:await map(x.filename)});
+  for(const c of C)c.L=assign(c.F);
+  const ko=await korean([...new Set(C.flatMap(c=>c.L.map(e=>e[0])))]),name=(n,yr)=>(n==='Korea'&&yr>=1392&&yr<1897?'조선':KO[n])||ko[n]||n;
+  for(const c of C){const card=el('div','display:inline-block;vertical-align:top;width:230px;margin:4px;padding:4px;border:1px solid #888;cursor:pointer'),cv=el('canvas','width:100%'),keep=new Set(c.L.map(e=>e[0]));
+   cv.width=360;cv.height=180;const g=cv.getContext('2d');g.fillStyle='#1d3350';g.fillRect(0,0,360,180);
+   for(const f of c.F){if(!keep.has(f.n))continue;g.fillStyle='rgb('+rgb(f.n)+')';g.beginPath();for(const P of f.P)for(const r of P)r.forEach(([a,b],i)=>g[i?'lineTo':'moveTo'](a+180,90-b));g.fill('evenodd')}
+   card.append(cv,el('b','display:block',c.t),el('small','',c.L.slice(0,6).map(e=>name(e[0],c.y)).join(', ')+' 등 '+c.L.length+'개국'));
+   card.onclick=()=>{if(!confirm(c.t+' 판도로 바꿀까요?'))return;try{make(c.L.map(([n,ps])=>({name:name(n,c.y),c:rgb(n),ps})))}catch(e){console.error(e);S.textContent='실패: '+e.message}};O.append(card)}
+  if(y>=1920&&y<=1945){const b=el('button','display:block;margin:6px 0','게임 내장 1936년 맵 쓰기');b.onclick=()=>{if(confirm('게임 내장 1936년 맵으로 바꿀까요?')){const e=mdPreset('base');S.textContent=e||'적용했어요';ui();draw()}};O.prepend(b)}
+  if(y<2000)await photos(y);
+  S.textContent='후보를 골라 주세요 (국경: historical-basemaps, 이름: 위키백과)'
+ }catch(e){console.error(e);S.textContent='자료를 가져오지 못했어요: '+e.message}finally{F.disabled=false}};
+/* 지도 거르기: 분류에 map 이 있고, 사람·차 사진과 달리 색이 몇 가지로 평평한 그림만 */
+const BAD=/locator|location|route|metro|subway|football|soccer|lineup|floor|weather|climate|relief|satellite|diagram|chart|flag|coat of/i;
+const flat=m=>{const c=el('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0,64,64);const d=g.getImageData(0,0,64,64).data,n={};
+ for(let i=0;i<d.length;i+=4){const k=d[i]>>4<<8|d[i+1]>>4<<4|d[i+2]>>4;n[k]=(n[k]||0)+1}
+ return Object.values(n).sort((a,b)=>b-a).slice(0,10).reduce((a,b)=>a+b,0)/4096>.55};
+async function photos(y){const box=el('div');O.append(el('b','display:block;margin-top:8px','지도 그림으로 만들기'),box);
+ try{const j=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&prop=imageinfo|categories&cllimit=max&iiprop=url&iiurlwidth=1280&gsrsearch='+encodeURIComponent('world map '+(y<0?-y+' BC':y)+' filetype:bitmap|drawing'))).json();
+  for(const p of Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index)){const u=p.imageinfo?.[0]?.thumburl;
+   if(!u||BAD.test(p.title)||!p.categories?.some(k=>/\bmaps?\b/i.test(k.title)))continue;
+   const m=el('img','width:165px;margin:3px;cursor:pointer;display:none');m.crossOrigin='anonymous';m.title=p.title;m.onload=()=>{if(flat(m))m.style.display=''};m.onclick=()=>load(u);m.src=u.replace('/1280px-','/250px-');box.append(m)}
+ }catch(e){box.textContent='지도 그림 검색은 실패했어요'}}
+Q.onkeydown=e=>{if(e.key==='Enter')F.click()};
+P.onclick=()=>U.click();U.onchange=()=>{if(U.files[0])load(URL.createObjectURL(U.files[0]));U.value=''};
+function load(u){S.textContent='사진 여는 중…';const m=new Image();m.crossOrigin='anonymous';m.onload=()=>align(m);m.onerror=()=>S.textContent='사진을 열지 못했어요';m.src=u}
+const R=[['런던',51.5,-.1],['카이로',30,31.2],['도쿄',35.7,139.7],['케이프타운',-33.9,18.4],['뉴욕',40.7,-74],['부에노스아이레스',-34.6,-58.4],['시드니',-33.9,151.2],['뭄바이',19,72.9]];
+function align(m){const c=el('canvas','width:100%;cursor:crosshair');c.width=m.width;c.height=m.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0);
+ const data=g.getImageData(0,0,c.width,c.height).data,pts=[];let i=0;
+ const next=()=>{if(i<R.length){S.textContent='아래 지도에서 '+R[i][0]+' 위치를 눌러 주세요 ('+(i+1)+'/'+R.length+')';return}
+  if(pts.length<3){S.textContent='3곳 이상 눌러야 해요. 다시 해 주세요';i=pts.length=0;setTimeout(next,1500);return}analyze(data,c.width,c.height,pts)};
+ c.onclick=e=>{if(i>=R.length)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;pts.push([R[i][1],R[i][2],x,y]);g.fillStyle='#f0f';g.fillRect(x-4,y-4,8,8);i++;next()};
+ const skip=el('button','margin-bottom:6px','지도에 없음 (건너뛰기)');skip.onclick=()=>{i++;next()};O.replaceChildren(skip,c);next()}
+const solve=(X,v)=>{const n=X[0].length,A=[...Array(n)].map((_,r)=>[...Array(n+1)].map((_,k)=>X.reduce((s,w,j)=>s+w[r]*(k<n?w[k]:v[j]),0)));
+ for(let a=0;a<n;a++)for(let r=0;r<n;r++)if(r!==a){const f=A[r][a]/A[a][a];for(let k=a;k<=n;k++)A[r][k]-=f*A[a][k]}return A.map((r,a)=>r[n]/r[a])};
+function analyze(data,w,h,pts){
+ const many=pts.length>4,bx=(la,lo)=>many?[1,lo/100,la/100,lo*la*la/1e6]:[1,lo/100,la/100],by=(la,lo)=>many?[1,la/100,la**3/1e6,lo/100]:[1,lo/100,la/100];
+ const ax=solve(pts.map(p=>bx(p[0],p[1])),pts.map(p=>p[2])),ay=solve(pts.map(p=>by(p[0],p[1])),pts.map(p=>p[3]));
+ if(![...ax,...ay].every(isFinite)){S.textContent='위치를 계산하지 못했어요. 서로 떨어진 곳을 눌러 주세요';return}
+ const dot=(a,b)=>a.reduce((s,v,k)=>s+v*b[k],0),dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+ const pick=(p,sea0)=>{const[lo,la]=geo(cx(p),cy(p)),x=dot(ax,bx(la,lo)),y=dot(ay,by(la,lo)),T=[];
+  for(const dx of[-3,0,3])for(const dy of[-3,0,3]){const X=Math.round(x+dx),Y=Math.round(y+dy);if(X<0||Y<0||X>=w||Y>=h)continue;const k=(Y*w+X)*4,v=[data[k],data[k+1],data[k+2]];
+   if(v[0]+v[1]+v[2]<150||sea0&&dist(v,sea0)<36)continue;const t=T.find(t=>dist(t.c,v)<30);t?t.n++:T.push({c:v,n:1})}
+  return T.sort((a,b)=>b.n-a.n)[0]?.c};
+ const O0=[];for(let p=0;p<N;p+=7)if(sea[p]){const v=pick(p);if(v){const t=O0.find(t=>dist(t.c,v)<30);t?t.n++:O0.push({c:v,n:1})}}
+ const ocean=O0.sort((a,b)=>b.n-a.n)[0]?.c,G=[];
+ for(let p=0;p<N;p++){if(sea[p])continue;const v=pick(p,ocean);if(!v)continue;let t=G.find(t=>dist(t.c,v)<40);if(!t)G.push(t={c:v,ps:[]});t.ps.push(p)}
+ const L=G.filter(t=>t.ps.length>2).sort((a,b)=>b.ps.length-a.ps.length).slice(0,150);
+ const rows=L.map((t,k)=>{const r=el('div','display:flex;gap:6px;margin:3px 0;align-items:center'),n=el('input','flex:1;user-select:text;-webkit-user-select:text'),s=stOf[t.ps[t.ps.length>>1]];
+  n.value=(s?stName(s):'나라')+' '+(k+1);r.append(el('span','width:20px;height:20px;background:rgb('+t.c+')'),n,el('span','',t.ps.length+'칸'));return{r,n,t}});
+ const ok=el('button','margin:6px 0','이 판도로 만들기');
+ ok.onclick=()=>{if(!confirm('지금 화면의 맵을 바꿀까요?'))return;try{make(rows.map(x=>({name:x.n.value.trim(),...x.t})).filter(x=>x.name))}catch(e){console.error(e);S.textContent='실패: '+e.message}};
+ S.textContent='색 '+L.length+'개를 찾았어요. 이름을 고치세요 (같은 이름은 합쳐지고, 비우면 빈 땅)';O.replaceChildren(ok,...rows.map(x=>x.r))}
+function make(list){const err=mdPreset('base');if(err)throw new Error(err);
+ const o=JSON.parse(mdSnap()),cl=[null],ow=new Int16Array(N),ids=new Map();
+ for(const t of list){let id=ids.get(t.name);if(!id){ids.set(t.name,id=cl.length);cl.push({name:t.name,color:'#'+t.c.map(v=>v.toString(16).padStart(2,'0')).join(''),army:{inf:10},ai:true,alive:true,ide:'non',stab:60,pp:30,cap:null})}for(const p of t.ps)ow[p]=id}
+ if(cl.length<2)throw new Error('나라가 하나도 없어요');
+ o.cn=cl;o.owner=o.core=coX.b64(ow);o.mode='c';o.act=1;o.player=0;o.units=[];o.fleets=[];o.grps=[];
+ for(const k of['occ','cla','wtn','rel','wst','ann','pacts','facs','offers','ow0','org','frm','cox'])delete o[k];
+ const e=mdBack(JSON.stringify(o));if(e)throw new Error(e);ui();draw();S.textContent='완성! 나라 '+(cl.length-1)+'개';D.hidden=true}
 })();
 </script>
-<script>
-/* 「더 많은 주」: 전 세계의 큰 땅과 큰 주를 잘게 나눈다. 저장 기록은 SPL 에 {more:1} */
-(()=>{
-const MRN=new Map(),n0f=stName0;stName0=s=>MRN.get(s)||n0f(s);
-const pct=(a,q)=>a.sort((x,y)=>x-y)[Math.floor(a.length*q)]||1;
-/* 가장 멀리 떨어진 점들을 씨앗으로 */
-function seeds(L,k,X,Y){const S=[L[0]],D=L.map(()=>1e18);while(S.length<=k){const s=S[S.length-1];let b=0;for(let j=0;j<L.length;j++){const d=(X(L[j])-X(s))**2+(Y(L[j])-Y(s))**2;if(d<D[j])D[j]=d;if(D[j]>D[b])b=j}S.push(L[b])}return S.slice(1)}
-/* 씨앗에서 동시에 번져 나가며 구역을 정한다 */
-function grow(S,next){const G=new Map(S.map((s,i)=>[s,i])),Q=[...S];for(let h=0;h<Q.length;h++)for(const r of next(Q[h]))if(!G.has(r)){G.set(r,G.get(Q[h]));Q.push(r)}return G}
-const near=i=>{const x=i%W,a=[];if(x>0)a.push(i-1);if(x<W-1)a.push(i+1);if(i>=W)a.push(i-W);if(i<W*H-W)a.push(i+W);return a};
-/* 불규칙한 경계: 픽셀 묶음마다 번지는 속도를 다르게 */
-function grow2(S,next){const G=new Map,B=[[],[],[],[],[]];let left=0;S.forEach((s,i)=>{B[0].push([s,i]);left++});
- for(let h=0;left;h++){const q=B[h%5];B[h%5]=[];for(const[i,g]of q){left--;if(G.has(i))continue;G.set(i,g);for(const j of next(i))if(!G.has(j)){const c=((j%W>>2)*73856093^((j/W|0)>>2)*19349663)>>>0;B[(h+1+(c>>>7)%4)%5].push([j,g]);left++}}}return G}
-function mrDo(raw){const v2=raw.more===2;
- const land=[];for(let p=0;p<N;p++)if(!sea[p]&&area[p]>0&&y0[p]<ANY)land.push(p);
- const T=v2?Math.max(16,pct(land.map(p=>area[p]),.25)):Math.max(24,pct(land.map(p=>area[p]),.4)),plan=[];let total=0;
-  /* 한도 안에서 어느 지역도 빠지지 않게 기준 크기를 키워 맞춘다 */
-  let U=T;if(v2){land.sort((a,b)=>area[b]-area[a]||a-b);const need=u=>land.reduce((s,p)=>s+Math.max(0,Math.min(30,Math.round(area[p]/u))-1),0);while(N+need(U)>31500)U*=1.08}
- for(const p of land){const k=Math.min(v2?30:14,Math.round(area[p]/U));if(k<2||N+total+k>32000)continue;
-  const L=[];for(let y=y0[p];y<=y1[p];y++)for(let x=x0[p],i=y*W+x;x<=x1[p];x++,i++)if(lab[i]===p)L.push(i);
-  if(L.length<k*8)continue;const G=(v2?grow2:grow)(seeds(L,k,i=>i%W,i=>i/W|0),i=>near(i).filter(j=>lab[j]===p));
-  const C=Array.from({length:k},()=>[]);for(const[i,g]of G)C[g].push(i);
-  const ex=C.sort((a,b)=>b.length-a.length).slice(1).filter(c=>c.length>=8);if(ex.length){plan.push({p,ex});total+=ex.length}}
- if(!plan.length)return null;
- hl([]);const rec={N0:N,px:[],R:new Set(),ids:[],par:new Map(),bb:[0,0,W-1,H-1],raw,st:[]};let id=N;growN(N+total);
- for(const{p,ex}of plan){rec.R.add(p);for(const c of ex){rec.ids.push(id);rec.par.set(id,p);
-   sea[id]=0;stOf[id]=stOf[p];if(STO.has(p))STO.set(id,STO.get(p));if(fortLv(p))CFG.fort[id]=CFG.fort[p];coreOf[id]=coreOf[p];if(COX.has(p))COX.set(id,COX.get(p));if(CLA.has(p))CLA.set(id,CLA.get(p));fcv[id]=fcv[p];fmi[id]=fmi[p];owner[id]=0;
-   if(stOf[p]&&stP.has(stOf[p]))stP.get(stOf[p]).push(id);
-   for(const i of c){rec.px.push(i,lab[i],bord[i]);lab[i]=id}id++}}
- const fresh=new Set(rec.ids),edge=[];
- for(const{p}of plan)for(let y=y0[p];y<=y1[p];y++)for(let x=x0[p],i=y*W+x;x<=x1[p];x++,i++){const l=lab[i];if((l===p||rec.par.get(l)===p)&&!bord[i]&&near(i).some(j=>{const m=lab[j];return m<l&&(m===p||fresh.has(m)&&rec.par.get(m)===p)})){rec.px.push(i,l,0);bord[i]=1;edge.push(i)}}
- recalc(new Set([...rec.R,...rec.ids]),rec.bb);smReset();
- for(let k=0;k<rec.px.length;k+=3){const i=rec.px[k];out32[i]=pxCol(i)}
- for(const q of rec.ids){const o=owner[rec.par.get(q)];if(o)setOwner(q,o)}
- splitStates(rec,v2);
- bdAll();_pa=0;ver++;dirty=1;SPL.push(raw);SPR.push(rec);adjA=adj.map(a=>[...a]);mmD=1;PC.v=-1;SNC=null;landPop(rec);draw();return rec}
-function splitStates(rec,v2){
- const S=[...stP].filter(([s,a])=>s&&a.length&&!sea[a[0]]&&y0[a[0]]<ANY).map(([s,a])=>[s,a.slice(),a.reduce((t,p)=>t+area[p],0),stName(s)]);
- const T=pct(S.map(x=>x[2]),v2?.2:.4);if(v2)S.sort((a,b)=>b[2]-a[2]||a[0]-b[0]);let ns=5000;for(const s of stP.keys())if(s>=ns)ns=s+1;
- for(const[s,a,A,name]of S){const k=Math.min(v2?24:10,a.length,Math.round(A/T));if(k<2||ns+k>32000)continue;
-  const inS=new Set(a),G=grow(seeds(a,k,p=>sx[p]/area[p],p=>sy[p]/area[p]),p=>[...adj[p]].filter(q=>inS.has(q)));
-  for(let g=1;g<k;g++){const M=a.filter(p=>G.get(p)===g);if(!M.length)continue;const id=ns++;stP.set(id,M);MRN.set(id,name+' '+(g+1));
-   for(const p of M){rec.st.push([p,s]);stOf[p]=id;const o=stP.get(s),j=o.indexOf(p);if(j>=0)o.splice(j,1)}}}
- SNC=null}
-const cp=cutProvinces;cutProvinces=(raw,dry)=>raw&&raw.more?(dry||mode!=='c'||!lab?null:mrDo(raw)):cp(raw,dry);
-const pop=cutPop;cutPop=()=>{const r=SPR[SPR.length-1];if(r&&r.st){for(let k=r.st.length-1;k>=0;k--){const[p,s]=r.st[k],id=stOf[p],a=stP.get(id);if(a){const j=a.indexOf(p);if(j>=0)a.splice(j,1);if(!a.length)stP.delete(id)}stOf[p]=s;if(!stP.has(s))stP.set(s,[]);stP.get(s).push(p)}r.st=null;SNC=null}return pop()};
-})();
-</script>
+
 </body></html>
